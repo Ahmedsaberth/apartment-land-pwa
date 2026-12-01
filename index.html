@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الشقة والأرض">
+<title>سيستم الشراكة — شقة 180 م² وأرض الميراث</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   1) ألوان وهوية: الزجاج الداكن + ألوان تقرير الأرض (أوبسيديان، زمردي، ذهبي)
+   ===================================================================== */
+:root{
+  --bg:#070d0c;
+  --glow-1:rgba(16,185,129,.14);
+  --glow-2:rgba(212,175,55,.11);
+  --glow-3:rgba(59,130,246,.09);
+  --header:rgba(7,13,12,.80);
+  --surface:rgba(12,22,20,.66);
+  --surface-2:rgba(5,10,9,.55);
+  --surface-3:rgba(255,255,255,.05);
+  --border:rgba(16,185,129,.22);
+  --border-soft:rgba(255,255,255,.08);
+  --text:#f1f5f9;
+  --text-2:#cbd5e1;
+  --muted:#94a3b8;
+  --accent:#10b981;
+  --accent-ink:#04140f;
+  --accent-soft:rgba(16,185,129,.14);
+  --gold:#d4af37;
+  --gold-ink:#fbbf24;
+  --gold-soft:rgba(212,175,55,.14);
+  --blue-ink:#60a5fa;
+  --teal-ink:#2dd4bf;
+  --yellow-ink:#facc15;
+  --pink-ink:#f472b6;
+  --pos:#34d399;
+  --neg:#fb7185;
+  --neg-soft:rgba(244,63,94,.12);
+  --warn:#fbbf24;
+  --track:rgba(255,255,255,.08);
+  --line:rgba(16,185,129,.13);
+  --tab-on:rgba(255,255,255,.10);
+  --dialog:#0a1412;
+  --shadow:0 12px 34px rgba(0,0,0,.38);
+  --r-card:20px;
+  --r-ctrl:14px;
+  --font:'Tajawal','Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Cairo','Tajawal',system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f4f7f6;
+  --glow-1:rgba(16,185,129,.10);
+  --glow-2:rgba(212,175,55,.10);
+  --glow-3:rgba(59,130,246,.05);
+  --header:rgba(255,255,255,.84);
+  --surface:rgba(255,255,255,.76);
+  --surface-2:rgba(241,245,249,.88);
+  --surface-3:rgba(15,23,42,.04);
+  --border:rgba(15,23,42,.11);
+  --border-soft:rgba(15,23,42,.07);
+  --text:#0f172a;
+  --text-2:#334155;
+  --muted:#475569;
+  --accent:#047857;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(4,120,87,.10);
+  --gold:#b48a1e;
+  --gold-ink:#92400e;
+  --gold-soft:rgba(212,175,55,.16);
+  --blue-ink:#1d4ed8;
+  --teal-ink:#0f766e;
+  --yellow-ink:#a16207;
+  --pink-ink:#be185d;
+  --pos:#047857;
+  --neg:#be123c;
+  --neg-soft:rgba(190,18,60,.08);
+  --warn:#b45309;
+  --track:rgba(15,23,42,.08);
+  --line:rgba(15,23,42,.09);
+  --tab-on:rgba(4,120,87,.10);
+  --dialog:#ffffff;
+  --shadow:0 12px 30px rgba(15,23,42,.08);
+  color-scheme:light;
+}
+
+/* =====================================================================
+   2) الأساسيات
+   ===================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;font-family:var(--font);font-size:14px;line-height:1.65;color:var(--text);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% 0%,var(--glow-1),transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 8%,var(--glow-2),transparent 60%),
+    radial-gradient(ellipse 50% 45% at 50% 100%,var(--glow-3),transparent 65%);
+  background-attachment:fixed;overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;line-height:1.4}
+p{margin:0}
+a{color:var(--pos)}
+button,input,select,textarea{font-family:inherit}
+ul{margin:0;padding:0;list-style:none}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+small.cur{font-size:.62em;font-weight:700;color:var(--muted);margin-inline-start:1px}
+.ico{flex:none;display:block}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.gold{color:var(--gold-ink)}.muted{color:var(--muted)}.blue{color:var(--blue-ink)}
+.b{font-weight:800}.sm{font-size:12.5px}
+.hidden{display:none!important}
+.skip{position:fixed;inset-inline-start:8px;top:-80px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:10px;font-weight:800;transition:top .2s}
+.skip:focus{top:8px}
+:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* =====================================================================
+   3) الهيدر والتبويبات والتنقل السفلي
+   ===================================================================== */
+.app-header{position:sticky;top:0;z-index:40;background:var(--header);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:14px;padding:1.5px;background:linear-gradient(135deg,#10b981,#d4af37);flex:none;box-shadow:0 6px 18px rgba(16,185,129,.22)}
+.logo>span{display:flex;width:100%;height:100%;border-radius:12.5px;background:var(--bg);align-items:center;justify-content:center;color:var(--pos)}
+.brand-k{font-size:12px;font-weight:800;color:var(--gold-ink);line-height:1.3}
+.brand-t{font-family:var(--font-head);font-weight:900;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px}
+.tab{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border-radius:var(--r-ctrl);color:var(--muted);text-decoration:none;font-weight:700;font-size:13.5px;border:1px solid transparent;transition:background .2s,color .2s}
+.tab:hover{color:var(--text);background:var(--surface-3)}
+.tab[aria-current="page"]{background:var(--tab-on);color:var(--text);border-color:var(--border)}
+.tab-sep{width:1px;background:var(--border);margin:6px 4px}
+.bnav{display:none;position:fixed;inset:auto 0 0 0;z-index:45;background:var(--header);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+.bnav-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:560px;margin:0 auto}
+.bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:800;background:none;border:0;cursor:pointer;text-decoration:none}
+.bn.on{color:var(--pos);background:var(--accent-soft)}
+
+/* =====================================================================
+   4) الأزرار
+   ===================================================================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:var(--r-ctrl);border:1px solid transparent;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;color:var(--text);background:var(--surface-3);transition:transform .15s,background .2s,box-shadow .2s,filter .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px rgba(16,185,129,.30)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn-ghost{background:var(--surface-3);border-color:var(--border)}
+.btn-ghost:hover{background:var(--tab-on)}
+.btn-gold{background:var(--gold-soft);border-color:rgba(212,175,55,.42);color:var(--gold-ink)}
+.btn-danger{background:var(--neg-soft);border-color:rgba(244,63,94,.38);color:var(--neg)}
+.btn-sm{min-height:40px;padding:6px 12px;font-size:13px;border-radius:12px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r-ctrl);border:1px solid var(--border);background:var(--surface-3);color:var(--text);cursor:pointer;flex:none;padding:0}
+.icon-btn:hover{background:var(--tab-on)}
+.icon-btn.sm{width:40px;height:40px;border-radius:12px}
+.link-btn{background:none;border:0;color:var(--neg);font-weight:800;font-size:12px;cursor:pointer;padding:6px;min-height:32px}
+.link-btn:hover{text-decoration:underline}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-row.center{justify-content:center}
+
+/* =====================================================================
+   5) التخطيط والبطاقات الزجاجية
+   ===================================================================== */
+main{padding:22px 0 48px}
+.view{display:none}
+.view.on{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h1{font-size:24px;font-weight:900}
+.sub{font-size:13px;color:var(--muted)}
+.eyebrow{display:block;font-size:12px;font-weight:800;color:var(--gold-ink)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-home{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.g-land{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.g-land2{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+.tight{gap:10px}
+.mt{margin-top:14px}.mt-s{margin-top:8px}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:var(--shadow);padding:18px;min-width:0}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.card{background:#111c1a}[data-theme="light"] .card{background:#fff}}
+.lift{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s}
+.lift:hover{transform:translateY(-2px)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.card-h h2,.card-h h3{font-size:16px;font-weight:800}
+.h-lg{font-size:20px!important;font-weight:900!important}
+.well{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:16px;padding:12px 14px;min-width:0}
+.well.bad{background:var(--neg-soft);border-color:rgba(244,63,94,.32)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 10px;color:var(--muted)}
+.kpi{display:flex;flex-direction:column;gap:3px;padding:16px}
+.kpi .lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.kpi .val{font-family:var(--font-head);font-weight:900;font-size:24px;line-height:1.3}
+.kpi .note{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--border-soft);background:var(--surface-3);color:var(--text-2);white-space:nowrap;line-height:1.7}
+.badge.ok{color:var(--pos);background:var(--accent-soft);border-color:rgba(16,185,129,.35)}
+.badge.warn{color:var(--warn);background:var(--gold-soft);border-color:rgba(212,175,55,.42)}
+.badge.bad{color:var(--neg);background:var(--neg-soft);border-color:rgba(244,63,94,.35)}
+.alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.35);background:var(--gold-soft);font-size:13.5px}
+.alert .ico{color:var(--gold-ink);margin-top:2px}
+.alert.bad{background:var(--neg-soft);border-color:rgba(244,63,94,.35)}
+.alert.bad .ico{color:var(--neg)}
+.alert.ok{background:var(--accent-soft);border-color:rgba(16,185,129,.35)}
+.alert.ok .ico{color:var(--pos)}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;border:1px dashed rgba(212,175,55,.6);background:var(--gold-soft);margin-bottom:16px;font-size:13.5px}
+
+/* بارات الملكية والمراحل */
+.own{display:flex;flex-direction:column;gap:7px}
+.own-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;flex:none}
+.track{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--track);color:var(--muted);flex:none;border:2px solid transparent}
+.dot.done{background:var(--accent);color:var(--accent-ink)}
+.dot.cur{border-color:var(--accent);color:var(--text);background:transparent}
+
+/* الحركات */
+.txs{display:flex;flex-direction:column}
+.tx{display:grid;grid-template-columns:78px minmax(0,1fr) 104px 86px 132px 40px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.txs>.tx:first-child{border-top:0}
+.tx-id{font-size:12px;color:var(--muted)}
+.tx-t{font-weight:700;overflow-wrap:anywhere}
+.tx-m{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tx-who,.tx-date{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-amt{font-weight:800;text-align:left;white-space:nowrap}
+.tx.is-rev{opacity:.6}
+.m-only{display:none}
+.calls{display:flex;flex-direction:column;gap:12px}
+.call{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.call-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.call-g{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--text-2)}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+
+/* =====================================================================
+   6) النماذج والجداول
+   ===================================================================== */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+.field .lab,.lab{font-size:12px;font-weight:800;color:var(--muted)}
+.inp{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.inp::placeholder{color:var(--muted);opacity:.8}
+.inp.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+textarea.inp{min-height:72px;resize:vertical}
+select.inp{cursor:pointer}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:13.5px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.hint{font-size:12px;color:var(--muted)}
+.err{font-size:12.5px;color:var(--neg);font-weight:800;min-height:1px}
+.inp-wrap{position:relative;display:flex;align-items:center}
+.inp-wrap .inp{padding-left:96px}
+.inp-suf{position:absolute;left:12px;font-size:12px;font-weight:800;color:var(--muted);pointer-events:none}
+.inp.big{font-family:var(--font-head);font-size:20px;font-weight:900;min-height:52px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:right;font-size:12px;font-weight:800;color:var(--muted);padding:10px 12px;background:var(--surface-2);white-space:nowrap}
+.tbl td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl tfoot td{font-weight:900;background:var(--accent-soft);border-top:2px solid rgba(16,185,129,.4)}
+.tbl .inp{min-height:40px;padding:6px 10px;font-size:14px;border-radius:10px}
+.tbl td.nw{white-space:nowrap}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td{padding:5px 0;border-top:1px dashed var(--line)}
+.mini tr:first-child td{border-top:0}
+.mini td:last-child{text-align:left;white-space:nowrap}
+.chg{color:var(--gold-ink);font-weight:800}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0;overflow-wrap:anywhere}
+
+/* المراحل */
+details.phase{padding:0}
+details.phase>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:56px}
+details.phase>summary::-webkit-details-marker{display:none}
+details.phase[open]>summary{border-bottom:1px solid var(--line)}
+.ph-title{display:flex;flex-direction:column;min-width:0;flex:1}
+.ph-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.chev{transition:transform .2s;color:var(--muted)}
+details[open]>summary .chev{transform:rotate(180deg)}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
+.add-doc{display:flex;gap:8px}
+
+/* =====================================================================
+   7) التكعيب
+   ===================================================================== */
+.spaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.space{display:flex;flex-direction:column;gap:12px;border-top:3px solid var(--sp)}
+.space-h{display:flex;gap:8px;align-items:center}
+.sp-dot{width:12px;height:12px;border-radius:4px;background:var(--sp);flex:none}
+.sp-name{font-weight:800}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dims .inp{font-size:15px}
+.outs{display:flex;flex-wrap:wrap;gap:6px}
+.out{font-size:12px;padding:4px 10px;border-radius:10px;background:var(--surface-3);border:1px solid var(--border-soft);white-space:nowrap}
+.out b{font-weight:800;color:var(--text)}
+.mosaic{display:flex;min-height:52px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.mosaic>div{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#04140f;overflow:hidden;padding:2px 4px;min-width:0;text-align:center;line-height:1.3;border-inline-start:1px solid rgba(255,255,255,.35)}
+.mosaic>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--text-2);margin-top:10px}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+details.tk-set>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:800;min-height:28px}
+details.tk-set>summary::-webkit-details-marker{display:none}
+.set-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.pair{display:flex;gap:6px;align-items:center}
+.pair .inp{min-width:0}
+
+/* =====================================================================
+   8) الحوار (Dialog) والإشعار
+   ===================================================================== */
+dialog.dlg{border:1px solid var(--border);border-radius:22px;padding:0;background:var(--dialog);color:var(--text);width:min(660px,calc(100vw - 24px));max-width:660px;max-height:min(90vh,900px);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:auto}
+dialog.dlg.sm{width:min(440px,calc(100vw - 24px))}
+dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--dialog);z-index:2}
+.dlg-h h2{font-size:17px;font-weight:900}
+.dlg-b{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.dlg-f{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--dialog);z-index:2}
+.confirm-msg{font-size:15px;line-height:1.8}
+.more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.more-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;border:1px solid var(--border);background:var(--surface-3);color:var(--text);text-decoration:none;font-weight:800;font-size:13px;text-align:center;min-height:76px;justify-content:center}
+.more-it.on{border-color:var(--accent);color:var(--pos)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;padding:12px 18px;border-radius:16px;background:#0f172a;color:#fff;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 40px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px)}
+[data-theme="dark"] .toast{background:#065f46}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* =====================================================================
+   9) أرض الميراث
+   ===================================================================== */
+.land-hero{text-align:center;max-width:820px;margin:0 auto 22px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pill-live{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:var(--accent-soft);border:1px solid rgba(16,185,129,.32);color:var(--pos);font-size:12.5px;font-weight:800}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;flex:none}
+@keyframes pulse{50%{opacity:.35}}
+.land-title{font-size:clamp(24px,3.6vw,38px);font-weight:900;line-height:1.35;letter-spacing:-.01em}
+.land-title .grad{display:block;margin-top:4px;background:linear-gradient(to left,#10b981,#fbbf24,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .land-title .grad{background:linear-gradient(to left,#047857,#b45309,#047857);-webkit-background-clip:text;background-clip:text}
+.land-lead{font-size:15px;color:var(--text-2);line-height:1.9}
+.lk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.lk-ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--kc-soft);color:var(--kc)}
+.u{font-size:14px;font-weight:800}
+.sim-t{display:flex;gap:12px;align-items:center}
+.sim-ico{width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,#fbbf24,#b48a1e);color:#050a09;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 20px rgba(212,175,55,.25)}
+.dep{background:var(--neg-soft);border:2px solid rgba(244,63,94,.35)}
+.dep-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sum-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.sum-strip>div{display:flex;flex-direction:column;gap:2px;padding:2px 8px}
+.sum-strip>div+div{border-inline-start:1px solid var(--line)}
+.sum-strip b{font-family:var(--font-head);font-size:18px;font-weight:900}
+.slider{-webkit-appearance:none;appearance:none;width:100%;background:transparent;cursor:pointer;height:28px}
+.slider::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(to left,#10b981,#d4af37,#3b82f6)}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;height:24px;width:24px;border-radius:50%;background:#fff;border:3px solid #d4af37;box-shadow:0 0 14px rgba(212,175,55,.65);margin-top:-7px}
+.slider::-moz-range-track{height:10px;border-radius:999px;background:linear-gradient(to left,#10b981,#d4af37,#3b82f6)}
+.slider::-moz-range-thumb{height:24px;width:24px;border-radius:50%;background:#fff;border:3px solid #d4af37;box-shadow:0 0 14px rgba(212,175,55,.65)}
+.slider-l{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--muted);margin-top:4px;gap:6px}
+.chip-btn{min-height:40px;padding:6px 12px;border-radius:12px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid var(--border);background:var(--surface-3);color:var(--text-2)}
+.chip-btn.on{background:var(--gold-soft);border-color:rgba(212,175,55,.5);color:var(--gold-ink)}
+.chip-btn.dep-b{background:var(--neg-soft);border-color:rgba(244,63,94,.3);color:var(--neg)}
+.seg{display:inline-flex;padding:5px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);gap:4px}
+.seg-b{min-height:40px;padding:6px 14px;border-radius:12px;border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;cursor:pointer}
+.seg-b.on-final{background:#059669;color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.3)}
+.seg-b.on-orig{background:#db2777;color:#fff;box-shadow:0 4px 12px rgba(219,39,119,.3)}
+.filterbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft);margin-bottom:16px}
+.inspector{font-size:13px;font-weight:800;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.lg-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:12px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .2s}
+.lg-btn.all{background:#1e293b;color:#fff;border-color:#1e293b}
+[data-theme="dark"] .lg-btn.all{background:#059669;border-color:#059669}
+.lg-btn.ring{box-shadow:0 0 0 2px var(--gold-ink);transform:scale(1.02)}
+.map-box{padding:16px;border-radius:18px;background:var(--surface-2);border:2px dashed rgba(16,185,129,.32)}
+.ruler{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.pbar{display:flex;height:46px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.pbar>div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px;cursor:pointer;color:#04140f;border-inline-start:1px solid rgba(255,255,255,.3)}
+.qlabels{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));text-align:center;font-size:10px;font-weight:800;color:var(--muted);margin-top:4px}
+.land-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;margin-top:16px}
+.lu{transition:all .25s cubic-bezier(.22,1,.36,1)}
+.lu.dimmed{opacity:.22;filter:grayscale(40%);transform:scale(.96)}
+.lu.hl{transform:scale(1.04);z-index:2;position:relative}
+.cell{border-radius:12px;padding:8px 4px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:70px;text-align:center;cursor:pointer;color:var(--text);gap:2px;font-size:12px}
+.cell .cn{font-size:10px;opacity:.75;font-weight:800}
+.cell .ct{font-weight:900;line-height:1.2}
+.cell .tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:var(--surface-3)}
+.micro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--muted)}
+.owner{padding:0;overflow:hidden;border-width:2px;border-color:var(--oc-b);display:flex;flex-direction:column}
+.owner-strip{height:6px}
+.owner-in{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.owner-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.owner-id{display:flex;gap:12px;align-items:center}
+.owner-av{width:48px;height:48px;border-radius:16px;background:var(--oc-soft);border:1px solid var(--oc-b);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:900;font-size:20px;color:var(--oc-ink)}
+.owner h3{font-size:24px;font-weight:900}
+.owner-pct{padding:6px 12px;border-radius:12px;font-weight:900;font-size:14px;color:#04140f}
+.owner-val{padding:14px;border-radius:16px;background:var(--oc-soft);border:1px solid var(--oc-b)}
+.val-xl{font-family:var(--font-head);font-size:26px;font-weight:900;line-height:1.35}
+.owner-dep{padding:10px 12px;border-radius:14px;background:var(--neg-soft);border:1px solid rgba(244,63,94,.3);font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.owner-dep .row{display:flex;justify-content:space-between;gap:8px}
+.owner-dep .row.top{border-top:1px solid rgba(244,63,94,.22);padding-top:4px}
+.stackbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--track);margin:6px 0 10px}
+.src-list{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.src-list li{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:12px;background:var(--surface-2);align-items:center}
+.src-list li.dim{opacity:.7}
+.donut-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px}
+.donut-wrap{position:relative;width:min(280px,72vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.donut{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.donut-seg{transition:stroke-width .25s,opacity .25s,filter .25s;cursor:pointer}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 28px;gap:2px}
+.d-btn{padding:8px 6px;border-radius:14px;border:1px solid;text-align:center;cursor:pointer;background:none;color:var(--text);min-height:52px}
+.step{display:flex;gap:14px;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.step-n{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.step h4{font-size:15px;font-weight:800}
+.step p{font-size:13px;color:var(--text-2);line-height:1.85}
+.ref-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.sign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;text-align:center;margin-top:24px}
+.sign-line{border-bottom:1px dashed #9ca3af;margin:46px 16px 6px}
+.print-only{display:none}
+
+/* =====================================================================
+   10) الاستجابة للموبايل
+   ===================================================================== */
+@media (max-width:1023px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-home,.g-land,.g-land2{grid-template-columns:minmax(0,1fr)}
+  .land-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .wrap{padding:0 14px}
+  .tabs{display:none}
+  .bnav{display:block}
+  main{padding:16px 0 116px}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .kpis,.keep2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .keep3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .page-h h1{font-size:20px}
+  .kpi{padding:13px}
+  .kpi .val{font-size:19px}
+  .card{padding:15px}
+  .inp{font-size:16px}
+  .tx{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  .tx-id,.tx-who,.tx-date{display:none}
+  .m-only{display:inline}
+  .d-only{display:none!important}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .docs{grid-template-columns:minmax(0,1fr)}
+  .spaces{grid-template-columns:minmax(0,1fr)}
+  .more-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  dialog.dlg{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:22px 22px 0 0;max-height:92vh;border-bottom:0}
+  dialog.dlg.sm{width:100vw}
+  .toast{bottom:100px}
+  .sum-strip{grid-template-columns:minmax(0,1fr)}
+  .sum-strip>div{flex-direction:row;justify-content:space-between;align-items:center}
+  .sum-strip>div+div{border-inline-start:0;border-top:1px solid var(--line);padding-top:8px}
+  .land-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slider-l span:nth-child(3){display:none}
+  .val-xl{font-size:23px}
+  .icon-btn.sm{width:44px;height:44px}
+  .btn-sm{min-height:44px}
+}
+@media (min-width:768px){.bnav{display:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* =====================================================================
+   11) الطباعة / PDF
+   ===================================================================== */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  :root,[data-theme]{--text:#111827;--text-2:#374151;--muted:#4b5563;--surface:#fff;--surface-2:#f9fafb;--surface-3:#f3f4f6;--line:#e5e7eb;--border:#d1d5db;--border-soft:#e5e7eb;--pos:#047857;--neg:#be123c;--gold-ink:#92400e;--blue-ink:#1d4ed8;--accent-soft:#ecfdf5;--neg-soft:#fff1f2;--gold-soft:#fffbeb;--track:#e5e7eb}
+  html,body{background:#fff!important;color:#111827!important;font-size:11pt}
+  .app-header,.bnav,.no-print,.toast,dialog,.banner,.skip{display:none!important}
+  main{padding:0!important}
+  .card{background:#fff!important;border:1px solid #d1d5db!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;break-inside:avoid}
+  .print-only{display:block!important}
+  .view.on{animation:none}
+  .wrap{padding:0!important;max-width:none}
+  .g2,.keep2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .g3,.keep3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .g4,.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .g-land{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}
+  .g-land2{grid-template-columns:minmax(0,1fr)!important}
+  .land-grid{grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:5px}
+  .cell{min-height:56px;padding:5px 2px}
+  .kpi .val{font-size:17px}.val-xl{font-size:19px}.owner h3{font-size:19px}
+  .owner-in{padding:12px;gap:8px}.card{padding:12px}
+  .land-title{font-size:26px}
+  .tx{grid-template-columns:70px minmax(0,1fr) 90px 80px 110px!important}
+  .tx .icon-btn{display:none}.tx-id,.tx-who,.tx-date{display:block!important}.m-only{display:none!important}
+  .donut-wrap{width:210px}
+  .scroll-x{overflow:visible;border:0}
+  .owner .keep2{grid-template-columns:minmax(0,1fr)!important}
+  .owner-av{width:38px;height:38px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطي للمحتوى</a>
+
+<header class="app-header">
+  <div class="wrap">
+    <div class="hdr">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span id="logoIco"></span></div>
+        <div style="min-width:0">
+          <div class="brand-k" id="brandKicker">سيستم الشراكة</div>
+          <div class="brand-t" id="brandTitle">شقة 180 م²</div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="icon-btn" data-act="theme" id="themeBtn" aria-label="تبديل المظهر"></button>
+        <button type="button" class="btn btn-primary" data-act="new-tx" id="hdrAdd" aria-label="سجّل حركة"></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="أقسام السيستم"></nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="view" data-view="home" id="v-home" aria-label="الرئيسية"></section>
+    <section class="view" data-view="ledger" id="v-ledger" aria-label="دفتر الحركات"></section>
+    <section class="view" data-view="phases" id="v-phases" aria-label="المراحل"></section>
+    <section class="view" data-view="takeoff" id="v-takeoff" aria-label="التكعيب"></section>
+    <section class="view" data-view="boq" id="v-boq" aria-label="التشطيب"></section>
+    <section class="view" data-view="airbnb" id="v-airbnb" aria-label="Airbnb"></section>
+    <section class="view" data-view="reports" id="v-reports" aria-label="التقارير"></section>
+    <section class="view" data-view="settings" id="v-settings" aria-label="الإعدادات"></section>
+    <section class="view" data-view="land" id="v-land" aria-label="أرض الميراث"></section>
+  </div>
+</main>
+
+<nav class="bnav" aria-label="التنقل السريع"><div class="bnav-in" id="bnavIn"></div></nav>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle"></dialog>
+<dialog class="dlg sm" id="dlgConfirm"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   1) أدوات عامة
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* بيقبل الأرقام العربية (٣٫٥) والإنجليزي والفواصل */
+function parseNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+  let s = String(v ?? '').trim();
+  if (!s) return NaN;
+  s = s.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+       .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+       .replace(/٫/g, '.').replace(/[٬,\s]/g, '').replace(/−/g, '-');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+const num = (v, d = 0) => { const n = parseNum(v); return Number.isFinite(n) ? n : d; };
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const MINUS = '−';
+const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+const fmt2 = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtQ = (n, d = 2) => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: d });
+function signed(n) {
+  const r = Math.round(Number(n) || 0);
+  if (r === 0) return '0';
+  return (r > 0 ? '+' : MINUS) + Math.abs(r).toLocaleString('en-US');
+}
+function plainMoney(n) { const r = Math.round(Number(n) || 0); return (r < 0 ? MINUS : '') + Math.abs(r).toLocaleString('en-US'); }
+function money(n, sign) {
+  return `<span class="num">${sign ? signed(n) : plainMoney(n)}</span> <small class="cur">ج</small>`;
+}
+const pctTxt = (n, d = 2) => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: d }) + '%';
+const pct = (n, d = 2) => `<span class="num">${pctTxt(n, d)}</span>`;
+const qty = (n, unit, d = 2) => `<span class="num">${fmtQ(n, d)}</span>${unit ? ` <small class="cur">${unit}</small>` : ''}`;
+
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function fmtDate(iso, withYear) {
+  if (!iso) return '—';
+  const [y, m, d] = String(iso).split('-').map(Number);
+  if (!y || !m || !d) return esc(iso);
+  return `${d} ${MONTHS[m - 1]}${withYear ? ' ' + y : ''}`;
+}
+const monthKey = iso => String(iso || '').slice(0, 7);
+function fmtMonth(key) { const [y, m] = String(key).split('-').map(Number); return m ? `${MONTHS[m - 1]} ${y}` : key; }
+function daysBetween(a, b) { const x = Date.parse(a), y = Date.parse(b); return Number.isFinite(x) && Number.isFinite(y) ? Math.round((y - x) / 86400000) : 0; }
+function daysInMonth(key) { const [y, m] = key.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+function nextMonthStart(key) { let [y, m] = key.split('-').map(Number); m += 1; if (m > 12) { m = 1; y += 1; } return `${y}-${pad(m)}-01`; }
+function monthEnd(key) { return `${key}-${pad(daysInMonth(key))}`; }
+const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id || '').localeCompare(String(a.id || ''));
+
+/* =====================================================================
+   2) الأيقونات (SVG خطّي)
+   ===================================================================== */
+const ICONS = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9 8h6M9 11h4"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  cube: '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/>',
+  brush: '<rect x="4" y="3" width="13" height="6" rx="1.5"/><path d="M17 6h3v5h-8v3"/><rect x="10" y="14" width="4" height="7" rx="1"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2 2"/>',
+  chart: '<path d="M4 20V11M10 20V5M16 20v-6M3 20h18"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  leaf: '<path d="M5 20c0-9 6-15 15-16-1 9-7 15-15 16z"/><path d="M5 20 15 10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"/>',
+  check: '<path d="M5 13l4 4L19 7"/>',
+  alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 20V8M7 13l5-5 5 5M5 4h14"/>',
+  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  bolt: '<path d="M13 10V3L4 14h7v7l9-11z"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2c-1.3 0-2.4-.5-3-1.5M12 6.5v11"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h4"/>',
+  wallet2: '<path d="M17 9V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><rect x="7" y="9" width="14" height="10" rx="2"/><circle cx="14" cy="14" r="2"/>',
+  refresh: '<path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M20 9A8 8 0 0 0 6 6L4 10M4 15a8 8 0 0 0 14 3l2-4"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  scale: '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+};
+function ico(name, size = 20) {
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+/* =====================================================================
+   3) ثوابت السيستم
+   ===================================================================== */
+const PARTNERS = ['M', 'S', 'A'];
+const PCOL = { M: '#10b981', S: '#f59e0b', A: '#60a5fa' };
+const DEFAULT_NAMES = { M: 'مصطفى', S: 'صابر', A: 'أحمد' };
+const METHODS = ['تحويل بنكي', 'InstaPay', 'محفظة إلكترونية', 'شيك', 'كاش'];
+
+const PHASES = [
+  { n: 'تأسيس الشراكة', docs: ['عقد شراكة مكتوب وموقّع', 'فتح الصندوق المشترك', 'تحديد أمين الصندوق', 'جروب واحد لتوثيق الإيصالات'] },
+  { n: 'البحث ودراسة الجدوى', docs: ['لائحة العمارة أو الكمباوند بتسمح بالإيجار القصير', 'دراسة جدوى مبدئية'] },
+  { n: 'الفحص القانوني والفني', docs: ['سند ملكية البائع وتسلسل الملكية', 'رخصة المبنى ومطابقة الدور', 'موقف التصالح', 'شهادة عدم وجود رهن أو حجز', 'آخر إيصالات الكهرباء والمياه والغاز', 'مستحقات اتحاد الشاغلين', 'تقرير معاينة مهندس'] },
+  { n: 'العربون', docs: ['إيصال أو اتفاق مبدئي مكتوب بشرط رد العربون', 'التحويل باسم المالك المسجل'] },
+  { n: 'العقد وسداد الثمن', docs: ['عقد ابتدائي مراجَع من محامي', 'جدول الأقساط (لو فيه)', 'مخالصة لكل دفعة'] },
+  { n: 'التسجيل والشهر العقاري', docs: ['مستند التسجيل أو صحة التوقيع', 'إقرار ملكية موقّع للشركاء', 'إيصالات الرسوم والتوكيلات'] },
+  { n: 'الاستلام والمرافق', docs: ['محضر استلام بالصور وقراءات العدادات', 'نقل العدادات', 'خط إنترنت', 'التسجيل في اتحاد الشاغلين'] },
+  { n: 'التشطيب', docs: ['تصميم معتمد من الثلاثة', 'عروض أسعار (3 لكل بند كبير)', 'عقود المقاولين', 'صور التأسيسات قبل القفل', 'محضر استلام نهائي'] },
+  { n: 'الفرش والتجهيز', docs: ['جرد الأصول بالضمانات', 'أدوات الأمان: طفاية وكاشف دخان وإسعافات'] },
+  { n: 'الترخيص والإطلاق', docs: ['رأي قانوني في اشتراطات الإيجار القصير', 'وثيقة تأمين', 'تصوير احترافي', 'Listing منشور', 'قواعد البيت وتعليمات الدخول'] },
+  { n: 'التشغيل', docs: ['كشف إقفال شهري', 'احتياطي الصيانة'] },
+];
+const PH_STATUS = { todo: 'لم تبدأ', active: 'جارية', done: 'مكتملة' };
+
+/* أنواع الحركات — نفس جدول القسم 4 في البرومبت */
+const TX = {
+  deposit: { label: 'إيداع رأسمالي في الصندوق', short: 'إيداع' },
+  capex: { label: 'مصروف رأسمالي (شراء / رسوم / تشطيب / فرش)', short: 'مصروف رأسمالي' },
+  inkind: { label: 'مساهمة عينية (خامات أو أثاث من عند شريك)', short: 'مساهمة عينية' },
+  withdraw: { label: 'سحب رأسمالي من الصندوق', short: 'سحب رأسمالي' },
+  settle: { label: 'تسوية رصيد مع مصطفى', short: 'تسوية رصيد' },
+  loan: { label: 'قرض شريك للمشروع (مش مساهمة)', short: 'قرض شركاء' },
+  loan_repay: { label: 'سداد قرض شريك', short: 'سداد قرض' },
+  income: { label: 'إيراد (payout حجز Airbnb)', short: 'إيراد' },
+  opex: { label: 'مصروف تشغيل', short: 'مصروف تشغيل' },
+  adv_repay: { label: 'رد سلفة تشغيل', short: 'رد سلفة' },
+  distribution: { label: 'توزيع أرباح على شريك', short: 'توزيع أرباح' },
+};
+const FIELD_RULES = {
+  partner: ['deposit', 'inkind', 'withdraw', 'settle', 'loan', 'loan_repay', 'adv_repay', 'distribution'],
+  source: ['capex', 'opex'],
+  dir: ['settle'],
+  call: ['deposit'],
+  phase: ['deposit', 'capex', 'inkind', 'withdraw'],
+  boq: ['capex', 'inkind'],
+  payee: ['capex', 'opex', 'inkind'],
+};
+const NEEDS_APPROVAL = ['capex', 'inkind', 'withdraw', 'loan', 'settle', 'opex'];
+const NEEDS_DOC = ['deposit', 'capex', 'inkind', 'withdraw', 'opex', 'loan'];
+
+/* جدول الكميات — القسم 6 في البرومبت (link = الكمية بتيجي من التكعيب) */
+const BOQ_DEFAULT = [
+  ['تصميم داخلي ورسومات', 'مقطوعية', ''],
+  ['هدم وتعديلات ونقل مخلفات', 'مقطوعية', ''],
+  ['مباني', 'م²', ''],
+  ['سباكة (تغذية وصرف)', 'نقطة', ''],
+  ['عزل حمامات ومطبخ وبلكونة', 'م²', 'insul'],
+  ['كهرباء (نقاط ولوحة وتأريض)', 'نقطة', ''],
+  ['تأسيس تكييف (نحاس وصرف)', 'نقطة', ''],
+  ['نت وشبكات وسمارت لوك', 'نقطة', ''],
+  ['محارة حوائط وأسقف', 'م²', 'plaster'],
+  ['جبس بورد وإضاءة مخفية', 'م²', 'gypsum'],
+  ['أرضيات', 'م²', 'floorAll'],
+  ['وزرة', 'م.ط', 'skirt'],
+  ['سيراميك حوائط حمامات ومطبخ', 'م²', 'wallTile'],
+  ['دهانات', 'م²', 'paint'],
+  ['أبواب ونجارة + باب مصفح', 'عدد', 'doors'],
+  ['ألوميتال وشبابيك', 'م²', 'windows'],
+  ['مطبخ', 'م.ط', ''],
+  ['أدوات صحية وخلاطات وسخانات', 'عدد', ''],
+  ['تكييفات', 'عدد', ''],
+  ['إضاءة ومفاتيح وبريز', 'عدد', ''],
+  ['تنظيف نهائي بعد التشطيب', 'مقطوعية', ''],
+];
+
+/* أنواع أجزاء الشقة في التكعيب */
+const SP = {
+  living: { label: 'صالة / ريسبشن', wet: false, tileH: 0, walls: true, color: '#10b981' },
+  bed: { label: 'غرفة نوم', wet: false, tileH: 0, walls: true, color: '#60a5fa' },
+  bath: { label: 'حمام', wet: true, tileH: 2.4, walls: true, color: '#22d3ee' },
+  kitchen: { label: 'مطبخ', wet: true, tileH: 1.6, walls: true, color: '#f59e0b' },
+  corridor: { label: 'طرقة / مدخل', wet: false, tileH: 0, walls: true, color: '#a78bfa' },
+  balcony: { label: 'بلكونة', wet: true, tileH: 0, walls: false, color: '#d4af37' },
+  other: { label: 'أخرى', wet: false, tileH: 0, walls: true, color: '#94a3b8' },
+};
+/* [النوع، الاسم، طول تجريبي، عرض تجريبي، أبواب، شبابيك] */
+const SPACE_TPL = [
+  ['living', 'الريسبشن / الصالة', 8, 5.5, 1, 2],
+  ['bed', 'غرفة النوم الرئيسية', 4.5, 4, 1, 1],
+  ['bed', 'غرفة نوم 2', 4, 3.5, 1, 1],
+  ['bed', 'غرفة نوم 3', 3.6, 3.2, 1, 1],
+  ['bath', 'الحمام الرئيسي', 2.6, 2, 1, 1],
+  ['bath', 'حمام الضيوف', 2, 1.6, 1, 1],
+  ['kitchen', 'المطبخ', 3.5, 3, 1, 1],
+  ['corridor', 'الطرقة', 6, 1.2, 0, 0],
+  ['balcony', 'البلكونة', 4, 1.5, 0, 0],
+];
+const TK_QTY = [
+  ['plaster', 'محارة حوائط وأسقف', 'م²'],
+  ['paint', 'دهانات حوائط وأسقف', 'م²'],
+  ['floorAll', 'أرضيات (شامل الهالك)', 'م²'],
+  ['wallTile', 'سيراميك حوائط (شامل الهالك)', 'م²'],
+  ['skirt', 'وزرة', 'م.ط'],
+  ['insul', 'عزل حمامات ومطبخ وبلكونة', 'م²'],
+  ['gypsum', 'جبس بورد أسقف', 'م²'],
+  ['doors', 'أبواب', 'عدد'],
+  ['windows', 'شبابيك وألوميتال', 'م²'],
+];
+
+/* ثوابت أرض الميراث (نفس التقرير المرفق) */
+const L_SAHM_PER_Q = 24;
+const L_TOTAL_SAHMS = 11 * L_SAHM_PER_Q + 14;          // 278 سهماً
+const L_TOTAL_Q = L_TOTAL_SAHMS / L_SAHM_PER_Q;          // 11.5833 قيراط
+const L_M_PER_Q = 175;
+const L_TOTAL_M = L_TOTAL_Q * L_M_PER_Q;                 // 2,027.08 م²
+const L_DEFAULT_Q_PRICE = 220000;
+const L_DEFAULT_PRICE = L_DEFAULT_Q_PRICE * L_TOTAL_Q;   // 2,548,333.33 ج
+
+/* =====================================================================
+   4) الحالة والحفظ
+   ===================================================================== */
+const STORE_KEY = 'sharaka-apartment-land-v1';
+let DB = null;
+
+function makePhases(doneUpTo, active) {
+  return PHASES.map((p, i) => ({
+    id: i, status: i <= doneUpTo ? 'done' : i === active ? 'active' : 'todo', planned: '',
+    docs: p.docs.map(t => ({ t, done: i <= doneUpTo })),
+  }));
+}
+function makeBoq() {
+  return BOQ_DEFAULT.map((b, i) => ({ id: 'B' + pad(i + 1), name: b[0], unit: b[1], link: b[2], qty: '', price: '', contractor: '', warranty: '', progress: '' }));
+}
+function makeSpaces(withDims) {
+  return SPACE_TPL.map((s, i) => ({
+    id: 'SP' + (i + 1), type: s[0], name: s[1], L: withDims ? s[2] : '', W: withDims ? s[3] : '', H: '',
+    doors: s[4], windows: s[5], extra: '', tileH: '', gypsum: false, walls: null,
+  }));
+}
+function baseState() {
+  return {
+    v: 1, demo: false,
+    settings: {
+      names: Object.assign({}, DEFAULT_NAMES), project: 'شقة 180 م²', grossArea: 180,
+      approvalLimit: 10000, reservePct: 10, reserveCap: 0, graceDays: 14, theme: 'dark',
+    },
+    ledger: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
+    takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
+    bookings: [], closings: [],
+    land: { total: L_DEFAULT_PRICE, deposit: 0 },
+  };
+}
+/* بيانات المثال اللي في البرومبت (قسم 3-أ): مصطفى دفع 150,000 والمطلوب منه 100,000 */
+function demoState() {
+  const s = baseState();
+  s.demo = true;
+  s.phases = makePhases(3, 4);
+  s.phases[3].planned = 200000;
+  s.calls = [
+    { id: 'CC-01', date: '2026-11-26', amount: 200000, purpose: 'العربون', phase: 3, mReq: 100000, sideReq: 100000 },
+    { id: 'CC-02', date: '2026-11-29', amount: 100000, purpose: 'دفعة العقد', phase: 4, mReq: 0, sideReq: 100000 },
+  ];
+  s.ledger = [
+    { id: 'TX-0001', date: '2026-11-27', type: 'deposit', partner: 'A', amount: 20000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'InstaPay', doc: '', note: '' },
+    { id: 'TX-0002', date: '2026-11-27', type: 'deposit', partner: 'S', amount: 30000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'تحويل بنكي', doc: 'إشعار تحويل 0427', note: '' },
+    { id: 'TX-0003', date: '2026-11-27', type: 'deposit', partner: 'M', amount: 150000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'تحويل بنكي', doc: 'إشعار تحويل 0428', note: 'دفع 50,000 زيادة عن نصه — بقت رصيد دائن له' },
+    { id: 'TX-0004', date: '2026-11-28', type: 'capex', source: 'fund', amount: 200000, phase: 3, title: 'دفع العربون للبائع', payee: 'البائع', method: 'تحويل بنكي', doc: 'إيصال عربون موقّع', note: '', approvals: ['M', 'S', 'A'] },
+  ];
+  s.takeoff.spaces = makeSpaces(true);
+  return s;
+}
+function normalize(d) {
+  const b = baseState();
+  const out = Object.assign({}, b, d);
+  out.settings = Object.assign({}, b.settings, d.settings || {});
+  out.settings.names = Object.assign({}, b.settings.names, (d.settings || {}).names || {});
+  ['ledger', 'calls', 'bookings', 'closings'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  if (!Array.isArray(out.phases) || out.phases.length !== PHASES.length) out.phases = b.phases;
+  out.phases.forEach((p, i) => { p.id = i; if (!Array.isArray(p.docs)) p.docs = b.phases[i].docs; if (!PH_STATUS[p.status]) p.status = 'todo'; });
+  if (!Array.isArray(out.boq)) out.boq = b.boq;
+  out.takeoff = Object.assign({}, b.takeoff, d.takeoff || {});
+  if (!Array.isArray(out.takeoff.spaces)) out.takeoff.spaces = b.takeoff.spaces;
+  ['door', 'bathDoor', 'win', 'bathWin'].forEach(k => { if (!Array.isArray(out.takeoff[k]) || out.takeoff[k].length !== 2) out.takeoff[k] = b.takeoff[k]; });
+  out.land = Object.assign({}, b.land, d.land || {});
+  out.v = 1;
+  return out;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const d = JSON.parse(raw); if (d && typeof d === 'object') return normalize(d); }
+  } catch (e) { console.warn('تعذر قراءة البيانات المحفوظة', e); }
+  return null;
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { console.warn('تعذر الحفظ', e); }
+}
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); }
+const pname = k => DB.settings.names[k] || DEFAULT_NAMES[k] || k;
+
+function nextId(list, prefix, width, field = 'id') {
+  const n = list.reduce((m, x) => Math.max(m, parseInt(String(x[field] || '').replace(/\D/g, ''), 10) || 0), 0) + 1;
+  return prefix + pad(n, width);
+}
+const nextTxId = () => nextId(DB.ledger, 'TX-', 4);
+const nextCallId = () => nextId(DB.calls, 'CC-', 2);
+const nextBoqId = () => nextId(DB.boq, 'B', 2);
+const nextSpId = () => nextId(DB.takeoff.spaces, 'SP', 1);
+const nextBookingId = () => nextId(DB.bookings, 'BK-', 3);
+
+/* =====================================================================
+   5) محرّك الملكية — القسم 3 و 3-أ في البرومبت
+   C = التكلفة الرأسمالية الفعلية
+   نسبة صابر = 50% × S ÷ (S + A)   ،   رصيد مصطفى = M − C/2   ،   النص التاني = (S + A) − C/2
+   ===================================================================== */
+function compute(ledger, until) {
+  ledger = ledger || DB.ledger;
+  const r = {
+    contrib: { M: 0, S: 0, A: 0 }, pending: { M: 0, S: 0, A: 0 }, loans: { M: 0, S: 0, A: 0 },
+    adv: { M: 0, S: 0, A: 0 }, dist: { M: 0, S: 0, A: 0 },
+    C: 0, fund: 0, income: 0, opex: 0, phaseActual: {}, boqPaid: {},
+  };
+  const addPhase = (ph, a) => { if (ph !== undefined && ph !== null && ph !== '') r.phaseActual[ph] = (r.phaseActual[ph] || 0) + a; };
+  const addBoq = (id, a) => { if (id) r.boqPaid[id] = (r.boqPaid[id] || 0) + a; };
+  const isP = k => PARTNERS.includes(k);
+  for (const t of ledger) {
+    if (until && String(t.date) > until) continue;
+    const a = num(t.amount, 0), p = t.partner;
+    switch (t.type) {
+      case 'deposit': {
+        if (!isP(p)) break;
+        r.fund += a;
+        const approved = t.approvedAt && (!until || String(t.approvedAt) <= until);
+        if (t.pending && !approved && p !== 'M') r.pending[p] += a; else r.contrib[p] += a;
+        break;
+      }
+      case 'capex':
+        r.C += a; addPhase(t.phase, a); addBoq(t.boq, a);
+        if (t.source === 'fund') r.fund -= a; else if (isP(t.source)) r.contrib[t.source] += a;
+        break;
+      case 'inkind':
+        if (!isP(p)) break;
+        r.C += a; addPhase(t.phase, a); addBoq(t.boq, a); r.contrib[p] += a;
+        break;
+      case 'withdraw': if (isP(p)) { r.fund -= a; r.contrib[p] -= a; } break;
+      case 'settle': {
+        if (!isP(p) || p === 'M') break;
+        const d = t.dir === 'fromM' ? -1 : 1;           // toM: الشريك بيسدد لمصطفى
+        r.contrib.M -= d * a; r.contrib[p] += d * a;
+        break;
+      }
+      case 'loan': if (isP(p)) { r.fund += a; r.loans[p] += a; } break;
+      case 'loan_repay': if (isP(p)) { r.fund -= a; r.loans[p] -= a; } break;
+      case 'income': r.fund += a; r.income += a; break;
+      case 'opex':
+        r.opex += a;
+        if (t.source === 'fund') r.fund -= a; else if (isP(t.source)) r.adv[t.source] += a;
+        break;
+      case 'adv_repay': if (isP(p)) { r.fund -= a; r.adv[p] -= a; } break;
+      case 'distribution': if (isP(p)) { r.fund -= a; r.dist[p] += a; } break;
+    }
+  }
+  const sS = Math.max(0, r.contrib.S), sA = Math.max(0, r.contrib.A), sa = sS + sA;
+  r.shares = sa > 0.0001 ? { M: 50, S: 50 * sS / sa, A: 50 * sA / sa } : { M: 50, S: 25, A: 25 };
+  r.mBal = r.contrib.M - r.C / 2;
+  r.sideBal = (r.contrib.S + r.contrib.A) - r.C / 2;
+  r.pendingTotal = r.pending.M + r.pending.S + r.pending.A;
+  r.sideOwes = Math.max(0, -r.sideBal);
+  r.covered = r.mBal > 0 ? Math.max(0, r.mBal - r.sideOwes) : 0;
+  return r;
+}
+/* تقسيم طلب التمويل: نص مصطفى بيتخصم من رصيده الدائن (أو يتزود بعجزه) */
+function callSplit(amount, mBal) {
+  const mReq = Math.min(amount, Math.max(0, amount / 2 - mBal));
+  return { mReq, sideReq: amount - mReq };
+}
+function callInfo(c) {
+  const paid = { M: 0, S: 0, A: 0 };
+  DB.ledger.forEach(t => { if (t.type === 'deposit' && t.call === c.id && paid[t.partner] !== undefined) paid[t.partner] += num(t.amount); });
+  const amount = num(c.amount);
+  const total = paid.M + paid.S + paid.A;
+  return { paid, mPaid: paid.M, sidePaid: paid.S + paid.A, total, remaining: Math.max(0, amount - total), done: !!c.closed || total >= amount - 0.5 };
+}
+function currentPhase() {
+  return DB.phases.find(p => p.status === 'active') || DB.phases.find(p => p.status !== 'done') || DB.phases[DB.phases.length - 1];
+}
+function needsApproval(t) {
+  const lim = num(DB.settings.approvalLimit, 0);
+  return NEEDS_APPROVAL.includes(t.type) && lim > 0 && Math.abs(num(t.amount)) > lim;
+}
+const approvalsOk = ap => Array.isArray(ap) && ap.includes('M') && (ap.includes('S') || ap.includes('A'));
+const isReversed = id => DB.ledger.some(x => x.reversalOf === id);
+
+/* =====================================================================
+   6) حسابات التكعيب
+   ===================================================================== */
+function spaceCalc(sp) {
+  const T = DB.takeoff;
+  const t = SP[sp.type] || SP.other;
+  const L = Math.max(0, num(sp.L, 0)), W = Math.max(0, num(sp.W, 0));
+  const H = num(sp.H, 0) > 0 ? num(sp.H, 0) : num(T.H, 3);
+  const isBath = sp.type === 'bath';
+  const dw = num((isBath ? T.bathDoor : T.door)[0], 0.9), dh = num((isBath ? T.bathDoor : T.door)[1], 2.1);
+  const ww = num((isBath ? T.bathWin : T.win)[0], 1.2), wh = num((isBath ? T.bathWin : T.win)[1], 1.4);
+  const doors = Math.max(0, Math.round(num(sp.doors, 0))), wins = Math.max(0, Math.round(num(sp.windows, 0)));
+  const extra = Math.max(0, num(sp.extra, 0));
+  const floor = L * W, perim = 2 * (L + W);
+  const hasWalls = sp.walls === null || sp.walls === undefined ? t.walls : !!sp.walls;
+  const doorsA = doors * dw * dh, winsA = wins * ww * wh;
+  const wallsGross = hasWalls ? perim * H : 0;
+  const openings = hasWalls ? doorsA + winsA + extra : 0;
+  const wallsNet = Math.max(0, wallsGross - openings);
+  const tileRaw = sp.tileH === '' || sp.tileH === null || sp.tileH === undefined ? t.tileH : num(sp.tileH, t.tileH);
+  const tileH = t.wet ? Math.max(0, Math.min(H, tileRaw)) : 0;
+  let wallTile = 0;
+  if (hasWalls && tileH > 0) {
+    const fullHeight = tileH >= H - 0.001;
+    wallTile = Math.max(0, perim * tileH - doors * dw * Math.min(dh, tileH) - (fullHeight ? winsA + extra : 0));
+  }
+  const ceiling = floor;
+  const paint = Math.max(0, wallsNet - wallTile) + ceiling;
+  const plaster = wallsNet + ceiling;
+  const skirt = !t.wet && hasWalls ? Math.max(0, perim - doors * dw) : 0;
+  const insul = t.wet ? floor + perim * 0.3 : 0;
+  return {
+    filled: L > 0 && W > 0, L, W, H, floor, perim, volume: floor * H, hasWalls, wallsGross, openings, wallsNet,
+    tileH, wallTile, ceiling, paint, plaster, skirt, insul, gypsum: sp.gypsum ? ceiling : 0,
+    doors, winsA, wet: t.wet,
+  };
+}
+function takeoffTotals() {
+  const rows = DB.takeoff.spaces.map(sp => ({ sp, c: spaceCalc(sp) }));
+  const sum = k => rows.reduce((a, r) => a + (r.c[k] || 0), 0);
+  const waste = 1 + Math.max(0, num(DB.takeoff.waste, 10)) / 100;
+  const net = sum('floor');
+  const gross = num(DB.settings.grossArea, 180);
+  const floorWet = rows.filter(r => r.c.wet).reduce((a, r) => a + r.c.floor, 0);
+  return {
+    rows, net, gross, ratio: gross > 0 ? (gross - net) / gross * 100 : 0,
+    floorDry: net - floorWet, floorWet, floorAll: net * waste,
+    wallTile: sum('wallTile') * waste, wallTileNet: sum('wallTile'),
+    plaster: sum('plaster'), paint: sum('paint'), skirt: sum('skirt'), insul: sum('insul'),
+    gypsum: sum('gypsum'), doors: sum('doors'), windows: sum('winsA'), wallsNet: sum('wallsNet'),
+    volume: sum('volume'), filled: rows.filter(r => r.c.filled).length, waste,
+  };
+}
+
+/* =====================================================================
+   7) واجهة: الحوار والإشعار والنسخ والتنزيل
+   ===================================================================== */
+const dlg = () => $('#dlg');
+function openDialog(html, label) {
+  const d = dlg();
+  d.innerHTML = html;
+  if (label) d.setAttribute('aria-label', label);
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  d.scrollTop = 0;
+}
+function closeDialog() { const d = dlg(); if (d.open) d.close(); }
+function askConfirm(msg, okLabel, danger) {
+  return new Promise(resolve => {
+    const d = $('#dlgConfirm');
+    d.innerHTML = `<form method="dialog">
+      <div class="dlg-b"><div class="${danger ? 'neg' : 'gold'}">${ico('alert', 26)}</div><p class="confirm-msg">${esc(msg)}</p></div>
+      <div class="dlg-f"><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" value="ok">${esc(okLabel || 'تأكيد')}</button><button class="btn btn-ghost" value="cancel">رجوع</button></div>
+    </form>`;
+    d.returnValue = '';
+    d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true });
+    try { d.showModal(); } catch (e) { resolve(window.confirm(msg)); }
+  });
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.innerHTML = ico('check', 18) + `<span>${esc(msg)}</span>`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+async function copyText(txt) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; } } catch (e) { /* fallback */ }
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9999999);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function applyTheme() {
+  const th = DB.settings.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', th);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', th === 'light' ? '#f4f7f6' : '#070d0c');
+  const b = $('#themeBtn');
+  if (b) { b.innerHTML = ico(th === 'light' ? 'moon' : 'sun', 20); b.setAttribute('aria-label', th === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'); }
+}
+const kpi = (label, val, note, cls) => `<div class="card kpi lift"><span class="lbl">${label}</span><span class="val ${cls || ''}">${val}</span><span class="note">${note || ''}</span></div>`;
+const emptyState = (msg, act, label) => `<div class="empty">${ico('info', 26)}<p>${msg}</p>${act ? `<button type="button" class="btn btn-primary btn-sm" data-act="${act}">${ico('plus', 18)} ${label}</button>` : ''}</div>`;
+const opt = (v, l, sel, dis) => `<option value="${esc(v)}"${sel ? ' selected' : ''}${dis ? ' disabled' : ''}>${esc(l)}</option>`;
+
+/* =====================================================================
+   8) التنقل بين الأقسام
+   ===================================================================== */
+const VIEWS = [
+  { k: 'home', t: 'الرئيسية', i: 'home' },
+  { k: 'ledger', t: 'دفتر الحركات', b: 'الدفتر', i: 'book' },
+  { k: 'phases', t: 'المراحل', i: 'flag' },
+  { k: 'takeoff', t: 'التكعيب', i: 'cube' },
+  { k: 'boq', t: 'التشطيب', i: 'brush' },
+  { k: 'airbnb', t: 'Airbnb', i: 'key' },
+  { k: 'reports', t: 'التقارير', i: 'chart' },
+  { k: 'settings', t: 'الإعدادات', i: 'gear' },
+  { k: 'land', t: 'أرض الميراث', b: 'الأرض', i: 'leaf' },
+];
+const BNAV = ['home', 'ledger', 'takeoff', 'land'];
+let VIEW = 'home';
+const RENDER = {};
+
+function renderNav() {
+  $('#tabs').innerHTML = VIEWS.map(v =>
+    `${v.k === 'land' ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<a class="tab" href="#${v.k}"${v.k === VIEW ? ' aria-current="page"' : ''}>${ico(v.i, 18)}<span>${v.t}</span></a>`
+  ).join('');
+  const moreOn = !BNAV.includes(VIEW);
+  $('#bnavIn').innerHTML = BNAV.map(k => {
+    const v = VIEWS.find(x => x.k === k);
+    return `<a class="bn${k === VIEW ? ' on' : ''}" href="#${k}"${k === VIEW ? ' aria-current="page"' : ''}>${ico(v.i, 22)}<span>${v.b || v.t}</span></a>`;
+  }).join('') + `<button type="button" class="bn${moreOn ? ' on' : ''}" data-act="more" aria-label="كل الأقسام">${ico('more', 22)}<span>المزيد</span></button>`;
+}
+function renderHeader() {
+  const N = DB.settings.names;
+  const isLand = VIEW === 'land';
+  $('#brandKicker').textContent = isLand ? 'وثيقة القسمة والملكية الزراعية' : 'سيستم الشراكة';
+  $('#brandTitle').textContent = isLand ? 'أرض 11 قيراطاً و 14 سهماً — مصطفى • صابر • معز' : `${DB.settings.project} — ${N.M} • ${N.S} • ${N.A}`;
+  $('#logoIco').innerHTML = ico(isLand ? 'scale' : 'home', 20);
+  const add = $('#hdrAdd');
+  add.classList.toggle('hidden', isLand);
+  add.innerHTML = `${ico('plus', 18)}<span class="d-only">سجّل حركة</span>`;
+  applyTheme();
+}
+function renderView() {
+  $$('.view').forEach(s => s.classList.toggle('on', s.dataset.view === VIEW));
+  try { (RENDER[VIEW] || RENDER.home)(); }
+  catch (e) { console.error(e); $('#v-' + VIEW).innerHTML = `<div class="alert bad">${ico('alert', 18)}<div>حصل خطأ في عرض القسم ده: ${esc(e.message)}</div></div>`; }
+}
+function route() {
+  const k = decodeURIComponent((location.hash || '').replace('#', ''));
+  const nextView = VIEWS.some(v => v.k === k) ? k : 'home';
+  const changed = nextView !== VIEW;
+  VIEW = nextView;
+  renderNav(); renderHeader(); renderView();
+  if (changed) window.scrollTo(0, 0);
+}
+function refresh() { renderHeader(); renderView(); }
+function openMore() {
+  openDialog(`<div class="dlg-h"><h2 id="dlgTitle">كل الأقسام</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+  <div class="dlg-b"><div class="more-grid">${VIEWS.map(v => `<a class="more-it${v.k === VIEW ? ' on' : ''}" href="#${v.k}" data-act="nav-close">${ico(v.i, 24)}<span>${v.t}</span></a>`).join('')}</div>
+  <button type="button" class="btn btn-ghost" data-act="theme">${ico('sun', 18)} تبديل المظهر (ليلي / نهاري)</button></div>`, 'كل الأقسام');
+}
+
+/* =====================================================================
+   9) الرئيسية
+   ===================================================================== */
+function demoBanner() {
+  return `<div class="banner no-print" role="note"><div>${ico('info', 18)}</div><div style="flex:1;min-width:220px"><b>دي بيانات تجريبية للمعاينة</b> — نفس مثال العربون اللي في البرومبت. امسحها وابدأ بأرقامكم الحقيقية.</div><button type="button" class="btn btn-gold btn-sm" data-act="data-clean">ابدأ على نضيف</button></div>`;
+}
+function buildAlerts(R) {
+  const N = DB.settings.names, out = [];
+  if (R.mBal < -0.5) out.push({ k: 'bad', h: `${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه — المهلة ${esc(DB.settings.graceDays)} يوم، وبعدها بيتخصم من نصيبه في الأرباح.` });
+  const pend = DB.ledger.filter(t => t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !isReversed(t.id) && !t.reversalOf);
+  if (pend.length) out.push({ k: '', h: `فيه ${pend.length} إيداع معلّق (${money(pend.reduce((a, t) => a + num(t.amount), 0))}) مش محسوب في النسب لحد ما يتعتمد.` });
+  const noDoc = DB.ledger.filter(t => NEEDS_DOC.includes(t.type) && !t.doc && !t.reversalOf && !isReversed(t.id));
+  if (noDoc.length) out.push({ k: '', h: `${noDoc.length} حركة من غير مستند: ${noDoc.slice(0, 4).map(t => `<span class="num">${esc(t.id)}</span>`).join('، ')}${noDoc.length > 4 ? '…' : ''}` });
+  DB.phases.forEach(p => {
+    const planned = num(p.planned), actual = R.phaseActual[p.id] || 0;
+    if (planned > 0 && actual > planned * 1.1) out.push({ k: 'bad', h: `المرحلة ${p.id} (${esc(PHASES[p.id].n)}) عدّت ميزانيتها بـ ${pct((actual - planned) / planned * 100, 0)}.` });
+  });
+  if (R.fund < -0.5) out.push({ k: 'bad', h: `رصيد الصندوق بالسالب (${money(R.fund)}) — فيه صرف متسجل قبل الإيداع بتاعه.` });
+  return out;
+}
+function nextLine(R, cur) {
+  const N = DB.settings.names;
+  const open = DB.calls.find(c => !callInfo(c).done);
+  if (open) {
+    const i = callInfo(open);
+    let s = `الجاي: طلب تمويل <span class="num">${esc(open.id)}</span> بـ ${money(open.amount)} لـ${esc(open.purpose)} — مطلوب من ${esc(N.M)} ${money(Math.max(0, num(open.mReq) - i.mPaid))} ومن ${esc(N.S)} + ${esc(N.A)} ${money(Math.max(0, num(open.sideReq) - i.sidePaid))}.`;
+    if (num(open.mReq) < num(open.amount) / 2 - 0.5) s += ` نص ${esc(N.M)} اتخصم من رصيده الدائن.`;
+    return s;
+  }
+  const miss = cur.docs.find(d => !d.done);
+  if (miss) return `الجاي في المرحلة ${cur.id}: ${esc(miss.t)}.`;
+  return `كل مستندات المرحلة ${cur.id} كاملة.`;
+}
+function ownershipCard(R) {
+  const N = DB.settings.names;
+  const rows = PARTNERS.map(k => `
+    <div class="own">
+      <div class="own-top"><span><span class="swatch" style="background:${PCOL[k]}"></span><b>${esc(N[k])}</b> · ${pct(R.shares[k])}${k === 'M' ? ' <span class="muted sm">ثابتة</span>' : ''}</span><span class="muted">${money(R.contrib[k])}</span></div>
+      <div class="track"><div class="fill" style="width:${R.shares[k].toFixed(2)}%;background:${PCOL[k]}"></div></div>
+    </div>`).join('');
+  let bal = '';
+  if (R.mBal > 0.5) bal = `<div class="well sm mt">${esc(N.M)} دائن بـ ${money(R.mBal)} — على النص التاني ${money(R.sideOwes)} — ومغطى بالصندوق ${money(R.covered)}</div>`;
+  else if (R.mBal < -0.5) bal = `<div class="well bad sm mt">${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه</div>`;
+  return `<section class="card"><div class="card-h"><h2>نسب الملكية</h2><span class="badge">${esc(N.S)} و${esc(N.A)} حسب المساهمة</span></div><div class="stack" style="gap:12px">${rows}</div>${bal}</section>`;
+}
+function phaseDots(cur) {
+  return DB.phases.map(p => `<span class="dot${p.status === 'done' ? ' done' : p.id === cur.id ? ' cur' : ''}" title="${esc(PHASES[p.id].n)} — ${PH_STATUS[p.status]}">${p.id}</span>`).join('');
+}
+function txDisplay(t) {
+  const N = DB.settings.names, a = num(t.amount);
+  let dir = 0, who = '';
+  switch (t.type) {
+    case 'deposit': case 'loan': dir = 1; who = N[t.partner] || ''; break;
+    case 'income': dir = 1; who = 'Airbnb'; break;
+    case 'capex': case 'opex':
+      if (t.source === 'fund') { dir = -1; who = 'الصندوق'; } else { dir = 0; who = 'من جيب ' + (N[t.source] || ''); }
+      break;
+    case 'withdraw': case 'loan_repay': case 'adv_repay': case 'distribution': dir = -1; who = N[t.partner] || ''; break;
+    case 'inkind': dir = 0; who = N[t.partner] || ''; break;
+    case 'settle': dir = 0; who = t.dir === 'fromM' ? `${N.M} ← ${N[t.partner] || ''}` : `${N[t.partner] || ''} ← ${N.M}`; break;
+  }
+  const abs = Math.abs(a), eff = dir * Math.sign(a || 1);
+  let txt, cls;
+  if (dir === 0) { txt = (a < 0 ? MINUS : '') + fmt(abs); cls = 'gold'; }
+  else { txt = (eff > 0 ? '+' : MINUS) + fmt(abs); cls = eff > 0 ? 'pos' : 'neg'; }
+  return { txt, cls, who };
+}
+function txBadges(t) {
+  const b = [];
+  if (t.type === 'deposit' && t.pending && t.partner !== 'M') b.push(t.approvedAt ? '<span class="badge ok">اتعتمد</span>' : '<span class="badge warn">معلّق</span>');
+  if (t.call) b.push(`<span class="badge num">${esc(t.call)}</span>`);
+  if (t.reversalOf) b.push(`<span class="badge">تصحيح ${esc(t.reversalOf)}</span>`);
+  else if (isReversed(t.id)) b.push('<span class="badge">معكوسة</span>');
+  if (NEEDS_DOC.includes(t.type) && !t.doc && !t.reversalOf && !isReversed(t.id)) b.push('<span class="badge bad">بدون مستند</span>');
+  return b.join('');
+}
+function txRow(t) {
+  const d = txDisplay(t);
+  const dim = t.reversalOf || isReversed(t.id);
+  return `<div class="tx${dim ? ' is-rev' : ''}">
+    <span class="tx-id num">${esc(t.id)}</span>
+    <div class="tx-main"><div class="tx-t">${esc(t.title || (TX[t.type] || {}).short || '')}</div>
+      <div class="tx-m"><span>${esc((TX[t.type] || {}).short || t.type)}</span><span class="m-only">· ${esc(d.who)} · ${fmtDate(t.date)}</span>${txBadges(t)}</div></div>
+    <span class="tx-who" title="${esc(d.who)}">${esc(d.who)}</span>
+    <span class="tx-date">${fmtDate(t.date)}</span>
+    <span class="tx-amt ${d.cls}"><span class="num">${d.txt}</span> <small class="cur">ج</small></span>
+    <button type="button" class="icon-btn sm" data-act="tx-open" data-id="${esc(t.id)}" aria-label="تفاصيل ${esc(t.id)}">${ico('more', 18)}</button>
+  </div>`;
+}
+function takeoffMini() {
+  const tt = takeoffTotals();
+  const body = tt.net > 0
+    ? `<div class="grid g2 tight keep2">
+        <div class="well"><span class="lab">صافي المساحة</span><div class="b">${qty(tt.net, 'م²')}</div><span class="hint">من ${fmtQ(tt.gross)} م² إجمالي</span></div>
+        <div class="well"><span class="lab">دهانات</span><div class="b">${qty(tt.paint, 'م²')}</div><span class="hint">حوائط + أسقف</span></div>
+        <div class="well"><span class="lab">سيراميك حوائط</span><div class="b">${qty(tt.wallTile, 'م²')}</div><span class="hint">شامل الهالك</span></div>
+        <div class="well"><span class="lab">أرضيات</span><div class="b">${qty(tt.floorAll, 'م²')}</div><span class="hint">شامل الهالك</span></div>
+      </div>`
+    : `<p class="sub">ادخل أبعاد كل أوضة وحمام والصالة، والكميات هتطلع لوحدها.</p>`;
+  return `<section class="card"><div class="card-h"><h2>${ico('cube', 18)} تكعيب الشقة</h2><a class="btn btn-ghost btn-sm" href="#takeoff">افتح التكعيب</a></div>${body}</section>`;
+}
+function landMini() {
+  const total = num(DB.land.total, L_DEFAULT_PRICE), dep = Math.min(total, Math.max(0, num(DB.land.deposit)));
+  const tr = Math.round(total), vM = Math.round(total * 16 / 33), vS = Math.round(total * 10 / 33);
+  const bars = [['مصطفى', 16, '#10b981', vM], ['صابر', 10, '#f59e0b', vS], ['معز', 7, '#3b82f6', tr - vM - vS]].map(([n, u, c, v]) =>
+    `<div class="own"><div class="own-top"><span><span class="swatch" style="background:${c}"></span><b>${n}</b> · <span class="num">${fmt2(u / 33 * 100)}%</span></span><span class="muted">${money(v)}</span></div><div class="track"><div class="fill" style="width:${(u / 33 * 100).toFixed(2)}%;background:${c}"></div></div></div>`).join('');
+  return `<section class="card"><div class="card-h"><h2>${ico('leaf', 18)} أرض الميراث</h2><a class="btn btn-ghost btn-sm" href="#land">افتح التقرير</a></div>
+    <p class="sub">11 قيراطاً و 14 سهماً · القيمة ${money(total)}${dep > 0 ? ` · العربون ${money(dep)} · الصافي ${money(total - dep)}` : ''}</p>
+    <div class="stack mt" style="gap:10px">${bars}</div></section>`;
+}
+RENDER.home = function () {
+  const R = compute(), cur = currentPhase(), N = DB.settings.names;
+  const al = buildAlerts(R);
+  const last = DB.ledger.slice().sort(byDateDesc).slice(0, 5);
+  $('#v-home').innerHTML = `
+  ${DB.demo ? demoBanner() : ''}
+  <div class="page-h"><div><h1>${esc(DB.settings.project)} · لوحة الشركاء</h1><p class="sub">المرحلة ${cur.id} من 10 · ${esc(PHASES[cur.id].n)}</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-act="wa-apt">${ico('copy', 18)} ملخص واتساب</button></div></div>
+  ${al.length ? `<div class="alerts">${al.map(a => `<div class="alert ${a.k}">${ico(a.k === 'ok' ? 'check' : 'alert', 18)}<div>${a.h}</div></div>`).join('')}</div>` : ''}
+  <div class="grid g4 kpis">
+    ${kpi('إجمالي التكلفة', money(R.C), 'مدفوع فعلًا على الشقة (C)')}
+    ${kpi('رصيد الصندوق', money(R.fund), R.pendingTotal > 0.5 ? `منه ${fmt(R.pendingTotal)} ج رصيد معلّق` : 'الكاش المتاح دلوقتي')}
+    ${kpi('رصيد ' + esc(N.M), money(R.mBal, true), R.mBal > 0.5 ? 'دائن له' : R.mBal < -0.5 ? 'مدين — مطلوب منه' : 'متوازن', R.mBal > 0.5 ? 'pos' : R.mBal < -0.5 ? 'neg' : '')}
+    ${kpi('النص التاني', money(R.sideBal, true), `على ${esc(N.S)} + ${esc(N.A)}`, R.sideBal > 0.5 ? 'pos' : R.sideBal < -0.5 ? 'neg' : '')}
+  </div>
+  <div class="grid g2 mt">
+    ${ownershipCard(R)}
+    <section class="card"><div class="card-h"><h2>المراحل</h2><a class="btn btn-ghost btn-sm" href="#phases">التفاصيل</a></div>
+      <div class="dots">${phaseDots(cur)}</div>
+      <p class="sub mt" style="line-height:1.9">${nextLine(R, cur)}</p></section>
+  </div>
+  <div class="grid g-home mt">
+    <section class="card"><div class="card-h"><h2>آخر الحركات</h2><a class="btn btn-ghost btn-sm" href="#ledger">الدفتر كله</a></div>
+      ${last.length ? `<div class="txs">${last.map(txRow).join('')}</div>` : emptyState('لسه مفيش حركات. ابدأ بأول إيداع في الصندوق.', 'new-tx', 'سجّل أول حركة')}
+    </section>
+    <div class="stack">${takeoffMini()}${landMini()}</div>
+  </div>`;
+};
+
+/* =====================================================================
+   10) دفتر الحركات وطلبات التمويل
+   ===================================================================== */
+const LF = { type: '', partner: '', phase: '', q: '' };
+function filteredLedger() {
+  let list = DB.ledger.slice().sort(byDateDesc);
+  if (LF.type) list = list.filter(t => t.type === LF.type);
+  if (LF.partner) list = list.filter(t => t.partner === LF.partner || t.source === LF.partner);
+  if (LF.phase !== '') list = list.filter(t => String(t.phase) === LF.phase);
+  const q = LF.q.trim();
+  if (q) list = list.filter(t => [t.id, t.title, t.payee, t.doc, t.note, t.call].some(x => String(x || '').includes(q)));
+  return list;
+}
+function renderTxList() {
+  const list = filteredLedger();
+  const box = $('#txList'); if (!box) return;
+  $('#txCount').textContent = list.length;
+  box.innerHTML = list.length ? `<div class="txs">${list.map(txRow).join('')}</div>` : (DB.ledger.length ? '<p class="sub">مفيش حركات بالفلتر ده.</p>' : emptyState('الدفتر فاضي.', 'new-tx', 'سجّل أول حركة'));
+}
+function callRow(c) {
+  const i = callInfo(c), N = DB.settings.names, amount = num(c.amount);
+  const p = amount > 0 ? Math.min(100, i.total / amount * 100) : 0;
+  return `<div class="call">
+    <div class="call-h"><div><b class="num">${esc(c.id)}</b> · ${esc(c.purpose)} <span class="muted sm">· المرحلة ${esc(c.phase)} · ${fmtDate(c.date)}</span></div><b class="gold">${money(amount)}</b></div>
+    <div class="track"><div class="fill" style="width:${p.toFixed(1)}%;background:var(--accent)"></div></div>
+    <div class="call-g"><span>${esc(N.M)}: ${money(i.mPaid)} من ${money(c.mReq)}</span><span>${esc(N.S)} + ${esc(N.A)}: ${money(i.sidePaid)} من ${money(c.sideReq)}</span><span>الباقي: ${money(i.remaining)}</span></div>
+    ${i.done ? '<span class="badge ok">مكتمل</span>' : `<div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-act="call-pay" data-id="${esc(c.id)}">${ico('plus', 16)} إيداع للطلب ده</button><button type="button" class="btn btn-ghost btn-sm" data-act="call-close" data-id="${esc(c.id)}">قفل الطلب</button></div>`}
+  </div>`;
+}
+RENDER.ledger = function () {
+  const N = DB.settings.names;
+  const open = DB.calls.filter(c => !callInfo(c).done), done = DB.calls.length - open.length;
+  $('#v-ledger').innerHTML = `
+  <div class="page-h"><div><h1>دفتر الحركات</h1><p class="sub">كل جنيه متسجل هنا. مفيش حذف — أي غلط بيتصلح بحركة عكسية.</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-gold" data-act="new-call">${ico('wallet', 18)} طلب تمويل</button><button type="button" class="btn btn-primary" data-act="new-tx">${ico('plus', 18)} سجّل حركة</button></div></div>
+  <section class="card"><div class="card-h"><h2>طلبات التمويل</h2>${done ? `<span class="badge ok">${done} مكتمل</span>` : ''}</div>
+    ${open.length ? `<div class="calls">${open.map(callRow).join('')}</div>` : `<p class="sub">مفيش طلبات مفتوحة. طلب التمويل بيحسب المطلوب من ${esc(N.M)} ومن ${esc(N.S)} + ${esc(N.A)} قبل أي دفعة كبيرة، وبيخصم رصيد ${esc(N.M)} الدائن لوحده.</p>`}
+  </section>
+  <section class="card mt">
+    <div class="card-h"><h2>الحركات <span class="badge" id="txCount">0</span></h2>
+      <div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-act="export-csv">${ico('download', 16)} CSV</button></div></div>
+    <div class="filters">
+      <select class="inp" data-filter="type" aria-label="فلتر النوع">${opt('', 'كل الأنواع', !LF.type)}${Object.entries(TX).map(([k, v]) => opt(k, v.short, LF.type === k)).join('')}</select>
+      <select class="inp" data-filter="partner" aria-label="فلتر الشريك">${opt('', 'كل الشركاء', !LF.partner)}${PARTNERS.map(k => opt(k, N[k], LF.partner === k)).join('')}</select>
+      <select class="inp" data-filter="phase" aria-label="فلتر المرحلة">${opt('', 'كل المراحل', LF.phase === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, LF.phase === String(i))).join('')}</select>
+      <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: رقم، بند، مستند…" aria-label="بحث في الحركات">
+    </div>
+    <div id="txList" class="mt"></div>
+  </section>`;
+  renderTxList();
+};
+
+/* ---------- نموذج تسجيل حركة ---------- */
+function txFromForm(f) {
+  const E = f.elements, type = E.namedItem('ttype').value;
+  const has = k => FIELD_RULES[k].includes(type);
+  const t = {
+    type, date: E.namedItem('tdate').value, amount: num(E.namedItem('amount').value, 0),
+    title: E.namedItem('title').value.trim(), method: E.namedItem('method').value,
+    doc: E.namedItem('doc').value.trim(), note: E.namedItem('note').value.trim(),
+  };
+  if (has('partner')) t.partner = E.namedItem('partner').value;
+  if (has('source')) t.source = E.namedItem('source').value;
+  if (has('dir')) t.dir = E.namedItem('dir').value;
+  if (has('payee')) t.payee = E.namedItem('payee').value.trim();
+  if (has('phase')) t.phase = Number(E.namedItem('phase').value);
+  if (has('boq') && t.phase === 7 && E.namedItem('boq').value) t.boq = E.namedItem('boq').value;
+  if (has('call')) { const c = E.namedItem('call').value; if (c === '__pending') t.pending = true; else if (c && c !== '__direct') t.call = c; }
+  t.approvals = PARTNERS.filter(k => { const el = E.namedItem('ap_' + k); return el && el.checked; });
+  return t;
+}
+function validateTx(t) {
+  const N = DB.settings.names;
+  if (!(t.amount > 0)) return 'اكتب مبلغ أكبر من صفر.';
+  if (!t.date) return 'اختار التاريخ.';
+  if (t.type === 'settle' && !['S', 'A'].includes(t.partner)) return `التسوية بتكون بين ${N.M} وواحد من ${N.S} أو ${N.A}.`;
+  if (needsApproval(t) && !approvalsOk(t.approvals)) return `المبلغ فوق حد الصرف — محتاج موافقة ${N.M} + واحد من ${N.S} أو ${N.A}.`;
+  return '';
+}
+function txPreview(t) {
+  const N = DB.settings.names;
+  const b = compute(), a = compute(DB.ledger.concat([Object.assign({ id: 'TX-TMP' }, t)]));
+  const ch = (x, y) => Math.abs(x - y) > 0.004;
+  const line = (label, x, y, f) => `<tr><td>${label}</td><td>${f(x)} ← <span class="${ch(x, y) ? 'chg' : ''}">${f(y)}</span></td></tr>`;
+  const p = v => pct(v), m = v => money(v, true), mm = v => money(v);
+  const warn = a.fund < -0.5 ? `<p class="err mt-s">الصندوق هيبقى بالسالب (${plainMoney(a.fund)} ج) — اتأكد إن فيه إيداع قبل الصرف ده.</p>` : '';
+  return `<div class="well"><span class="eyebrow">معاينة قبل الحفظ: قبل ← بعد</span><table class="mini mt-s">
+    ${line('نسبة ' + esc(N.M), b.shares.M, a.shares.M, p)}${line('نسبة ' + esc(N.S), b.shares.S, a.shares.S, p)}${line('نسبة ' + esc(N.A), b.shares.A, a.shares.A, p)}
+    ${line('رصيد ' + esc(N.M), b.mBal, a.mBal, m)}${line('النص التاني', b.sideBal, a.sideBal, m)}
+    ${line('الصندوق', b.fund, a.fund, mm)}${line('التكلفة C', b.C, a.C, mm)}</table>${warn}</div>`;
+}
+function txFormSync(f) {
+  const E = f.elements, type = E.namedItem('ttype').value;
+  $$('[data-show]', f).forEach(el => el.classList.toggle('hidden', !FIELD_RULES[el.dataset.show].includes(type)));
+  if (FIELD_RULES.boq.includes(type)) $('[data-show="boq"]', f).classList.toggle('hidden', E.namedItem('phase').value !== '7');
+  const pSel = E.namedItem('partner'), mOpt = pSel.querySelector('option[value="M"]');
+  mOpt.disabled = type === 'settle';
+  if (type === 'settle' && pSel.value === 'M') pSel.value = 'S';
+  const t = txFromForm(f);
+  $('#apBox', f).classList.toggle('hidden', !needsApproval(t));
+  const err = validateTx(t);
+  $('#txErr', f).textContent = t.amount > 0 || f.dataset.tried ? err : '';
+  $('#txSave', f).disabled = !!err && (t.amount > 0 || !!f.dataset.tried);
+  $('#txPreview', f).innerHTML = t.amount > 0 ? txPreview(t) : '';
+}
+function openTxForm(preset) {
+  preset = preset || {};
+  const N = DB.settings.names;
+  const openCalls = DB.calls.filter(c => !callInfo(c).done);
+  const type = preset.type || 'deposit';
+  const ph = preset.phase !== undefined ? Number(preset.phase) : currentPhase().id;
+  const callSel = preset.call || (openCalls[0] ? openCalls[0].id : '__direct');
+  openDialog(`<form id="txForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">سجّل حركة جديدة</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b">
+    <div class="form-grid">
+     <label class="field full"><span class="lab">نوع الحركة</span><select class="inp" name="ttype">${Object.entries(TX).map(([k, v]) => opt(k, v.label, k === type)).join('')}</select></label>
+     <label class="field"><span class="lab">المبلغ (ج)</span><input class="inp n" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${preset.amount ? esc(preset.amount) : ''}"></label>
+     <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label>
+     <label class="field" data-show="partner"><span class="lab">الشريك</span><select class="inp" name="partner">${PARTNERS.map(k => opt(k, N[k], (preset.partner || 'S') === k)).join('')}</select></label>
+     <label class="field" data-show="source"><span class="lab">اتدفع منين؟</span><select class="inp" name="source">${opt('fund', 'من الصندوق', (preset.source || 'fund') === 'fund')}${PARTNERS.map(k => opt(k, 'من جيب ' + N[k], preset.source === k)).join('')}</select></label>
+     <label class="field" data-show="dir"><span class="lab">اتجاه التسوية</span><select class="inp" name="dir">${opt('toM', `من الشريك لـ${N.M} (بيسدد رصيده الدائن)`, preset.dir !== 'fromM')}${opt('fromM', `من ${N.M} للشريك (بيكمّل نصه)`, preset.dir === 'fromM')}</select></label>
+     <label class="field full" data-show="call"><span class="lab">الإيداع ده لإيه؟</span><select class="inp" name="call">${openCalls.map(c => opt(c.id, `${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__direct', 'إيداع معتمد مباشر (بيتحسب في النسبة)', callSel === '__direct')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select><span class="hint">الإيداع المعلّق مابيغيرش نسب ${esc(N.S)} و${esc(N.A)} لحد ما يتعتمد. زيادة ${esc(N.M)} بتتسجل دايمًا رصيد دائن له.</span></label>
+     <label class="field" data-show="phase"><span class="lab">المرحلة</span><select class="inp" name="phase">${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, ph === i)).join('')}</select></label>
+     <label class="field" data-show="boq"><span class="lab">بند التشطيب</span><select class="inp" name="boq">${opt('', '— بدون —', !preset.boq)}${DB.boq.map(b => opt(b.id, b.name, preset.boq === b.id)).join('')}</select></label>
+     <label class="field full"><span class="lab">البند / الوصف</span><input class="inp" name="title" value="${esc(preset.title || '')}" placeholder="مثلًا: الدفعة الأولى للسباك"></label>
+     <label class="field" data-show="payee"><span class="lab">المستفيد</span><input class="inp" name="payee" value="${esc(preset.payee || '')}" placeholder="البائع، المقاول، المحل…"></label>
+     <label class="field"><span class="lab">طريقة الدفع</span><select class="inp" name="method">${METHODS.map(m => opt(m, m, (preset.method || 'تحويل بنكي') === m)).join('')}</select></label>
+     <label class="field"><span class="lab">رقم المستند</span><input class="inp" name="doc" value="${esc(preset.doc || '')}" placeholder="فاتورة / إيصال / اسم الصورة"></label>
+     <label class="field full"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2">${esc(preset.note || '')}</textarea></label>
+     <fieldset class="field full hidden" id="apBox"><legend class="lab">موافقات — المبلغ فوق حد الصرف (${fmt(DB.settings.approvalLimit)} ج)</legend>
+       <div class="btn-row">${PARTNERS.map(k => `<label class="chk"><input type="checkbox" name="ap_${k}"> ${esc(N[k])}</label>`).join('')}</div>
+       <span class="hint">مطلوب ${esc(N.M)} + واحد من ${esc(N.S)} أو ${esc(N.A)}.</span></fieldset>
+    </div>
+    <div id="txPreview"></div>
+    <p class="err" id="txErr" role="alert"></p>
+   </div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary" id="txSave">${ico('check', 18)} حفظ الحركة</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
+  </form>`, 'سجّل حركة جديدة');
+  const f = $('#txForm');
+  txFormSync(f);
+  f.addEventListener('input', () => txFormSync(f));
+  f.addEventListener('change', () => txFormSync(f));
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    f.dataset.tried = '1';
+    const t = txFromForm(f), err = validateTx(t);
+    if (err) { txFormSync(f); return; }
+    if (!t.title) t.title = TX[t.type].short;
+    if (!t.approvals.length) delete t.approvals;
+    t.id = nextTxId(); t.createdAt = new Date().toISOString();
+    DB.ledger.push(t); save(); closeDialog(); refresh();
+    toast(`اتسجلت ${t.id}`);
+  });
+  setTimeout(() => { const a = f.elements.namedItem('amount'); if (a) a.focus(); }, 60);
+}
+
+/* ---------- تفاصيل حركة + حركة عكسية + اعتماد ---------- */
+function openTxDetails(id) {
+  const t = DB.ledger.find(x => x.id === id); if (!t) return;
+  const N = DB.settings.names, d = txDisplay(t);
+  const revBy = DB.ledger.find(x => x.reversalOf === t.id);
+  const boq = t.boq ? DB.boq.find(b => b.id === t.boq) : null;
+  const rows = [
+    ['النوع', esc((TX[t.type] || {}).label || t.type)],
+    ['التاريخ', fmtDate(t.date, true)],
+    ['المبلغ', `<b class="${d.cls}"><span class="num">${d.txt}</span> ج</b>`],
+    t.partner ? ['الشريك', esc(N[t.partner])] : null,
+    t.source ? ['اتدفع منين', t.source === 'fund' ? 'الصندوق' : 'من جيب ' + esc(N[t.source])] : null,
+    t.type === 'settle' ? ['الاتجاه', esc(d.who)] : null,
+    t.phase !== undefined ? ['المرحلة', `${esc(t.phase)} · ${esc((PHASES[t.phase] || {}).n || '')}`] : null,
+    t.call ? ['طلب التمويل', `<span class="num">${esc(t.call)}</span>`] : null,
+    boq ? ['بند التشطيب', esc(boq.name)] : null,
+    t.payee ? ['المستفيد', esc(t.payee)] : null,
+    ['طريقة الدفع', esc(t.method || '—')],
+    ['المستند', t.doc ? esc(t.doc) : '<span class="neg">بدون مستند</span>'],
+    t.approvals && t.approvals.length ? ['الموافقات', t.approvals.map(k => esc(N[k])).join('، ')] : null,
+    t.note ? ['ملاحظات', esc(t.note)] : null,
+    t.pending && t.partner !== 'M' ? ['الحالة', t.approvedAt ? `اتعتمد ${fmtDate(t.approvedAt, true)}` : 'رصيد معلّق — مش محسوب في النسبة'] : null,
+    t.reversalOf ? ['تصحيح لـ', `<span class="num">${esc(t.reversalOf)}</span>`] : null,
+    revBy ? ['اتعكست بـ', `<span class="num">${esc(revBy.id)}</span>`] : null,
+  ].filter(Boolean);
+  const canApprove = t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !revBy && !t.reversalOf;
+  const canReverse = !revBy && !t.reversalOf;
+  openDialog(`<div class="dlg-h"><h2 id="dlgTitle"><span class="num">${esc(t.id)}</span> · ${esc(t.title || '')}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+   <div class="dlg-f">
+     ${canApprove ? `<button type="button" class="btn btn-primary" data-act="tx-approve" data-id="${esc(t.id)}">${ico('check', 18)} اعتماد الرصيد المعلّق</button>` : ''}
+     ${canReverse ? `<button type="button" class="btn btn-danger" data-act="tx-reverse" data-id="${esc(t.id)}">${ico('undo', 18)} حركة عكسية (تصحيح)</button>` : ''}
+     <button type="button" class="btn btn-ghost" data-act="dlg-close">إغلاق</button>
+   </div>`, 'تفاصيل الحركة');
+}
+async function reverseTx(id) {
+  const t = DB.ledger.find(x => x.id === id); if (!t) return;
+  closeDialog();
+  const ok = await askConfirm(`هتتسجل حركة جديدة بعكس ${t.id} بنفس المبلغ بالسالب، والحركة الأصلية هتفضل في الدفتر للمراجعة.`, 'سجّل الحركة العكسية', true);
+  if (!ok) return;
+  const r = JSON.parse(JSON.stringify(t));
+  r.id = nextTxId(); r.amount = -num(t.amount); r.date = todayISO(); r.reversalOf = t.id;
+  r.title = `عكس ${t.id} — ${t.title || ''}`; r.createdAt = new Date().toISOString();
+  delete r.approvals;
+  DB.ledger.push(r);
+  if (t.booking) { const b = DB.bookings.find(x => x.id === t.booking); if (b) b.cancelled = true; }
+  save(); refresh(); toast(`اتسجلت ${r.id} عكس ${t.id}`);
+}
+function approveTx(id) {
+  const t = DB.ledger.find(x => x.id === id); if (!t) return;
+  t.approvedAt = todayISO(); save(); closeDialog(); refresh();
+  toast(`اتعتمد ${t.id} وبقى محسوب في النسبة`);
+}
+
+/* ---------- طلب تمويل ---------- */
+function openCallForm() {
+  const N = DB.settings.names;
+  openDialog(`<form id="callForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">طلب تمويل جديد</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b"><div class="form-grid">
+     <label class="field"><span class="lab">المبلغ المطلوب (ج)</span><input class="inp n" name="amount" inputmode="decimal" placeholder="0"></label>
+     <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="cdate" value="${todayISO()}"></label>
+     <label class="field full"><span class="lab">الغرض</span><input class="inp" name="purpose" placeholder="مثلًا: القسط التاني، دفعة السباكة"></label>
+     <label class="field full"><span class="lab">المرحلة</span><select class="inp" name="phase">${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, currentPhase().id === i)).join('')}</select></label>
+   </div><div id="callPrev"></div><p class="err" id="callErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} افتح الطلب</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
+  </form>`, 'طلب تمويل جديد');
+  const f = $('#callForm');
+  const sync = () => {
+    const amount = num(f.elements.namedItem('amount').value, 0), R = compute();
+    if (!(amount > 0)) { $('#callPrev', f).innerHTML = ''; return; }
+    const s = callSplit(amount, R.mBal);
+    const note = R.mBal > 0.5 ? `رصيد ${esc(N.M)} الدائن ${money(R.mBal)} هيتخصم من نصه.` : R.mBal < -0.5 ? `على ${esc(N.M)} عجز سابق ${money(-R.mBal)} هيتضاف لنصه.` : `${esc(N.M)} متوازن — بيدفع النص بالظبط.`;
+    $('#callPrev', f).innerHTML = `<div class="well"><span class="eyebrow">التقسيم</span><table class="mini mt-s">
+      <tr><td>نص ${esc(N.M)}</td><td>${money(amount / 2)}</td></tr>
+      <tr><td><b>المطلوب من ${esc(N.M)}</b></td><td><b>${money(s.mReq)}</b></td></tr>
+      <tr><td><b>المطلوب من ${esc(N.S)} + ${esc(N.A)}</b></td><td><b>${money(s.sideReq)}</b></td></tr></table><p class="hint mt-s">${note}</p></div>`;
+  };
+  f.addEventListener('input', sync);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = num(f.elements.namedItem('amount').value, 0), purpose = f.elements.namedItem('purpose').value.trim();
+    if (!(amount > 0)) { $('#callErr', f).textContent = 'اكتب المبلغ المطلوب.'; return; }
+    if (!purpose) { $('#callErr', f).textContent = 'اكتب الغرض من الطلب.'; return; }
+    const s = callSplit(amount, compute().mBal);
+    const c = { id: nextCallId(), date: f.elements.namedItem('cdate').value || todayISO(), amount, purpose, phase: Number(f.elements.namedItem('phase').value), mReq: round2(s.mReq), sideReq: round2(s.sideReq) };
+    DB.calls.push(c); save(); closeDialog(); refresh(); toast(`اتفتح ${c.id}`);
+  });
+  setTimeout(() => f.elements.namedItem('amount').focus(), 60);
+}
+
+/* =====================================================================
+   11) المراحل
+   ===================================================================== */
+const PH_OPEN = new Set();
+RENDER.phases = function () {
+  const R = compute(), cur = currentPhase();
+  if (!PH_OPEN.size) PH_OPEN.add(cur.id);
+  $('#v-phases').innerHTML = `
+  <div class="page-h"><div><h1>المراحل من 0 لـ 10</h1><p class="sub">ميزانية مخططة وفعلية ومستندات لكل مرحلة. المرحلة اللي فيها مستند ناقص ماتتقفلش إلا بموافقة الثلاثة.</p></div></div>
+  <section class="card"><div class="dots">${phaseDots(cur)}</div><p class="sub mt" style="line-height:1.9">${nextLine(R, cur)}</p></section>
+  <div class="stack mt">${DB.phases.map(p => {
+    const P = PHASES[p.id], actual = R.phaseActual[p.id] || 0, planned = num(p.planned, 0);
+    const varPct = planned > 0 ? (actual - planned) / planned * 100 : null;
+    const missing = p.docs.filter(d => !d.done).length;
+    return `<details class="card phase" data-phase="${p.id}"${PH_OPEN.has(p.id) ? ' open' : ''}>
+      <summary><span class="dot${p.status === 'done' ? ' done' : p.id === cur.id ? ' cur' : ''}">${p.id}</span>
+        <div class="ph-title"><b>${esc(P.n)}</b><span class="sub">${PH_STATUS[p.status]} · مستندات ${p.docs.length - missing}/${p.docs.length}${planned ? ' · المخطط ' + fmt(planned) + ' ج' : ''}${actual ? ' · الفعلي ' + fmt(actual) + ' ج' : ''}</span></div>
+        ${varPct !== null && varPct > 10 ? `<span class="badge bad">تجاوز ${pct(varPct, 0)}</span>` : ''}${p.closedWithMissing ? '<span class="badge warn">اتقفلت بموافقة</span>' : ''}
+        <span class="chev">${ico('chev', 18)}</span></summary>
+      <div class="ph-body">
+        <div class="form-grid">
+          <label class="field"><span class="lab">الحالة</span><select class="inp" data-ph="${p.id}" data-f="status">${Object.entries(PH_STATUS).map(([k, v]) => opt(k, v, p.status === k)).join('')}</select></label>
+          <label class="field"><span class="lab">الميزانية المخططة (ج)</span><input class="inp n" data-ph="${p.id}" data-f="planned" inputmode="decimal" value="${esc(p.planned)}" placeholder="0"></label>
+        </div>
+        <div class="well"><div class="btn-row" style="justify-content:space-between"><span>الفعلي من الدفتر: <b>${money(actual)}</b></span><span>الفرق: ${varPct === null ? '—' : `<b class="${varPct > 10 ? 'neg' : varPct > 0 ? 'gold' : 'pos'}">${pct(varPct, 1)}</b>`}</span></div></div>
+        <div><span class="lab">المستندات</span><div class="docs mt-s">${p.docs.map((d, i) => `<label class="chk"><input type="checkbox" data-ph="${p.id}" data-doc="${i}"${d.done ? ' checked' : ''}> ${esc(d.t)}</label>`).join('')}</div>
+          <div class="add-doc mt-s"><input class="inp" id="newdoc-${p.id}" placeholder="مستند إضافي للمرحلة دي…" aria-label="مستند إضافي"><button type="button" class="btn btn-ghost btn-sm" data-act="doc-add" data-id="${p.id}">${ico('plus', 16)} إضافة</button></div></div>
+      </div></details>`;
+  }).join('')}</div>`;
+  $$('#v-phases details.phase').forEach(d => d.addEventListener('toggle', () => {
+    const id = Number(d.dataset.phase);
+    if (d.open) PH_OPEN.add(id); else PH_OPEN.delete(id);
+  }));
+};
+async function onPhaseStatus(el) {
+  const p = DB.phases[Number(el.dataset.ph)], v = el.value;
+  if (v === 'done') {
+    const missing = p.docs.filter(d => !d.done).length;
+    if (missing) {
+      const ok = await askConfirm(`المرحلة ${p.id} ناقصها ${missing} مستند. تقفلها بموافقة مكتوبة من الثلاثة؟`, 'أيوه، اقفلها');
+      if (!ok) { el.value = p.status; return; }
+      p.closedWithMissing = true;
+    }
+    p.status = 'done';
+    if (!DB.phases.some(x => x.status === 'active')) { const nx = DB.phases.find(x => x.status === 'todo'); if (nx) nx.status = 'active'; }
+  } else {
+    p.status = v; if (v !== 'done') delete p.closedWithMissing;
+  }
+  save(); refresh();
+}
+
+/* =====================================================================
+   12) التكعيب
+   ===================================================================== */
+function tkKpis(tt) {
+  const over = tt.net > tt.gross + 0.01;
+  return [
+    kpi('صافي المساحة', qty(tt.net, 'م²'), over ? '<span class="neg">أكبر من الإجمالي — راجع الأبعاد</span>' : `من ${fmtQ(tt.gross)} م² · الحوائط والمشترك ${pct(Math.max(0, tt.ratio), 1)}`),
+    kpi('الدهانات', qty(tt.paint, 'م²'), 'حوائط + أسقف'),
+    kpi('المحارة', qty(tt.plaster, 'م²'), 'حوائط + أسقف'),
+    kpi('الأرضيات', qty(tt.floorAll, 'م²'), `شامل هالك ${pct((tt.waste - 1) * 100, 1)}`),
+    kpi('سيراميك الحوائط', qty(tt.wallTile, 'م²'), 'حمامات ومطبخ + الهالك'),
+    kpi('الحجم الكلي', qty(tt.volume, 'م³'), `${tt.filled} من ${tt.rows.length} جزء متقاس`),
+  ].join('');
+}
+function tkNetLine(tt) {
+  if (!tt.net) return 'لسه مفيش أبعاد';
+  return `صافي ${fmtQ(tt.net)} م² من ${fmtQ(tt.gross)} م²`;
+}
+function tkMosaic(tt) {
+  const rows = tt.rows.filter(r => r.c.floor > 0);
+  if (!rows.length) return `<div style="flex:1;color:var(--muted);font-size:12.5px;border:0">ادخل الطول والعرض لكل جزء عشان يظهر التوزيع</div>`;
+  return rows.map(r => {
+    const w = r.c.floor / tt.net * 100, col = (SP[r.sp.type] || SP.other).color;
+    return `<div style="width:${w.toFixed(2)}%;background:${col}" title="${esc(r.sp.name)} — ${fmtQ(r.c.floor)} م²">${w > 7 ? `<span>${esc(r.sp.name)}</span><span><span class="num">${fmtQ(r.c.floor, 1)}</span> م²</span>` : ''}</div>`;
+  }).join('');
+}
+function tkLegend(tt) {
+  const by = {};
+  tt.rows.forEach(r => { if (r.c.floor > 0) by[r.sp.type] = (by[r.sp.type] || 0) + r.c.floor; });
+  return Object.entries(by).map(([k, v]) => `<span><span class="swatch" style="background:${(SP[k] || SP.other).color}"></span>${(SP[k] || SP.other).label}: ${qty(v, 'م²')} (${pct(v / tt.net * 100, 1)})</span>`).join('');
+}
+function tkCost(tt) {
+  return TK_QTY.reduce((a, [k]) => { const b = DB.boq.find(x => x.link === k); return a + (b ? (tt[k] || 0) * num(b.price, 0) : 0); }, 0);
+}
+function tkQtyRows(tt) {
+  return TK_QTY.map(([k, l, u]) => {
+    const b = DB.boq.find(x => x.link === k), q = tt[k] || 0, price = b ? num(b.price, 0) : 0;
+    return `<tr><td>${l}</td><td class="nw">${qty(q, u, k === 'doors' ? 0 : 2)}</td>
+      <td>${b ? `<input class="inp n" style="max-width:150px" data-boqp="${esc(b.id)}" data-k="${k}" inputmode="decimal" value="${esc(b.price)}" placeholder="0" aria-label="سعر ${l}">` : '<span class="muted">—</span>'}</td>
+      <td class="nw" id="tkc-${k}">${price ? money(q * price) : '<span class="muted">—</span>'}</td></tr>`;
+  }).join('');
+}
+function spaceOuts(sp, c) {
+  if (!c.filled) return '<span class="hint">ادخل الطول والعرض عشان الحسابات تظهر.</span>';
+  const o = (l, v, u) => `<span class="out">${l} <b class="num">${fmtQ(v)}</b> ${u}</span>`;
+  return [
+    o('الأرضية', c.floor, 'م²'), o('المحيط', c.perim, 'م'), o('الحجم', c.volume, 'م³'),
+    c.hasWalls ? o('حوائط صافي', c.wallsNet, 'م²') : '',
+    c.wallTile > 0 ? o('سيراميك حوائط', c.wallTile, 'م²') : '',
+    o('دهان', c.paint, 'م²'), o('محارة', c.plaster, 'م²'),
+    c.skirt > 0 ? o('وزرة', c.skirt, 'م.ط') : '',
+    c.insul > 0 ? o('عزل', c.insul, 'م²') : '',
+    c.gypsum > 0 ? o('جبس بورد', c.gypsum, 'م²') : '',
+  ].join('');
+}
+function spaceCard(sp) {
+  const t = SP[sp.type] || SP.other, T = DB.takeoff, c = spaceCalc(sp), id = esc(sp.id);
+  const f = (key, label, val, ph) => `<label class="field"><span class="lab">${label}</span><input class="inp n" data-sp="${id}" data-f="${key}" inputmode="decimal" autocomplete="off" value="${esc(val ?? '')}" placeholder="${esc(ph)}"></label>`;
+  return `<article class="card space" style="--sp:${t.color}" data-space="${id}">
+    <div class="space-h"><span class="sp-dot" aria-hidden="true"></span>
+      <input class="inp sp-name" data-sp="${id}" data-f="name" value="${esc(sp.name)}" aria-label="اسم الجزء">
+      <button type="button" class="icon-btn sm" data-act="sp-del" data-id="${id}" aria-label="حذف ${esc(sp.name)}">${ico('trash', 18)}</button></div>
+    <label class="field"><span class="lab">النوع</span><select class="inp" data-sp="${id}" data-f="type">${Object.entries(SP).map(([k, v]) => opt(k, v.label, k === sp.type)).join('')}</select></label>
+    <div class="dims">
+      ${f('L', 'الطول (م)', sp.L, '0.00')}${f('W', 'العرض (م)', sp.W, '0.00')}${f('H', 'الارتفاع (م)', sp.H, fmtQ(num(T.H, 3)))}
+      ${f('doors', 'أبواب', sp.doors, '0')}${f('windows', 'شبابيك', sp.windows, '0')}${f('extra', 'فتحات أخرى م²', sp.extra, '0')}
+      ${t.wet ? f('tileH', 'ارتفاع السيراميك (م)', sp.tileH, fmtQ(t.tileH)) : ''}
+    </div>
+    <div class="btn-row">
+      <label class="chk"><input type="checkbox" data-sp="${id}" data-f="gypsum"${sp.gypsum ? ' checked' : ''}> سقف جبس بورد</label>
+      <label class="chk"><input type="checkbox" data-sp="${id}" data-f="walls"${c.hasWalls ? ' checked' : ''}> احسب الحوائط</label>
+    </div>
+    <div class="outs" id="out-${id}">${spaceOuts(sp, c)}</div>
+  </article>`;
+}
+const tkSet = (key, label, val) => `<label class="field"><span class="lab">${label}</span><input class="inp n" data-tk="${key}" inputmode="decimal" value="${esc(val)}"></label>`;
+const tkSetPair = (key, label) => `<div class="field"><span class="lab">${label} — عرض × ارتفاع (م)</span><div class="pair"><input class="inp n" data-tk="${key}.0" inputmode="decimal" value="${esc(DB.takeoff[key][0])}" aria-label="${label} عرض"><span class="muted">×</span><input class="inp n" data-tk="${key}.1" inputmode="decimal" value="${esc(DB.takeoff[key][1])}" aria-label="${label} ارتفاع"></div></div>`;
+RENDER.takeoff = function () {
+  const T = DB.takeoff, tt = takeoffTotals();
+  $('#v-takeoff').innerHTML = `
+  <div class="page-h"><div><h1>تكعيب الشقة</h1><p class="sub">ادخل أبعاد كل جزء بالمتر، والسيستم بيحسب الأرضيات والحوائط والسيراميك والدهانات والمحارة والوزرة لوحده.</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-primary" data-act="tk-to-boq">${ico('brush', 18)} نقل الكميات لجدول التشطيب</button></div></div>
+  <div class="grid g3 kpis" id="tkKpis">${tkKpis(tt)}</div>
+  <section class="card mt"><div class="card-h"><h2>توزيع المساحة على الأجزاء</h2><span class="sub" id="tkNetLine">${tkNetLine(tt)}</span></div>
+    <div class="mosaic" id="tkMosaic" role="img" aria-label="توزيع صافي المساحة على أجزاء الشقة">${tkMosaic(tt)}</div>
+    <div class="legend" id="tkLegend">${tkLegend(tt)}</div></section>
+  <details class="card mt tk-set"><summary>${ico('ruler', 18)} المقاسات الافتراضية: السقف والأبواب والشبابيك والهالك<span class="chev" style="margin-inline-start:auto">${ico('chev', 18)}</span></summary>
+    <div class="set-grid">
+      ${tkSet('H', 'ارتفاع السقف (م)', T.H)}${tkSet('waste', 'نسبة الهالك %', T.waste)}
+      <label class="field"><span class="lab">المساحة الإجمالية للشقة (م²)</span><input class="inp n" data-set="grossArea" inputmode="decimal" value="${esc(DB.settings.grossArea)}"></label>
+      <div></div>
+      ${tkSetPair('door', 'الباب')}${tkSetPair('bathDoor', 'باب الحمام')}${tkSetPair('win', 'الشباك')}${tkSetPair('bathWin', 'شباك الحمام')}
+    </div>
+    <p class="hint mt">الأبواب والشبابيك بتتخصم من الحوائط. سيراميك الحمام افتراضيًا لحد 2.40 م والمطبخ لحد 1.60 م، وتقدر تغيّره لكل جزء. الهالك بيتضاف على الأرضيات والسيراميك بس. العزل = الأرضية + 30 سم طلوع على الحيطة.</p>
+  </details>
+  <div class="card-h mt" style="margin-bottom:10px"><h2>أجزاء الشقة <span class="badge">${T.spaces.length}</span></h2>
+    <div class="quick">${['bed', 'bath', 'living', 'kitchen', 'corridor', 'balcony', 'other'].map(k => `<button type="button" class="btn btn-ghost btn-sm" data-act="sp-add" data-type="${k}">${ico('plus', 16)} ${SP[k].label}</button>`).join('')}</div></div>
+  ${T.spaces.length ? `<div class="spaces">${T.spaces.map(spaceCard).join('')}</div>` : `<section class="card">${emptyState('مفيش أجزاء — ضيف أوض وحمامات من الزراير اللي فوق.')}</section>`}
+  <section class="card mt"><div class="card-h"><h2>الكميات النهائية والتكلفة التقديرية</h2><span class="sub">سعر الوحدة بيتحفظ في جدول التشطيب</span></div>
+    <div class="scroll-x"><table class="tbl" style="min-width:560px"><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة (ج)</th><th>التكلفة</th></tr></thead>
+      <tbody id="tkQty">${tkQtyRows(tt)}</tbody>
+      <tfoot><tr><td colspan="3">الإجمالي التقديري للبنود دي</td><td class="nw" id="tkTotal">${money(tkCost(tt))}</td></tr></tfoot></table></div>
+    <p class="hint mt">الأوضة لو مش مستطيلة قسّمها لجزئين. الكميات دي للتسعير والمقارنة — المقاول بيقيس على الطبيعة قبل التنفيذ.</p></section>`;
+};
+function tkRefreshSpace(sp) { const box = document.getElementById('out-' + sp.id); if (box) box.innerHTML = spaceOuts(sp, spaceCalc(sp)); }
+function tkRefreshSummary() {
+  if (VIEW !== 'takeoff') return;
+  const tt = takeoffTotals();
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set('tkKpis', tkKpis(tt)); set('tkMosaic', tkMosaic(tt)); set('tkLegend', tkLegend(tt)); set('tkNetLine', tkNetLine(tt));
+  const q = document.getElementById('tkQty');
+  if (q && !q.contains(document.activeElement)) q.innerHTML = tkQtyRows(tt);
+  set('tkTotal', money(tkCost(tt)));
+}
+function tkRefreshAll() { DB.takeoff.spaces.forEach(tkRefreshSpace); tkRefreshSummary(); }
+function onTkPrice(el) {
+  const b = DB.boq.find(x => x.id === el.dataset.boqp); if (!b) return;
+  b.price = el.value; saveSoon();
+  const tt = takeoffTotals(), k = el.dataset.k, q = tt[k] || 0, price = num(b.price, 0);
+  const cell = document.getElementById('tkc-' + k);
+  if (cell) cell.innerHTML = price ? money(q * price) : '<span class="muted">—</span>';
+  const tot = document.getElementById('tkTotal'); if (tot) tot.innerHTML = money(tkCost(tt));
+}
+function addSpace(type) {
+  const t = SP[type] || SP.other;
+  const n = DB.takeoff.spaces.filter(s => s.type === type).length + 1;
+  const sp = { id: nextSpId(), type, name: `${t.label} ${n}`, L: '', W: '', H: '', doors: ['corridor', 'balcony'].includes(type) ? 0 : 1, windows: type === 'corridor' ? 0 : 1, extra: '', tileH: '', gypsum: false, walls: null };
+  DB.takeoff.spaces.push(sp); save(); RENDER.takeoff();
+  const card = document.querySelector(`[data-space="${sp.id}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const L = card.querySelector('[data-f="L"]');
+    if (L) setTimeout(() => L.focus({ preventScroll: true }), 400);
+  }
+}
+async function delSpace(id) {
+  const sp = DB.takeoff.spaces.find(s => s.id === id); if (!sp) return;
+  if (!(await askConfirm(`تمسح "${sp.name}" من التكعيب؟`, 'امسح', true))) return;
+  DB.takeoff.spaces = DB.takeoff.spaces.filter(s => s.id !== id); save(); RENDER.takeoff();
+}
+function takeoffToBoq() {
+  const tt = takeoffTotals();
+  if (!tt.net) { toast('ادخل أبعاد الأجزاء الأول'); return; }
+  let n = 0;
+  TK_QTY.forEach(([k]) => {
+    const b = DB.boq.find(x => x.link === k);
+    if (b) { b.qty = String(k === 'doors' ? Math.round(tt[k] || 0) : round2(tt[k] || 0)); n++; }
+  });
+  save(); refresh();
+  toast(`اتنقلت كميات ${n} بند لجدول التشطيب`);
+}
+
+/* =====================================================================
+   13) التشطيب — جدول الكميات (BOQ)
+   ===================================================================== */
+function boqCalc() {
+  const R = compute(), tt = takeoffTotals();
+  const area = tt.net > 0 ? tt.net : num(DB.settings.grossArea, 180);
+  const rows = DB.boq.map(b => { const total = num(b.qty) * num(b.price); const paid = R.boqPaid[b.id] || 0; return { b, total, paid, rem: total - paid }; });
+  const sum = rows.reduce((a, r) => ({ total: a.total + r.total, paid: a.paid + r.paid }), { total: 0, paid: 0 });
+  const prog = sum.total > 0 ? rows.reduce((a, r) => a + r.total * Math.min(100, Math.max(0, num(r.b.progress))) / 100, 0) / sum.total * 100 : 0;
+  return { rows, sum, prog, area, areaIsNet: tt.net > 0 };
+}
+function boqKpis(B) {
+  const planned7 = num(DB.phases[7].planned);
+  return [
+    kpi('التكلفة المتوقعة', money(B.sum.total), planned7 ? `ميزانية المرحلة 7: ${fmt(planned7)} ج` : 'الكمية × سعر الوحدة'),
+    kpi('المدفوع من الدفتر', money(B.sum.paid), `المتبقي ${money(B.sum.total - B.sum.paid)}`),
+    kpi('تكلفة المتر', money(B.area > 0 ? B.sum.total / B.area : 0), `÷ ${fmtQ(B.area)} م² ${B.areaIsNet ? 'صافي من التكعيب' : 'إجمالي'}`),
+    kpi('نسبة الإنجاز', pct(B.prog, 0), 'مرجّحة بتكلفة كل بند'),
+  ].join('');
+}
+RENDER.boq = function () {
+  const B = boqCalc(), planned7 = num(DB.phases[7].planned);
+  const cell = (b, f, w, numeric) => `<input class="inp${numeric ? ' n' : ''}" style="min-width:${w}px" data-boq="${esc(b.id)}" data-f="${f}" ${numeric ? 'inputmode="decimal"' : ''} value="${esc(b[f])}" aria-label="${esc(b.name)} ${f}">`;
+  $('#v-boq').innerHTML = `
+  <div class="page-h"><div><h1>التشطيب · جدول الكميات (BOQ)</h1><p class="sub">الكميات بتيجي من التكعيب، وانت بتدخل سعر الوحدة والمقاول. المدفوع بيتحسب لوحده من الدفتر.</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="tk-to-boq">${ico('cube', 18)} تحديث الكميات من التكعيب</button><button type="button" class="btn btn-primary" data-act="boq-add">${ico('plus', 18)} بند جديد</button></div></div>
+  <div class="grid g4 kpis" id="boqKpis">${boqKpis(B)}</div>
+  <div class="well mt btn-row" style="justify-content:space-between"><span>ميزانية مرحلة التشطيب المخططة: <b>${planned7 ? money(planned7) : '—'}</b> · إجمالي الجدول: <b id="boqTotInline">${money(B.sum.total)}</b></span>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="boq-budget">خلّي إجمالي الجدول هو ميزانية المرحلة 7</button></div>
+  <section class="card mt"><div class="scroll-x"><table class="tbl" style="min-width:1180px">
+    <thead><tr><th>البند</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>المقاول</th><th>الضمان</th><th>الإنجاز %</th><th></th></tr></thead>
+    <tbody>${B.rows.map(r => `<tr>
+      <td>${cell(r.b, 'name', 190)}${r.b.link ? '<div class="hint mt-s">الكمية من التكعيب</div>' : ''}</td>
+      <td>${cell(r.b, 'unit', 76)}</td><td>${cell(r.b, 'qty', 84, true)}</td><td>${cell(r.b, 'price', 96, true)}</td>
+      <td class="nw" id="bt-${esc(r.b.id)}">${money(r.total)}</td><td class="nw pos">${money(r.paid)}</td>
+      <td class="nw" id="br-${esc(r.b.id)}">${money(r.rem)}</td>
+      <td>${cell(r.b, 'contractor', 120)}</td><td>${cell(r.b, 'warranty', 90)}</td><td>${cell(r.b, 'progress', 64, true)}</td>
+      <td class="nw"><div class="btn-row" style="flex-wrap:nowrap"><button type="button" class="icon-btn sm" data-act="boq-pay" data-id="${esc(r.b.id)}" aria-label="سجّل دفعة لـ ${esc(r.b.name)}">${ico('coin', 18)}</button>${r.paid ? '' : `<button type="button" class="icon-btn sm" data-act="boq-del" data-id="${esc(r.b.id)}" aria-label="حذف ${esc(r.b.name)}">${ico('trash', 18)}</button>`}</div></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="4">الإجمالي</td><td class="nw" id="boqTot">${money(B.sum.total)}</td><td class="nw">${money(B.sum.paid)}</td><td class="nw" id="boqRem">${money(B.sum.total - B.sum.paid)}</td><td colspan="4"></td></tr></tfoot>
+  </table></div></section>
+  <section class="card mt"><div class="card-h"><h2>قواعد التعامل مع المقاولين</h2></div><ul class="stack" style="gap:8px;padding-inline-start:4px">
+    ${['عرض سعر مكتوب من 3 مقاولين لكل بند كبير، وسجّل سبب الاختيار.', 'عقد مكتوب فيه المواصفات والمدة وغرامة التأخير ومدة الضمان ومين يورّد الخامات.', 'الدفع مرتبط بالإنجاز: مقدم ← دفعات بالمراحل ← استبقاء 10% لحد الاستلام النهائي.', 'صور قبل وبعد لكل بند، خصوصًا التأسيسات قبل ما تتقفل بالمحارة أو البلاط.', 'أي أعمال إضافية لازم تتكتب بسعرها وتتعتمد قبل التنفيذ، وإلا ماتتحسبش مساهمة للشريك اللي دفعها.', 'لو شريك هيشطّب بند على حسابه: البند يتسجل باسمه بميزانية معتمدة، والمساهمة = الفاتورة الفعلية بحد أقصى الميزانية.'].map(x => `<li class="btn-row" style="flex-wrap:nowrap;align-items:flex-start">${ico('check', 18)}<span>${x}</span></li>`).join('')}
+  </ul></section>`;
+};
+function onBoqInput(el) {
+  const b = DB.boq.find(x => x.id === el.dataset.boq); if (!b) return;
+  b[el.dataset.f] = el.value; saveSoon();
+  if (!['qty', 'price', 'progress'].includes(el.dataset.f)) return;
+  const B = boqCalc(), r = B.rows.find(x => x.b.id === b.id);
+  const set = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
+  if (r) { set('bt-' + b.id, money(r.total)); set('br-' + b.id, money(r.rem)); }
+  set('boqTot', money(B.sum.total)); set('boqRem', money(B.sum.total - B.sum.paid));
+  set('boqKpis', boqKpis(B)); set('boqTotInline', money(B.sum.total));
+}
+
+/* =====================================================================
+   14) تشغيل Airbnb وإقفال الشهر — القسم 7 في البرومبت
+   ===================================================================== */
+let AB_MONTH = '';
+const CL = { loan: '', settle: true };
+const sumWhere = (fn) => DB.ledger.filter(fn).reduce((a, t) => a + num(t.amount), 0);
+function latestMonth() {
+  const ds = DB.bookings.filter(b => !b.cancelled).map(b => b.checkin).concat(DB.ledger.filter(t => t.type === 'income').map(t => t.date)).filter(Boolean).sort();
+  return monthKey(ds.pop() || todayISO());
+}
+function monthStats(mk) {
+  const start = mk + '-01', endEx = nextMonthStart(mk), days = daysInMonth(mk);
+  let nights = 0, rev = 0;
+  const list = DB.bookings.filter(b => !b.cancelled && b.checkin < endEx && b.checkout > start);
+  list.forEach(b => {
+    const s = b.checkin > start ? b.checkin : start, e = b.checkout < endEx ? b.checkout : endEx;
+    const n = Math.max(0, daysBetween(s, e)); nights += n; rev += n * num(b.price);
+  });
+  const inM = t => monthKey(t.date) === mk;
+  const payouts = sumWhere(t => t.type === 'income' && inM(t));
+  const opexAll = sumWhere(t => t.type === 'opex' && inM(t));
+  const opexFund = sumWhere(t => t.type === 'opex' && t.source === 'fund' && inM(t));
+  return { list, nights, days, rev, occ: days ? nights / days * 100 : 0, adr: nights ? rev / nights : 0, revpar: days ? rev / days : 0, payouts, opexAll, opexFund };
+}
+function closingPreview(mk) {
+  const st = monthStats(mk);
+  const closeDate = todayISO() > monthEnd(mk) ? todayISO() : monthEnd(mk);
+  const R = compute(DB.ledger, closeDate);
+  const adv = { M: Math.max(0, R.adv.M), S: Math.max(0, R.adv.S), A: Math.max(0, R.adv.A) };
+  const advTotal = adv.M + adv.S + adv.A;
+  const base = st.payouts - st.opexFund - advTotal;
+  const cap = num(DB.settings.reserveCap, 0), soFar = DB.closings.reduce((a, c) => a + num(c.reserve), 0);
+  let reserve = base > 0 ? base * Math.max(0, num(DB.settings.reservePct, 0)) / 100 : 0;
+  if (cap > 0) reserve = Math.min(reserve, Math.max(0, cap - soFar));
+  const loansOut = { M: Math.max(0, R.loans.M), S: Math.max(0, R.loans.S), A: Math.max(0, R.loans.A) };
+  const loansTotal = loansOut.M + loansOut.S + loansOut.A;
+  const loanRepay = Math.max(0, Math.min(num(CL.loan, 0), loansTotal, Math.max(0, base - reserve)));
+  const loanSplit = {}; PARTNERS.forEach(k => { loanSplit[k] = loansTotal > 0 ? loanRepay * loansOut[k] / loansTotal : 0; });
+  const dist = Math.max(0, base - reserve - loanRepay);
+  const sh = R.shares;
+  const amt = { M: dist * sh.M / 100, S: dist * sh.S / 100, A: dist * sh.A / 100 };
+  const settles = [];
+  if (CL.settle && dist > 0.5) {
+    if (R.mBal < -0.5) {                       // مصطفى عليه عجز: يتخصم من نصيبه لصالح صابر وأحمد
+      const x = Math.min(-R.mBal, amt.M);
+      if (x > 0.5) {
+        const xS = sh.S + sh.A > 0 ? x * sh.S / (sh.S + sh.A) : x / 2, xA = x - xS;
+        amt.M -= x; amt.S += xS; amt.A += xA;
+        settles.push({ partner: 'S', dir: 'fromM', amount: xS }, { partner: 'A', dir: 'fromM', amount: xA });
+      }
+    } else if (R.mBal > 0.5 && R.sideOwes > 0.5) { // مصطفى دائن: يتخصم من أرباح صابر وأحمد لصالحه
+      const y = Math.min(R.mBal, R.sideOwes, amt.S + amt.A);
+      if (y > 0.5) {
+        const tot = amt.S + amt.A, yS = tot > 0 ? y * amt.S / tot : y / 2, yA = y - yS;
+        amt.S -= yS; amt.A -= yA; amt.M += y;
+        settles.push({ partner: 'S', dir: 'toM', amount: yS }, { partner: 'A', dir: 'toM', amount: yA });
+      }
+    }
+  }
+  const amounts = { M: Math.round(amt.M), S: Math.round(amt.S), A: 0 };
+  amounts.A = Math.round(dist) - amounts.M - amounts.S;
+  if (amounts.A < 0) { amounts.M += amounts.A; amounts.A = 0; }
+  return { mk, st, closeDate, R, adv, advTotal, base, reserve, loanRepay, loansTotal, loanSplit, dist, shares: sh, amounts, settles: settles.filter(s => s.amount > 0.5) };
+}
+function bookingsTable(list) {
+  if (!list.length) return emptyState('مفيش حجوزات في الشهر ده.', 'new-booking', 'سجّل حجز');
+  return `<div class="scroll-x"><table class="tbl" style="min-width:760px"><thead><tr><th>رقم الحجز</th><th>الضيف</th><th>الدخول ← الخروج</th><th>الليالي</th><th>سعر الليلة</th><th>صافي الـ payout</th><th>نزل يوم</th></tr></thead><tbody>
+    ${list.map(b => `<tr><td class="num">${esc(b.code)}</td><td>${esc(b.guest)}</td><td class="nw">${fmtDate(b.checkin)} ← ${fmtDate(b.checkout)}</td><td class="num">${esc(b.nights)}</td><td class="nw">${money(b.price)}</td><td class="nw pos">${money(b.payout)}</td><td class="nw">${fmtDate(b.payoutDate)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function closingView(mk) {
+  const P = closingPreview(mk), N = DB.settings.names;
+  const line = (n, label, val, cls) => `<tr><td><span class="muted">${n}</span> ${label}</td><td class="${cls || ''}">${val}</td></tr>`;
+  const noIncome = P.st.payouts < 0.5;
+  const loss = P.base <= 0.5;
+  return `<div class="card-h"><h2>إقفال شهر ${fmtMonth(mk)}</h2><span class="badge">النسب يوم ${fmtDate(P.closeDate, true)}</span></div>
+    <table class="mini">
+      ${line('1.', 'صافي الـ payouts اللي نزلت', money(P.st.payouts))}
+      ${line('2.', '− مصاريف التشغيل من الصندوق', money(-P.st.opexFund), 'neg')}
+      ${P.advTotal > 0.5 ? line('', '− رد السلف لأصحابها', `${money(-P.advTotal)} <span class="muted sm">(${PARTNERS.filter(k => P.adv[k] > 0.5).map(k => `${esc(N[k])} ${fmt(P.adv[k])}`).join('، ')})</span>`, 'neg') : ''}
+      ${line('3.', `− احتياطي الصيانة (${pct(DB.settings.reservePct, 1)})`, money(-P.reserve), 'neg')}
+      ${line('4.', '− سداد قروض الشركاء', money(-P.loanRepay), 'neg')}
+      ${line('5.', '<b>= الصافي القابل للتوزيع</b>', `<b>${money(P.dist)}</b>`, 'pos')}
+    </table>
+    ${P.loansTotal > 0.5 ? `<label class="field mt"><span class="lab">سداد قروض الشركاء الشهر ده (القروض المفتوحة ${fmt(P.loansTotal)} ج)</span><input class="inp n" data-ab="loan" inputmode="decimal" value="${esc(CL.loan)}" placeholder="0"></label>` : ''}
+    ${noIncome ? `<div class="alert mt">${ico('info', 18)}<div>مفيش payouts متسجلة في ${fmtMonth(mk)}.</div></div>`
+      : loss ? `<div class="alert bad mt">${ico('alert', 18)}<div>مفيش توزيع الشهر ده — المصاريف والسلف أكبر من الإيراد بـ ${money(-P.base)}.</div></div>`
+      : `<div class="mt"><span class="lab">6. التوزيع بالنسب يوم الإقفال</span>
+          <table class="mini mt-s">${PARTNERS.map(k => `<tr><td><span class="swatch" style="background:${PCOL[k]}"></span>${esc(N[k])} · ${pct(P.shares[k])}</td><td>${money(P.dist * P.shares[k] / 100)}</td></tr>`).join('')}</table></div>
+        <label class="chk mt"><input type="checkbox" data-ab="settle"${CL.settle ? ' checked' : ''}> تسوية رصيد ${esc(N.M)} من الأرباح (القسم 3-أ)</label>
+        ${P.settles.length ? `<div class="well sm">${P.settles.map(s => `${s.dir === 'toM' ? `من ${esc(N[s.partner])} لـ${esc(N.M)}` : `من ${esc(N.M)} لـ${esc(N[s.partner])}`}: ${money(s.amount)}`).join(' · ')}</div>` : ''}
+        <div class="mt"><span class="lab">7. صافي التحويل لكل شريك</span><div class="grid g3 tight mt-s">${PARTNERS.map(k => `<div class="well"><span class="lab">${esc(N[k])}</span><div class="b">${money(P.amounts[k])}</div></div>`).join('')}</div></div>`}
+    <div class="btn-row mt"><button type="button" class="btn btn-primary" data-act="close-month" data-id="${esc(mk)}"${noIncome || loss || P.dist < 0.5 ? ' disabled' : ''}>${ico('lock', 18)} اعتماد إقفال ${fmtMonth(mk)}</button><span class="hint">الاعتماد بيسجل رد السلف والتسويات والتوزيع كحركات في الدفتر.</span></div>`;
+}
+function closedView(c) {
+  const N = DB.settings.names;
+  return `<div class="card-h"><h2>شهر ${fmtMonth(c.month)} مقفول</h2><span class="badge ok">${ico('lock', 14)} اتقفل ${fmtDate(c.date, true)}</span></div>
+    <div class="grid g4 tight keep2">
+      <div class="well"><span class="lab">الـ payouts</span><div class="b">${money(c.payouts)}</div></div>
+      <div class="well"><span class="lab">الاحتياطي</span><div class="b">${money(c.reserve)}</div></div>
+      <div class="well"><span class="lab">اتوزع</span><div class="b pos">${money(c.dist)}</div></div>
+      <div class="well"><span class="lab">قروض اتسددت</span><div class="b">${money(c.loanRepay)}</div></div>
+    </div>
+    <div class="grid g3 tight mt">${PARTNERS.map(k => `<div class="well"><span class="lab">${esc(N[k])} · ${pct(c.shares[k])}</span><div class="b">${money(c.amounts[k])}</div></div>`).join('')}</div>`;
+}
+function closingsHistory() {
+  const N = DB.settings.names, R = compute();
+  const from = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  const inc = sumWhere(t => t.type === 'income' && t.date >= from), ox = sumWhere(t => t.type === 'opex' && t.date >= from);
+  const roi = R.C > 0 ? (inc - ox) / R.C * 100 : 0;
+  return `<section class="card mt"><div class="card-h"><h2>الإقفالات السابقة</h2><span class="badge ok">العائد السنوي على التكلفة ${pct(roi, 1)}</span></div>
+    <div class="scroll-x"><table class="tbl" style="min-width:640px"><thead><tr><th>الشهر</th><th>الـ payouts</th><th>الاحتياطي</th><th>اتوزع</th>${PARTNERS.map(k => `<th>${esc(N[k])}</th>`).join('')}</tr></thead><tbody>
+    ${DB.closings.slice().sort((a, b) => b.month.localeCompare(a.month)).map(c => `<tr><td>${fmtMonth(c.month)}</td><td class="nw">${money(c.payouts)}</td><td class="nw">${money(c.reserve)}</td><td class="nw pos">${money(c.dist)}</td>${PARTNERS.map(k => `<td class="nw">${money(c.amounts[k])}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div></section>`;
+}
+RENDER.airbnb = function () {
+  const mk = AB_MONTH || latestMonth(); AB_MONTH = mk;
+  const st = monthStats(mk), closed = DB.closings.find(c => c.month === mk), cur = currentPhase();
+  $('#v-airbnb').innerHTML = `
+  <div class="page-h"><div><h1>تشغيل Airbnb</h1><p class="sub">الحجوزات والمصاريف وإقفال الشهر وتوزيع الأرباح بالنسب.</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="new-opex">${ico('wallet', 18)} مصروف تشغيل</button><button type="button" class="btn btn-primary" data-act="new-booking">${ico('plus', 18)} حجز جديد</button></div></div>
+  ${cur.id < 10 && !DB.bookings.length ? `<div class="alert">${ico('info', 18)}<div>التشغيل بيبدأ في المرحلة 10. تقدر تسجّل حجوزات في أي وقت، وكل payout بيتسجل إيراد في الدفتر لوحده.</div></div>` : ''}
+  <section class="card"><div class="card-h"><h2>شهر ${fmtMonth(mk)}</h2><label class="field" style="min-width:190px"><span class="lab">اختار الشهر</span><input class="inp" type="month" data-ab="month" value="${esc(mk)}"></label></div>
+    <div class="grid g3 kpis">
+      ${kpi('الليالي المحجوزة', `<span class="num">${st.nights}</span> <small class="cur">من ${st.days}</small>`, 'ليلة في الشهر')}
+      ${kpi('نسبة الإشغال', pct(st.occ, 1), 'ليالي محجوزة ÷ متاحة')}
+      ${kpi('متوسط سعر الليلة (ADR)', money(st.adr), 'الإيراد ÷ الليالي')}
+      ${kpi('الإيراد لكل ليلة متاحة', money(st.revpar), 'RevPAR = الإيراد ÷ أيام الشهر')}
+      ${kpi('صافي الـ payouts', money(st.payouts), 'اللي نزل فعلًا في الشهر')}
+      ${kpi('مصاريف التشغيل', money(st.opexAll), st.opexAll - st.opexFund > 0.5 ? `منها ${fmt(st.opexAll - st.opexFund)} ج سلف من الشركاء` : 'من الصندوق')}
+    </div>
+    <div class="mt">${bookingsTable(st.list)}</div></section>
+  <section class="card mt">${closed ? closedView(closed) : closingView(mk)}</section>
+  ${DB.closings.length ? closingsHistory() : ''}`;
+};
+async function commitClosing(mk) {
+  if (DB.closings.some(c => c.month === mk)) { toast('الشهر ده مقفول قبل كده'); return; }
+  const P = closingPreview(mk), N = DB.settings.names;
+  if (P.dist < 0.5) return;
+  const ok = await askConfirm(`هيتسجل في الدفتر: رد السلف، التسويات، وتوزيع ${fmt(P.dist)} ج على الشركاء عن ${fmtMonth(mk)}. تكمّل؟`, 'اعتمد الإقفال');
+  if (!ok) return;
+  const date = P.closeDate, tag = `إقفال ${fmtMonth(mk)}`;
+  const push = o => { o.id = nextTxId(); o.date = date; o.method = 'تحويل بنكي'; o.doc = tag; o.note = ''; o.closing = mk; o.createdAt = new Date().toISOString(); DB.ledger.push(o); };
+  PARTNERS.forEach(k => { if (P.adv[k] > 0.5) push({ type: 'adv_repay', partner: k, amount: round2(P.adv[k]), title: `رد سلفة تشغيل — ${tag}` }); });
+  PARTNERS.forEach(k => { if (P.loanSplit[k] > 0.5) push({ type: 'loan_repay', partner: k, amount: round2(P.loanSplit[k]), title: `سداد قرض — ${tag}` }); });
+  P.settles.forEach(s => push({ type: 'settle', partner: s.partner, dir: s.dir, amount: round2(s.amount), title: `تسوية رصيد ${N.M} من أرباح ${fmtMonth(mk)}` }));
+  PARTNERS.forEach(k => { if (P.amounts[k] > 0) push({ type: 'distribution', partner: k, amount: P.amounts[k], title: `نصيب ${fmtMonth(mk)} من الأرباح` }); });
+  DB.closings.push({ month: mk, date, payouts: round2(P.st.payouts), opexFund: round2(P.st.opexFund), advTotal: round2(P.advTotal), reserve: round2(P.reserve), loanRepay: round2(P.loanRepay), dist: Math.round(P.dist), shares: { M: round2(P.shares.M), S: round2(P.shares.S), A: round2(P.shares.A) }, amounts: P.amounts });
+  CL.loan = '';
+  save(); refresh(); toast(`اتقفل ${fmtMonth(mk)} واتسجل التوزيع`);
+}
+function openBookingForm() {
+  openDialog(`<form id="bkForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">حجز جديد</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b"><div class="form-grid">
+     <label class="field"><span class="lab">رقم الحجز</span><input class="inp" name="code" placeholder="HMXXXXXX" autocomplete="off"></label>
+     <label class="field"><span class="lab">اسم الضيف الأول</span><input class="inp" name="guest" autocomplete="off"></label>
+     <label class="field"><span class="lab">تاريخ الدخول</span><input class="inp" type="date" name="checkin"></label>
+     <label class="field"><span class="lab">تاريخ الخروج</span><input class="inp" type="date" name="checkout"></label>
+     <label class="field"><span class="lab">سعر الليلة (ج)</span><input class="inp n" name="price" inputmode="decimal" placeholder="0"></label>
+     <label class="field"><span class="lab">رسوم النظافة (ج)</span><input class="inp n" name="cleaning" inputmode="decimal" placeholder="0"></label>
+     <label class="field"><span class="lab">عمولة Airbnb من تقرير الـ payout (ج)</span><input class="inp n" name="fee" inputmode="decimal" placeholder="0"></label>
+     <label class="field"><span class="lab">صافي الـ payout (ج)</span><input class="inp n" name="payout" inputmode="decimal" placeholder="0"></label>
+     <label class="field"><span class="lab">تاريخ نزول الـ payout</span><input class="inp" type="date" name="payoutDate"></label>
+     <label class="field"><span class="lab">نزل في حساب مين</span><input class="inp" name="account" placeholder="حساب الصندوق / اسم الشريك"></label>
+   </div><div class="well sm" id="bkInfo">الصافي بيتحسب لوحده: الليالي × السعر + النظافة − العمولة، وتقدر تعدّله على حسب تقرير Airbnb.</div><p class="err" id="bkErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} حفظ الحجز</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
+  </form>`, 'حجز جديد');
+  const f = $('#bkForm'), E = n => f.elements.namedItem(n);
+  E('payout').addEventListener('input', () => { f.dataset.touched = '1'; });
+  const sync = () => {
+    const nights = Math.max(0, daysBetween(E('checkin').value, E('checkout').value));
+    const sug = nights * num(E('price').value) + num(E('cleaning').value) - num(E('fee').value);
+    if (!f.dataset.touched) E('payout').value = sug > 0 ? String(round2(sug)) : '';
+    if (!E('payoutDate').value && E('checkout').value) E('payoutDate').value = E('checkout').value;
+    $('#bkInfo', f).innerHTML = nights > 0 ? `<span class="num">${nights}</span> ليلة × ${money(num(E('price').value))} + نظافة ${money(num(E('cleaning').value))} − عمولة ${money(num(E('fee').value))} = <b>${money(sug)}</b>` : 'اختار تاريخ الدخول والخروج.';
+  };
+  ['checkin', 'checkout', 'price', 'cleaning', 'fee'].forEach(n => E(n).addEventListener('input', sync));
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const b = {
+      code: E('code').value.trim(), guest: E('guest').value.trim(), checkin: E('checkin').value, checkout: E('checkout').value,
+      price: num(E('price').value), cleaning: num(E('cleaning').value), fee: num(E('fee').value), payout: num(E('payout').value),
+      payoutDate: E('payoutDate').value, account: E('account').value.trim(),
+    };
+    b.nights = Math.max(0, daysBetween(b.checkin, b.checkout));
+    const err = !b.code ? 'اكتب رقم الحجز.' : !b.checkin || !b.checkout ? 'اختار تاريخ الدخول والخروج.' : b.nights < 1 ? 'تاريخ الخروج لازم يكون بعد الدخول.' : !(b.payout > 0) ? 'اكتب صافي الـ payout.' : !b.payoutDate ? 'اختار تاريخ نزول الـ payout.' : '';
+    if (err) { $('#bkErr', f).textContent = err; return; }
+    b.id = nextBookingId();
+    const tx = { id: nextTxId(), type: 'income', date: b.payoutDate, amount: b.payout, title: `payout حجز ${b.code}`, booking: b.id, method: 'تحويل بنكي', doc: b.code, note: b.account ? `في حساب ${b.account}` : '', createdAt: new Date().toISOString() };
+    b.tx = tx.id;
+    DB.bookings.push(b); DB.ledger.push(tx); save();
+    AB_MONTH = monthKey(b.checkin); closeDialog(); refresh(); toast(`اتسجل الحجز ${b.code} و${tx.id}`);
+  });
+  setTimeout(() => E('code').focus(), 60);
+}
+
+/* =====================================================================
+   15) التقارير والتصدير
+   ===================================================================== */
+let REP_P = 'M';
+function aptSummary() {
+  const R = compute(), N = DB.settings.names, cur = currentPhase();
+  const open = DB.calls.find(c => !callInfo(c).done);
+  const bal = R.mBal > 0.5 ? `⚖️ ${N.M} دائن بـ ${fmt(R.mBal)} ج — على النص التاني ${fmt(R.sideOwes)} ج` : R.mBal < -0.5 ? `⚖️ ${N.M} عليه ${fmt(-R.mBal)} ج عشان يكمّل نصه` : `⚖️ الأرصدة متوازنة`;
+  let next = '';
+  if (open) { const i = callInfo(open); next = `\n📌 *الجاي:* طلب تمويل ${open.id} (${fmt(open.amount)} ج) لـ${open.purpose} — مطلوب من ${N.M} ${fmt(Math.max(0, num(open.mReq) - i.mPaid))} ج ومن ${N.S} + ${N.A} ${fmt(Math.max(0, num(open.sideReq) - i.sidePaid))} ج`; }
+  return `🏢 *ملخص مشروع ${DB.settings.project}*
+━━━━━━━━━━━━━━━━━━
+📍 *المرحلة الحالية:* ${cur.id} — ${PHASES[cur.id].n}
+💰 *إجمالي التكلفة (C):* ${fmt(R.C)} ج
+🏦 *رصيد الصندوق:* ${fmt(R.fund)} ج
+
+*📊 نسب الملكية:*
+• ${N.M}: 50% ثابتة (دفع ${fmt(R.contrib.M)} ج)
+• ${N.S}: ${pctTxt(R.shares.S)} (دفع ${fmt(R.contrib.S)} ج)
+• ${N.A}: ${pctTxt(R.shares.A)} (دفع ${fmt(R.contrib.A)} ج)
+
+${bal}${next}`;
+}
+function aiState() {
+  const R = compute(), tt = takeoffTotals();
+  return {
+    asOf: todayISO(),
+    settings: { approvalLimit: num(DB.settings.approvalLimit), reservePct: num(DB.settings.reservePct), netArea: tt.net ? round2(tt.net) : null },
+    totals: { M: round2(R.contrib.M), S: round2(R.contrib.S), A: round2(R.contrib.A), C: round2(R.C), fund: round2(R.fund), pending: round2(R.pendingTotal) },
+    shares: { Mostafa: 50, Saber: round2(R.shares.S), Ahmed: round2(R.shares.A) },
+    balances: { mostafaCredit: round2(R.mBal), otherHalf: round2(R.sideBal), coveredByFund: round2(R.covered) },
+    phases: DB.phases.map(p => ({ id: p.id, status: PH_STATUS[p.status], planned: num(p.planned), actual: round2(R.phaseActual[p.id] || 0), missingDocs: p.docs.filter(d => !d.done).map(d => d.t) })),
+    capitalCalls: DB.calls, loans: R.loans,
+    takeoff: { netArea: round2(tt.net), paint: round2(tt.paint), plaster: round2(tt.plaster), floor: round2(tt.floorAll), wallTile: round2(tt.wallTile), skirting: round2(tt.skirt) },
+    ledger: DB.ledger,
+  };
+}
+function ledgerCSV() {
+  const N = DB.settings.names;
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['الرقم', 'التاريخ', 'النوع', 'البند', 'الشريك', 'اتدفع منين', 'المبلغ', 'المرحلة', 'طلب التمويل', 'بند التشطيب', 'المستفيد', 'طريقة الدفع', 'المستند', 'ملاحظات', 'تصحيح لـ', 'الحالة'];
+  const rows = DB.ledger.slice().sort((a, b) => byDateDesc(b, a)).map(t => [
+    t.id, t.date, (TX[t.type] || {}).short || t.type, t.title, t.partner ? N[t.partner] : '',
+    t.source ? (t.source === 'fund' ? 'الصندوق' : N[t.source]) : '', num(t.amount), t.phase ?? '', t.call || '',
+    t.boq ? ((DB.boq.find(b => b.id === t.boq) || {}).name || t.boq) : '', t.payee || '', t.method || '', t.doc || '', t.note || '', t.reversalOf || '',
+    t.pending ? (t.approvedAt ? 'معلّق واتعتمد' : 'معلّق') : '',
+  ].map(q).join(','));
+  return '﻿' + [head.map(q).join(',')].concat(rows).join('\r\n');
+}
+RENDER.reports = function () {
+  const R = compute(), N = DB.settings.names, k = REP_P;
+  const mine = DB.ledger.filter(t => t.partner === k || t.source === k || (k === 'M' && t.type === 'settle')).sort(byDateDesc);
+  const cards = k === 'M'
+    ? [kpi('المساهمة', money(R.contrib.M), 'إيداعات + مدفوع من جيبه'), kpi('النسبة', pct(50), 'ثابتة'), kpi('الرصيد', money(R.mBal, true), R.mBal > 0.5 ? 'دائن له' : R.mBal < -0.5 ? 'مدين — مطلوب منه' : 'متوازن', R.mBal > 0.5 ? 'pos' : R.mBal < -0.5 ? 'neg' : ''), kpi('الأرباح المستلمة', money(R.dist.M), 'من الإقفالات')]
+    : [kpi('المساهمة', money(R.contrib[k]), 'محسوبة في النسبة'), kpi('النسبة', pct(R.shares[k]), `من الـ50% مع ${esc(N[k === 'S' ? 'A' : 'S'])}`), kpi('رصيد معلّق', money(R.pending[k]), 'مستني اعتماد'), kpi('الأرباح المستلمة', money(R.dist[k]), 'من الإقفالات')];
+  $('#v-reports').innerHTML = `
+  <div class="page-h"><div><h1>التقارير والتصدير</h1><p class="sub">كشف حساب لكل شريك، ونسخ احتياطية تشاركوها مع بعض.</p></div></div>
+  <section class="card"><div class="card-h"><h2>كشف حساب</h2>
+    <div class="seg" role="group" aria-label="اختار الشريك">${PARTNERS.map(p => `<button type="button" class="seg-b${p === k ? ' on-final' : ''}" data-act="rep-p" data-id="${p}" aria-pressed="${p === k}">${esc(N[p])}</button>`).join('')}</div></div>
+    <div class="grid g4 kpis">${cards.join('')}</div>
+    <p class="sub mt">قروض للمشروع: ${money(R.loans[k])} · سلف تشغيل مستحقة له: ${money(R.adv[k])}</p>
+    <div class="mt">${mine.length ? `<div class="txs">${mine.map(txRow).join('')}</div>` : '<p class="sub">مفيش حركات للشريك ده.</p>'}</div></section>
+  <section class="card mt"><div class="card-h"><h2>التصدير والمشاركة</h2></div>
+    <div class="grid g3 tight">
+      <button type="button" class="btn btn-ghost" data-act="export-json">${ico('download', 18)} نسخة كاملة (JSON)</button>
+      <button type="button" class="btn btn-ghost" data-act="import-json">${ico('upload', 18)} استيراد نسخة (JSON)</button>
+      <button type="button" class="btn btn-ghost" data-act="export-csv">${ico('download', 18)} الدفتر لـ Excel (CSV)</button>
+      <button type="button" class="btn btn-ghost" data-act="copy-ai">${ico('copy', 18)} نسخ حالة النظام للمساعد</button>
+      <button type="button" class="btn btn-ghost" data-act="wa-apt">${ico('copy', 18)} ملخص واتساب للشقة</button>
+      <button type="button" class="btn btn-ghost" data-act="print">${ico('print', 18)} طباعة / PDF</button>
+    </div>
+    <p class="hint mt">البيانات محفوظة على الجهاز ده بس. صدّر نسخة JSON وابعتها لباقي الشركاء يستوردوها، عشان الثلاثة يشتغلوا على نفس الأرقام. "حالة النظام" بنفس شكل القسم 10 في البرومبت — الصقها في أول أي شات مع المساعد.</p></section>
+  ${DB.closings.length ? closingsHistory() : ''}`;
+};
+
+/* =====================================================================
+   16) الإعدادات
+   ===================================================================== */
+RENDER.settings = function () {
+  const s = DB.settings, N = s.names;
+  const f = (path, label, val, numeric, hint) => `<label class="field"><span class="lab">${label}</span><input class="inp${numeric ? ' n' : ''}" data-set="${path}" ${numeric ? 'inputmode="decimal"' : ''} value="${esc(val)}">${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
+  $('#v-settings').innerHTML = `
+  <div class="page-h"><div><h1>الإعدادات</h1><p class="sub">أي تغيير بيتحفظ لوحده.</p></div></div>
+  <div class="grid g2">
+    <section class="card"><div class="card-h"><h2>${ico('users', 18)} الشركاء</h2></div><div class="stack">
+      ${f('names.M', 'الشريك الأول (50% ثابتة)', N.M)}${f('names.S', 'الشريك التاني', N.S)}${f('names.A', 'الشريك التالت', N.A)}
+      <p class="hint">${esc(N.M)} نسبته 50% ثابتة وملزم بنص كل تكلفة رأسمالية. ${esc(N.S)} و${esc(N.A)} بيتقسموا الـ50% التانية حسب مساهمة كل واحد.</p></div></section>
+    <section class="card"><div class="card-h"><h2>${ico('scale', 18)} القواعد</h2></div><div class="form-grid">
+      ${f('project', 'اسم المشروع', s.project)}${f('grossArea', 'المساحة الإجمالية (م²)', s.grossArea, true)}
+      ${f('approvalLimit', 'حد الصرف اللي محتاج موافقة (ج)', s.approvalLimit, true, '0 = من غير موافقات')}${f('graceDays', 'مهلة سداد العجز (يوم)', s.graceDays, true)}
+      ${f('reservePct', 'احتياطي الصيانة من الإيراد %', s.reservePct, true)}${f('reserveCap', 'سقف الاحتياطي (ج)', s.reserveCap, true, '0 = من غير سقف')}
+    </div></section>
+  </div>
+  <section class="card mt"><div class="card-h"><h2>المظهر</h2></div><button type="button" class="btn btn-ghost" data-act="theme">${ico(s.theme === 'light' ? 'moon' : 'sun', 18)} ${s.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</button></section>
+  <section class="card mt"><div class="card-h"><h2>البيانات</h2></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" data-act="data-demo">${ico('refresh', 18)} تحميل البيانات التجريبية</button>
+      <button type="button" class="btn btn-gold" data-act="data-clean">${ico('refresh', 18)} مسح بيانات الشقة وابدأ على نضيف</button>
+      <button type="button" class="btn btn-danger" data-act="data-wipe">${ico('trash', 18)} مسح كل حاجة</button>
+    </div>
+    <p class="hint mt">مسح بيانات الشقة بيسيب الإعدادات وأرقام الأرض زي ما هي. قبل أي مسح صدّر نسخة من التقارير.</p></section>`;
+};
+function setPath(path, value) {
+  const parts = path.split('.'); let o = DB.settings;
+  for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  o[parts[parts.length - 1]] = value;
+}
+function resetUiState() { LF.type = ''; LF.partner = ''; LF.phase = ''; LF.q = ''; PH_OPEN.clear(); AB_MONTH = ''; CL.loan = ''; REP_P = 'M'; }
+async function dataClean() {
+  if (!(await askConfirm('هيتمسح الدفتر والمراحل وطلبات التمويل والتكعيب والتشطيب والحجوزات. الإعدادات وأرقام الأرض هتفضل. تكمّل؟', 'امسح وابدأ', true))) return;
+  const keep = { settings: DB.settings, land: DB.land };
+  DB = baseState(); DB.settings = keep.settings; DB.land = keep.land;
+  resetUiState(); save(); route(); toast('اتمسحت بيانات الشقة — ابدأ بأول إيداع');
+}
+async function dataDemo() {
+  if (!(await askConfirm('البيانات التجريبية هتستبدل بيانات الشقة الحالية. تكمّل؟', 'حمّل التجريبي', true))) return;
+  const keep = { land: DB.land, theme: DB.settings.theme };
+  DB = demoState(); DB.land = keep.land; DB.settings.theme = keep.theme;
+  resetUiState(); save(); route(); toast('اتحملت البيانات التجريبية');
+}
+async function dataWipe() {
+  if (!(await askConfirm('هيتمسح كل حاجة: الشقة والأرض والإعدادات. مفيش رجوع. تكمّل؟', 'امسح كل حاجة', true))) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* تجاهل */ }
+  DB = baseState(); resetUiState(); LAND.inited = false; save(); route(); toast('اتمسح كل حاجة');
+}
+function importJson(file) {
+  const rd = new FileReader();
+  rd.onload = async () => {
+    let d;
+    try { d = JSON.parse(String(rd.result)); } catch (e) { toast('الملف ده مش JSON سليم'); return; }
+    if (!d || typeof d !== 'object' || !Array.isArray(d.ledger)) { toast('الملف ده مش نسخة من السيستم'); return; }
+    if (!(await askConfirm(`النسخة فيها ${d.ledger.length} حركة. هتستبدل البيانات اللي على الجهاز ده. تكمّل؟`, 'استورد', true))) return;
+    DB = normalize(d); resetUiState(); LAND.inited = false; save(); route(); toast('اتستوردت النسخة');
+  };
+  rd.readAsText(file);
+}
+
+/* =====================================================================
+   17) أرض الميراث — نفس حسابات التقرير المرفق (11 قيراطاً و 14 سهماً)
+   ===================================================================== */
+const LAND = { inited: false, mode: 'final', filter: 'all' };
+const L_OWNERS = {
+  mostafa: {
+    id: 'mostafa', name: 'مصطفى', units: 16, fraction: '16/33', area: '5 قراريط و 14.79 سهم',
+    color: '#10b981', soft: 'rgba(16,185,129,.12)', border: 'rgba(16,185,129,.42)', ink: 'var(--pos)', grad: '#34d399,#10b981,#0d9488',
+    initial: 'م', rank: 'الحصة الأكبر • 16 من 33 جزءاً', src: 'تفصيل مصدر النصيب (3 مصادر):',
+    compo: [[6, 'أصلي', 'نصيب أصلي (ابن)'], [9, 'شراء', 'شراء نصيب 3 بنات'], [1, '+⅓', 'ثلث البنت الأخيرة']],
+    bar: [[37.5, '#10b981', 'نصيب أصلي: 6/16 من حصته'], [56.25, '#2dd4bf', 'شراء 3 بنات: 9/16 من حصته'], [6.25, '#fbbf24', 'ثلث البنت الأخيرة: 1/16 من حصته']],
+    parts: [
+      { label: 'نصيبه الأصلي (كابن)', area: '2 ق و 2.55 س', key: 'son', sw: '#10b981', ink: 'var(--pos)' },
+      { label: 'شراء 3 بنات بالتراضي', area: '3 ق و 3.82 س', key: 'd3', sw: '#2dd4bf', ink: 'var(--teal-ink)' },
+      { label: 'ثلث البنت الأخيرة', area: '8.42 سهم', key: 'third', sw: '#fbbf24', ink: 'var(--gold-ink)' }],
+    tsub: 'أصلي + 3 بنات + ⅓ الأخيرة', cmp: 'مصطفى — قرابة نصف الأرض', cmpArea: '5 ق و 14.79 س (48.48%)', cmpGrad: '#10b981,#059669',
+  },
+  saber: {
+    id: 'saber', name: 'صابر', units: 10, fraction: '10/33', area: '3 قراريط و 12.24 سهم',
+    color: '#f59e0b', soft: 'rgba(245,158,11,.12)', border: 'rgba(245,158,11,.45)', ink: 'var(--gold-ink)', grad: '#fcd34d,#f59e0b,#ca8a04',
+    initial: 'ص', rank: 'الحصة الثانية • 10 من 33 جزءاً', src: 'تفصيل مصدر النصيب (3 مصادر):',
+    compo: [[6, 'أصلي', 'نصيب أصلي (ابن)'], [3, 'شراء', 'شراء نصيب بنت واحدة'], [1, '+⅓', 'ثلث البنت الأخيرة']],
+    bar: [[60, '#f59e0b', 'نصيب أصلي: 6/10 من حصته'], [30, '#facc15', 'شراء بنت واحدة: 3/10 من حصته'], [10, '#34d399', 'ثلث البنت الأخيرة: 1/10 من حصته']],
+    parts: [
+      { label: 'نصيبه الأصلي (كابن)', area: '2 ق و 2.55 س', key: 'son', sw: '#f59e0b', ink: 'var(--gold-ink)' },
+      { label: 'شراء بنت واحدة بالتراضي', area: '1 ق و 1.27 س', key: 'd1', sw: '#facc15', ink: 'var(--yellow-ink)' },
+      { label: 'ثلث البنت الأخيرة', area: '8.42 سهم', key: 'third', sw: '#34d399', ink: 'var(--pos)' }],
+    tsub: 'أصلي + بنت + ⅓ الأخيرة', cmp: 'صابر — قرابة ثلث الأرض', cmpArea: '3 ق و 12.24 س (30.30%)', cmpGrad: '#fcd34d,#f59e0b',
+  },
+  moez: {
+    id: 'moez', name: 'معز', units: 7, fraction: '7/33', area: '2 قيراط و 10.97 سهم',
+    color: '#3b82f6', soft: 'rgba(59,130,246,.12)', border: 'rgba(59,130,246,.45)', ink: 'var(--blue-ink)', grad: '#38bdf8,#3b82f6,#4f46e5',
+    initial: 'ع', rank: 'الحصة الثالثة • 7 من 33 جزءاً', src: 'تفصيل مصدر النصيب (مصدران):',
+    compo: [[6, 'أصلي', 'نصيب أصلي (ابن)'], [1, '+⅓', 'ثلث البنت الأخيرة']],
+    bar: [[85.71, '#3b82f6', 'نصيب أصلي: 6/7 من حصته'], [14.29, '#fbbf24', 'ثلث البنت الأخيرة: 1/7 من حصته']],
+    parts: [
+      { label: 'نصيبه الأصلي (كابن)', area: '2 ق و 2.55 س', key: 'son', sw: '#3b82f6', ink: 'var(--blue-ink)' },
+      { label: 'ثلث البنت الأخيرة', area: '8.42 سهم', key: 'third', sw: '#fbbf24', ink: 'var(--gold-ink)' },
+      { label: 'شراء إضافي من البنات', none: true, sw: '#94a3b8' }],
+    tsub: 'أصلي + ⅓ الأخيرة', cmp: 'معز — أكثر من خُمس الأرض', cmpArea: '2 ق و 10.97 س (21.21%)', cmpGrad: '#38bdf8,#2563eb',
+  },
+};
+const L_KEYS = ['mostafa', 'saber', 'moez'];
+L_KEYS.forEach(k => { const o = L_OWNERS[k]; o.pct = o.units / 33 * 100; o.meters = L_TOTAL_M * o.units / 33; });
+const LAND_TOTAL = () => num(DB.land.total, L_DEFAULT_PRICE);
+const LAND_DEP = () => Math.max(0, num(DB.land.deposit, 0));
+
+function landOwnerCard(o) {
+  return `<article class="card owner lift" style="--oc-b:${o.border};--oc-soft:${o.soft};--oc-ink:${o.ink}" data-owner-card="${o.id}">
+    <div class="owner-strip" style="background:linear-gradient(to left,${o.grad})"></div>
+    <div class="owner-in">
+      <div class="owner-h"><div class="owner-id"><span class="owner-av">${o.initial}</span><div><span class="eyebrow" style="color:${o.ink}">${o.rank}</span><h3>${o.name}</h3></div></div>
+        <span class="owner-pct num" style="background:${o.color}">${fmt2(o.pct)}%</span></div>
+      <div class="owner-val"><p class="lab" style="color:${o.ink}">القيمة المالية الإجمالية</p>
+        <div class="val-xl"><span class="num" id="lVal_${o.id}"></span> <small class="u" style="color:${o.ink}">جنيهاً مصرياً</small></div>
+        <p class="hint">القيمة الدقيقة: <b class="num" id="lExact_${o.id}"></b> ج.م</p></div>
+      <div class="owner-dep hidden" id="lNetBox_${o.id}">
+        <div class="row"><b class="neg">خصم العربون (${fmt2(o.pct)}%):</b><b class="neg"><span class="num">- <span id="lDep_${o.id}">0</span></span> ج.م</b></div>
+        <div class="row top"><b>الصافي المتبقي ل${o.name}:</b><b style="color:${o.ink}"><span class="num" id="lNet_${o.id}"></span> ج.م</b></div></div>
+      <div class="grid g2 tight keep2">
+        <div class="well"><p class="lab">بالقيراط والسهم</p><p class="b">${o.area}</p></div>
+        <div class="well"><p class="lab">بالمتر المربع</p><p class="b"><span class="num">${fmt2(o.meters)}</span> م²</p></div></div>
+      <div style="margin-top:auto"><p class="b sm">${o.src}</p>
+        <div class="stackbar">${o.bar.map(([w, c, t]) => `<div style="width:${w}%;background:${c}" title="${t}"></div>`).join('')}</div>
+        <ul class="src-list">${o.parts.map(p => p.none
+          ? `<li class="dim"><span><span class="swatch" style="background:${p.sw}"></span>${p.label}</span><span class="muted">لا يوجد (0 سهم)</span></li>`
+          : `<li><span class="b"><span class="swatch" style="background:${p.sw}"></span>${p.label}</span><span class="muted">${p.area} • <b class="num lv-${p.key}" style="color:${p.ink}"></b> ج.م</span></li>`).join('')}</ul></div>
+    </div></article>`;
+}
+function landMarkup() {
+  const O = L_OWNERS;
+  return `
+  <section class="land-hero">
+    <div class="pill-live"><span class="pulse"></span><span>تقرير شرعي ومالي موثق • للذكر مثل حظ الأنثيين + الشراء بالتراضي</span></div>
+    <h1 class="land-title">تقرير تقسيم الميراث والملكية الزراعية<span class="grad">مساحة 11 قيراطاً و 14 سهماً (2,027.08 متر مربع)</span></h1>
+    <p class="land-lead">بيان تفصيلي وتصوري شامل لانحصار ملكية الأرض بين الإخوة الثلاثة <strong class="pos">مصطفى</strong>، <strong class="gold">صابر</strong>، و<strong class="blue">معز</strong> بعد تسوية أنصبة الأخوات الخمس بالتراضي والقسمة العادلة، وبسعر افتراضي معتمد <strong class="gold">220,000 ج.م للقيراط</strong>.</p>
+    <div class="btn-row center no-print"><button type="button" class="btn btn-primary" data-act="land-wa">${ico('copy', 18)} نسخ ملخص واتساب</button><button type="button" class="btn btn-gold" data-act="print">${ico('print', 18)} طباعة / حفظ PDF</button></div>
+  </section>
+
+  <div class="grid g4 kpis">
+    <div class="card kpi lift" style="--kc:#10b981;--kc-soft:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3)"><div class="lk-h"><span class="lbl">إجمالي المساحة المعتمدة</span><span class="lk-ico">${ico('grid', 20)}</span></div>
+      <div class="val">11 <small class="u pos">قيراطاً</small> و 14 <small class="u pos">سهماً</small></div><span class="note">تعادل <b class="num">278</b> سهماً • <b class="num">2,027.08</b> م²</span></div>
+    <div class="card kpi lift" style="--kc:#d4af37;--kc-soft:rgba(212,175,55,.15);border-color:rgba(212,175,55,.35)"><div class="lk-h"><span class="lbl">القيمة الإجمالية المعتمدة</span><span class="lk-ico">${ico('coin', 20)}</span></div>
+      <div class="val gold"><span class="num" id="lKpiTotal"></span> <small class="u muted">ج.م</small></div><span class="note">قبل خصم أي عربون أو دفعة</span></div>
+    <div class="card kpi lift" style="--kc:#3b82f6;--kc-soft:rgba(59,130,246,.15);border-color:rgba(59,130,246,.3)"><div class="lk-h"><span class="lbl">سعر القيراط الواحد</span><span class="lk-ico">${ico('calc', 20)}</span></div>
+      <div class="val"><span class="num" id="lKpiQ"></span> <small class="u blue">ج.م</small></div><span class="note">السهم: <b class="num" id="lKpiSahm"></b> ج.م • المتر: <b class="num" id="lKpiMeter"></b> ج.م</span></div>
+    <div class="card kpi lift" style="--kc:#fb7185;--kc-soft:rgba(244,63,94,.14);border-color:rgba(244,63,94,.32)"><div class="lk-h"><span class="lbl">صافي المتبقي بعد العربون</span><span class="lk-ico">${ico('wallet2', 20)}</span></div>
+      <div class="val pos"><span class="num" id="lKpiNet"></span> <small class="u muted">ج.م</small></div><span class="note">العربون المخصوم: <b class="num neg" id="lKpiDep">0</b> ج.م</span></div>
+  </div>
+
+  <section class="card mt no-print" style="border-color:rgba(212,175,55,.32)">
+    <div class="card-h"><div class="sim-t"><span class="sim-ico">${ico('bolt', 22)}</span><div><h2 class="h-lg">محاكي السعر الفوري وتسوية العربون والدفعات</h2><p class="sub">غيّر سعر القيراط أو أدخل قيمة العربون/الدفعة المستلمة لخصمها فورياً من السعر النهائي المعتمد</p></div></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="land-reset">${ico('refresh', 16)} إعادة للافتراضي (220 ألف / قيراط)</button></div>
+    <div class="grid g3">
+      <div class="well"><label class="field" for="lQ"><span class="lab">سعر القيراط الواحد (الافتراضي 220 ألف) — ج.م</span></label><div class="inp-wrap"><input id="lQ" class="inp n big" data-land="q" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م / قيراط</span></div></div>
+      <div class="well"><label class="field" for="lT"><span class="lab">إجمالي سعر الزرعة (11 ق و 14 س) — ج.م</span></label><div class="inp-wrap"><input id="lT" class="inp n big gold" data-land="total" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م</span></div></div>
+      <div class="well dep"><div class="dep-h"><label for="lD" class="lab neg">استلام عربون أو دفعة (تُخصم من النهائي)</label><button type="button" class="link-btn" data-act="land-dep-clear">تصفير</button></div>
+        <div class="inp-wrap"><input id="lD" class="inp n big neg" data-land="dep" inputmode="decimal" autocomplete="off" placeholder="أدخل قيمة العربون"><span class="inp-suf">ج.م</span></div>
+        <p id="lDepWarn" class="hint gold b mt-s hidden">تنبيه: العربون المُدخل يتجاوز السعر الإجمالي — تم ضبط المتبقي على 0 ج.م.</p></div>
+    </div>
+    <div class="sum-strip mt">
+      <div><span class="lab">السعر الإجمالي المعتمد</span><b><span class="num" id="lSimGross"></span> ج.م</b></div>
+      <div><span class="lab neg">العربون / الدفعة المستلمة (خصم)</span><b class="neg"><span class="num">- <span id="lSimDep">0</span></span> ج.م</b></div>
+      <div><span class="lab pos">صافي السعر النهائي المتبقي</span><b class="pos"><span class="num" id="lSimNet"></span> ج.م</b></div>
+    </div>
+    <div class="mt"><input id="lSlider" type="range" class="slider" data-land="slider" min="100000" max="500000" step="5000" aria-label="سعر القيراط من 100 ألف لـ 500 ألف">
+      <div class="slider-l"><span>100 ألف / قيراط</span><span>220 ألف (الافتراضي ★)</span><span>350 ألف / قيراط</span><span>500 ألف / قيراط</span></div></div>
+    <div class="grid g2 mt">
+      <div class="btn-row"><span class="lab">سعر القيراط السريع:</span>${[180000, 200000, 220000, 250000, 300000].map(v => `<button type="button" class="chip-btn" data-act="land-qp" data-v="${v}">${v / 1000} ألف${v === 220000 ? ' ★' : ''}</button>`).join('')}</div>
+      <div class="btn-row"><span class="lab neg">دفعة عربون سريعة:</span>${[50000, 100000, 250000, 500000].map(v => `<button type="button" class="chip-btn dep-b" data-act="land-dp" data-v="${v}">${v / 1000} ألف</button>`).join('')}</div>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-h"><div><span class="eyebrow pos">● مخطط هندسي تفاعلي للمساحة</span><h2 class="h-lg">الخريطة البصرية التفاعلية للأرض (11 قيراطاً و 14 سهماً)</h2><p class="sub" id="lMapSub"></p></div>
+      <div class="seg no-print" role="group" aria-label="وضع الخريطة"><button type="button" class="seg-b" id="lModeFinal" data-act="land-mode" data-v="final">الوضع النهائي (3 أخوة)</button><button type="button" class="seg-b" id="lModeOrig" data-act="land-mode" data-v="original">الوضع الأصلي (قبل الشراء - 8 ورثة)</button></div></div>
+    <div class="filterbar no-print"><div class="btn-row" id="lLegendBtns"></div><div class="inspector" id="lInspector" aria-live="polite"></div></div>
+    <div class="map-box">
+      <div class="ruler"><span>بداية الأرض (0 قيراط)</span><span class="d-only">الشريط المساحي التناسبي الدقيق للزرعة (11 ق و 14 س)</span><span>نهاية الأرض (11 ق و 14 س)</span></div>
+      <div class="pbar" id="lPbar"></div>
+      <div class="qlabels" aria-hidden="true">${Array.from({ length: 11 }, (_, i) => `<span>ق${i + 1}</span>`).join('')}<span class="gold">+14س</span></div>
+      <div class="land-grid" id="lGrid"></div>
+      <div class="micro" id="lMicro"><div class="btn-row" style="gap:12px"><span><span class="swatch" style="background:#10b981;border-radius:3px"></span>أصلي: نصيب الابن الشرعي</span><span><span class="badge">شراء</span> نصيب مشترى من البنات بالتراضي</span><span><span class="badge warn">+⅓</span> ثلث البنت الأخيرة</span></div><span class="pos b">دقة هندسية 100% (مقام موحّد: 33 وحدة)</span></div>
+    </div>
+  </section>
+
+  <section class="mt">
+    <div class="card-h"><div><span class="eyebrow">تفصيل كل مالك على حدة</span><h2 class="h-lg">بطاقات الأنصبة الفردية النهائية</h2></div><span class="badge ok d-only">كل رقم محسوب بدقة شرعية ومساحية كاملة</span></div>
+    <div class="grid g3">${L_KEYS.map(k => landOwnerCard(O[k])).join('')}</div>
+  </section>
+
+  <section class="grid g-land mt">
+    <div class="card donut-card">
+      <div style="width:100%"><span class="eyebrow pos">توزيع الحصص المئوية</span><h2 class="h-lg">الرسم البياني الدائري التفاعلي</h2><p class="hint">اضغط أو مرّر على أي قوس لاستعراض تفاصيل المالك في المنتصف</p></div>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 220 220" role="img" aria-label="توزيع الحصص: مصطفى 48.48%، صابر 30.30%، معز 21.21%">
+          <circle cx="110" cy="110" r="82" fill="none" stroke="var(--track)" stroke-width="26"></circle>
+          <circle class="donut-seg" data-owner="mostafa" cx="110" cy="110" r="82" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="249.80 515.22" stroke-dashoffset="0"></circle>
+          <circle class="donut-seg" data-owner="saber" cx="110" cy="110" r="82" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="156.13 515.22" stroke-dashoffset="-249.80"></circle>
+          <circle class="donut-seg" data-owner="moez" cx="110" cy="110" r="82" fill="none" stroke="#3b82f6" stroke-width="26" stroke-dasharray="109.29 515.22" stroke-dashoffset="-405.93"></circle>
+        </svg>
+        <div class="donut-center"><span class="lab" id="lDonutLabel">إجمالي الأرض</span><span class="val-xl num" id="lDonutPct">100%</span><span class="pos b sm" id="lDonutArea">11 ق و 14 س • 2,027.08 م²</span><span class="gold b sm num" id="lDonutMoney"></span></div>
+      </div>
+      <div class="grid g3 tight keep3" style="width:100%">${L_KEYS.map(k => { const o = O[k]; return `<button type="button" class="d-btn" data-donut="${k}" style="border-color:${o.border};background:${o.soft}"><div class="b sm" style="color:${o.ink}">${o.name}</div><div class="num sm muted">${fmt2(o.pct)}%</div></button>`; }).join('')}</div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">رحلة القسمة خطوة بخطوة</span><h2 class="h-lg" style="margin-bottom:14px">كيف وصلنا إلى التوزيع النهائي؟ (3 مراحل)</h2>
+      <div class="stack">
+        <div class="step"><span class="step-n" style="background:var(--accent-soft);color:var(--pos);border:1px solid rgba(16,185,129,.35)">1</span><div><div class="btn-row" style="justify-content:space-between"><h4>التقسيم الشرعي الأساسي (11 حصة)</h4><span class="badge">3 أولاد + 5 بنات</span></div>
+          <p>وفق قاعدة <strong>«للذكر مثل حظ الأنثيين»</strong>: قُسّمت الزرعة (11 قيراطاً و 14 سهماً) على 11 حصة؛ نصيب كل ولد <strong>2 قيراط و 2.55 سهم</strong> (18.18%)، ونصيب كل بنت <strong>1 قيراط و 1.27 سهم</strong> (9.09%).</p></div></div>
+        <div class="step" style="border-color:rgba(212,175,55,.35)"><span class="step-n" style="background:#f59e0b;color:#050a09">2</span><div><div class="btn-row" style="justify-content:space-between"><h4>صفقات الشراء عن تراضٍ</h4><span class="badge warn">انتقال 4 حصص بنات</span></div>
+          <p>اشترى <strong class="pos">مصطفى</strong> نصيب 3 بنات ليصبح <strong>5/11 (45.45%)</strong>، واشترى <strong class="gold">صابر</strong> نصيب بنت واحدة ليصبح <strong>3/11 (27.27%)</strong>، واحتفظ <strong class="blue">معز</strong> بنصيبه <strong>2/11 (18.18%)</strong>، وتبقت بنت واحدة <strong>(1/11)</strong>.</p></div></div>
+        <div class="step" style="border-color:rgba(16,185,129,.4);background:var(--accent-soft)"><span class="step-n" style="background:#10b981;color:#04140f">3</span><div><div class="btn-row" style="justify-content:space-between"><h4>القسمة النهائية لنصيب البنت الأخيرة بالتساوي</h4><span class="badge ok">الوضع الختامي</span></div>
+          <p>قُسّم نصيب البنت الأخيرة (<strong>1 قيراط و 1.27 سهم</strong>) بالتساوي على الإخوة الثلاثة، فأُضيف لكل واحد <strong class="pos">+8.42 سهم (+61.43 م² / +3.03%)</strong>، بما يعادل <strong class="num gold lv-third"></strong> ج.م لكل أخ.</p></div></div>
+      </div>
+      <div class="stack mt" style="gap:12px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="btn-row b sm" style="justify-content:space-between"><span>مقارنة سريعة لنسب التملك النهائية:</span><span class="muted">الإجمالي 100%</span></div>
+        ${L_KEYS.map(k => { const o = O[k]; return `<div><div class="btn-row b sm" style="justify-content:space-between;margin-bottom:4px"><span style="color:${o.ink}">${o.cmp}</span><span class="num">${o.cmpArea}</span></div><div class="track"><div class="fill" style="width:${o.pct.toFixed(2)}%;background:linear-gradient(to left,${o.cmpGrad})"></div></div></div>`; }).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="grid g-land2 mt">
+    <div class="card">
+      <div class="card-h"><div><span class="eyebrow pos">الملخص الحسابي المعتمد</span><h2 class="h-lg">الجدول الختامي الموثق للتوزيع والتسوية</h2></div><span class="badge">القيراط = 24 سهماً = 175 م²</span></div>
+      <div class="scroll-x"><table class="tbl" style="min-width:680px">
+        <thead><tr><th>المالك / الوريث</th><th>الحصة</th><th>المساحة بالقيراط والسهم</th><th>بالمتر</th><th>القيمة الإجمالية</th><th>صافي المتبقي (بعد العربون)</th></tr></thead>
+        <tbody>${L_KEYS.map(k => { const o = O[k]; return `<tr>
+          <td><div class="btn-row" style="flex-wrap:nowrap"><span class="swatch" style="background:${o.color};width:12px;height:12px"></span><div><b>${o.name}</b><div class="hint">${o.tsub}</div></div></div></td>
+          <td class="num b" style="color:${o.ink}">${o.fraction}<div class="sm">${fmt2(o.pct)}%</div></td>
+          <td class="b">${o.area}</td><td class="nw"><span class="num">${fmt2(o.meters)}</span> م²</td>
+          <td class="nw"><div class="b"><span class="num" id="tVal_${k}"></span> ج.م</div><div class="hint num">(<span id="tExact_${k}"></span>)</div></td>
+          <td class="nw"><div class="b" style="color:${o.ink};font-size:15px"><span class="num" id="tNet_${k}"></span> ج.م</div><div class="hint neg">عربون: <span class="num">-<span id="tDep_${k}">0</span></span></div></td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td><span class="btn-row" style="flex-wrap:nowrap">الإجمالي الكلي ${ico('check', 16)}</span></td><td class="num">33/33<div class="sm pos">100%</div></td><td>11 قيراطاً و 14 سهماً</td><td class="nw"><span class="num">2,027.08</span> م²</td>
+          <td class="nw gold"><span class="num" id="tTotal"></span> ج.م</td><td class="nw"><div class="pos" style="font-size:15px"><span class="num" id="tTotalNet"></span> ج.م</div><div class="hint neg">خصم العربون: <span class="num">-<span id="tTotalDep">0</span></span></div></td></tr></tfoot>
+      </table></div>
+    </div>
+    <div class="card" style="border-color:rgba(212,175,55,.35)">
+      <div class="sim-t" style="margin-bottom:14px"><span class="lk-ico" style="--kc:var(--gold-ink);--kc-soft:var(--gold-soft)">${ico('doc', 20)}</span><div><span class="eyebrow">أرقام تهمك عند التخارج والمحاسبة</span><h2 style="font-size:17px;font-weight:900">المرجع السريع للوحدات</h2></div></div>
+      <div class="stack" style="gap:10px">
+        <div class="ref-it"><div><p class="b sm">نصيب البنت الواحدة (1/11)</p><p class="hint">1 قيراط و 1.27 سهم • 184.28 م²</p></div><div style="text-align:left"><b class="num gold" id="lRefDaughter"></b><div class="hint">ج.م</div></div></div>
+        <div class="ref-it"><div><p class="b sm">نصيب الولد الأصلي (2/11)</p><p class="hint">2 قيراط و 2.55 سهم • 368.56 م²</p></div><div style="text-align:left"><b class="num pos" id="lRefSon"></b><div class="hint">ج.م</div></div></div>
+        <div class="ref-it"><div><p class="b sm">ثلث البنت الأخيرة (1/33)</p><p class="hint">8.42 سهم • 61.43 م² (المضاف لكل أخ)</p></div><div style="text-align:left"><b class="num blue" id="lRefThird"></b><div class="hint">ج.م</div></div></div>
+        <div class="grid g2 tight keep2">
+          <div class="well" style="text-align:center"><p class="hint">قيمة السهم (1/278)</p><p class="b"><span class="num" id="lRefSahm"></span> <small>ج.م</small></p></div>
+          <div class="well" style="text-align:center"><p class="hint">قيمة المتر المربع</p><p class="b"><span class="num" id="lRefMeter"></span> <small>ج.م</small></p></div>
+        </div>
+      </div>
+      <p class="hint mt" style="padding-top:10px;border-top:1px solid rgba(212,175,55,.25);line-height:1.8"><strong>ملاحظة:</strong> جميع الحسابات مبنية على مساحة 11 قيراطاً و 14 سهماً (278 سهماً) وانحصار الورثة الأصليين في 3 أولاد و5 بنات دون وجود ورثة آخرين.</p>
+    </div>
+  </section>
+
+  <section class="print-only" style="margin-top:28px;padding-top:20px;border-top:2px solid #d1d5db">
+    <h3 style="font-size:17px;margin-bottom:6px">إقرار وتوقيع الأطراف بالعلم والموافقة</h3>
+    <p class="sm" style="margin-bottom:10px">تم إعداد هذا البيان الحسابي والمساحي لتوضيح أنصبة الإخوة الثلاثة النهائية في قطعة الأرض البالغة مساحتها 11 قيراطاً و 14 سهماً (2,027.08 متر مربع).</p>
+    <p class="b sm">الإجمالي المعتمد: <span class="num" id="lPrintTotal"></span> ج.م • العربون المستلم: <span class="num" id="lPrintDep">0</span> ج.م • صافي المتبقي: <span class="num" id="lPrintNet"></span> ج.م</p>
+    <div class="sign-grid">${L_KEYS.map(k => { const o = O[k]; return `<div><p class="b">توقيع: ${o.name}</p><div class="sign-line"></div><p class="hint">${o.area} (${fmt2(o.pct)}%)</p></div>`; }).join('')}</div>
+  </section>
+  <p class="hint no-print" style="text-align:center;margin-top:18px">تم تصميم هذا التقرير التفاعلي بدقة رياضية ومساحية 100% — يمكنك تعديل سعر القيراط أو خصم العربون أو طباعة الوثيقة في أي وقت.</p>`;
+}
+
+function landUpdate(newTotal, source, newDep) {
+  const price = Math.max(10000, Number(newTotal) || L_DEFAULT_PRICE);
+  const rawDep = Math.max(0, Number(newDep) || 0);
+  DB.land.total = price; DB.land.deposit = rawDep; saveSoon();
+  const totalRound = Math.round(price);
+  const netRemaining = Math.max(0, price - Math.min(price, rawDep));
+  const depRound = Math.min(totalRound, Math.round(rawDep));
+  const netRound = totalRound - depRound;
+  const T = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  const warn = document.getElementById('lDepWarn'); if (warn) warn.classList.toggle('hidden', !(rawDep > price));
+  const qP = price / L_TOTAL_Q, sP = price / L_TOTAL_SAHMS, mP = price / L_TOTAL_M;
+  const vals = { son: price * 2 / 11, d1: price / 11, d3: price * 3 / 11, third: price / 33 };
+  const exact = { mostafa: price * 16 / 33, saber: price * 10 / 33, moez: price * 7 / 33 };
+  const rnd = { mostafa: Math.round(exact.mostafa), saber: Math.round(exact.saber) }; rnd.moez = totalRound - rnd.mostafa - rnd.saber;
+  const net = { mostafa: Math.round(netRemaining * 16 / 33), saber: Math.round(netRemaining * 10 / 33) }; net.moez = netRound - net.mostafa - net.saber;
+  const inp = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+  if (source !== 'total') inp('lT', String(totalRound));
+  if (source !== 'q') inp('lQ', String(Math.round(qP)));
+  if (source !== 'dep') inp('lD', rawDep ? String(Math.round(rawDep)) : '');
+  if (source !== 'slider') inp('lSlider', String(Math.min(500000, Math.max(100000, Math.round(qP)))));
+  T('lKpiTotal', fmt(totalRound)); T('lKpiQ', fmt(qP)); T('lKpiSahm', fmt(sP)); T('lKpiMeter', fmt(mP)); T('lKpiNet', fmt(netRound)); T('lKpiDep', fmt(depRound));
+  T('lSimGross', fmt(totalRound)); T('lSimDep', fmt(depRound)); T('lSimNet', fmt(netRound));
+  L_KEYS.forEach(k => {
+    T('lVal_' + k, fmt(rnd[k])); T('lExact_' + k, fmt2(exact[k])); T('lDep_' + k, fmt(rnd[k] - net[k])); T('lNet_' + k, fmt(net[k]));
+    const box = document.getElementById('lNetBox_' + k); if (box) box.classList.toggle('hidden', !(depRound > 0));
+    T('tVal_' + k, fmt(rnd[k])); T('tExact_' + k, fmt2(exact[k])); T('tNet_' + k, fmt(net[k])); T('tDep_' + k, fmt(rnd[k] - net[k]));
+  });
+  Object.keys(vals).forEach(key => $$('.lv-' + key).forEach(e => { e.textContent = fmt(vals[key]); }));
+  T('tTotal', fmt(totalRound)); T('tTotalNet', fmt(netRound)); T('tTotalDep', fmt(depRound));
+  T('lPrintTotal', fmt(totalRound)); T('lPrintDep', fmt(depRound)); T('lPrintNet', fmt(netRound));
+  T('lRefDaughter', fmt(vals.d1)); T('lRefSon', fmt(vals.son)); T('lRefThird', fmt(vals.third)); T('lRefSahm', fmt2(sP)); T('lRefMeter', fmt2(mP));
+  landDonutReset(); landInspector(LAND.filter);
+  $$('[data-act="land-qp"]').forEach(b => b.classList.toggle('on', Math.round(qP) === Number(b.dataset.v)));
+}
+function landRenderMap() {
+  const grid = $('#lGrid'), bar = $('#lPbar'), legend = $('#lLegendBtns'), sub = $('#lMapSub'), micro = $('#lMicro');
+  if (!grid) return;
+  LAND.filter = 'all'; grid.innerHTML = ''; bar.innerHTML = ''; legend.innerHTML = '';
+  $('#lModeFinal').className = 'seg-b' + (LAND.mode === 'final' ? ' on-final' : '');
+  $('#lModeOrig').className = 'seg-b' + (LAND.mode === 'original' ? ' on-orig' : '');
+  $('#lModeFinal').setAttribute('aria-pressed', LAND.mode === 'final');
+  $('#lModeOrig').setAttribute('aria-pressed', LAND.mode === 'original');
+  let segs, filters, cells = [];
+  if (LAND.mode === 'final') {
+    sub.innerHTML = 'كل مربع يمثل <strong>1 من 33 جزءاً</strong> من الأرض (8.42 سهم ≈ 61.43 م²) — مرّر أو اضغط على أي مالك لإبراز حدود أرضه.';
+    micro.classList.remove('hidden');
+    grid.style.gridTemplateColumns = '';
+    segs = [['mostafa', 'مصطفى (\u206648.48%\u2069)', 16 / 33 * 100, '#34d399,#10b981'], ['saber', 'صابر (\u206630.30%\u2069)', 10 / 33 * 100, '#fcd34d,#f59e0b'], ['moez', 'معز (\u206621.21%\u2069)', 7 / 33 * 100, '#93c5fd,#3b82f6']];
+    filters = [['all', 'عرض الكل (33 جزءاً)'], ['mostafa', 'مصطفى (16 جزءاً)', '#10b981'], ['saber', 'صابر (10 أجزاء)', '#f59e0b'], ['moez', 'معز (7 أجزاء)', '#3b82f6']];
+    let idx = 1;
+    L_KEYS.forEach(k => {
+      const o = L_OWNERS[k];
+      o.compo.forEach(([n, tag, detail]) => {
+        for (let i = 0; i < n; i++) {
+          const tagStyle = tag === '+⅓' ? 'background:rgba(245,158,11,.3)' : tag === 'شراء' ? 'background:var(--track)' : 'background:var(--surface-3)';
+          cells.push({ owner: k, bg: o.soft, border: o.border, html: `<span class="cn num">#${idx}</span><span class="ct" style="color:${o.ink}">${o.name}</span><span class="tag" style="${tagStyle}">${tag}</span>`, title: `${o.name} — ${detail} (8.42 سهم ≈ 61.43 م²)` });
+          idx++;
+        }
+      });
+    });
+  } else {
+    sub.innerHTML = 'الوضع الشرعي الأصلي قبل الشراء: <strong>11 حصة متساوية</strong> (كل حصة = 1 قيراط و 1.27 سهم ≈ 184.28 م²)؛ حصتان لكل ولد وحصة لكل بنت.';
+    micro.classList.add('hidden');
+    segs = [['mostafa', 'مصطفى (2/11)', 2 / 11 * 100, '#34d399,#10b981'], ['saber', 'صابر (2/11)', 2 / 11 * 100, '#fcd34d,#f59e0b'], ['moez', 'معز (2/11)', 2 / 11 * 100, '#93c5fd,#3b82f6'], ['daughters', '5 بنات (\u20665/11\u2069 — \u206645.45%\u2069)', 5 / 11 * 100, '#f9a8d4,#c084fc']];
+    filters = [['all', 'عرض الـ 11 حصة'], ['mostafa', 'مصطفى (حصتان)', '#10b981'], ['saber', 'صابر (حصتان)', '#f59e0b'], ['moez', 'معز (حصتان)', '#3b82f6'], ['daughters', 'الـ 5 بنات (5 حصص)', '#ec4899']];
+    const D = (n, sub2, c, b) => ({ owner: 'daughters', bg: c, border: b, title: `البنت ${n} — ${sub2}`, html: `<span class="cn">حصة ${n + 6}</span><span class="ct" style="color:var(--pink-ink)">البنت ${n}</span><span class="tag">${sub2}</span>` });
+    const S = (k, i, n) => { const o = L_OWNERS[k]; return { owner: k, bg: o.soft, border: o.border, title: `${o.name} — حصة ${i}/2`, html: `<span class="cn">حصة ${n}</span><span class="ct" style="color:${o.ink}">${o.name}</span><span class="tag">حصة ${i}/2</span>` }; };
+    cells = [S('mostafa', 1, 1), S('mostafa', 2, 2), S('saber', 1, 3), S('saber', 2, 4), S('moez', 1, 5), S('moez', 2, 6),
+      D(1, 'باعـت لمصطفى', 'rgba(236,72,153,.13)', 'rgba(236,72,153,.45)'), D(2, 'باعـت لمصطفى', 'rgba(236,72,153,.13)', 'rgba(236,72,153,.45)'), D(3, 'باعـت لمصطفى', 'rgba(236,72,153,.13)', 'rgba(236,72,153,.45)'),
+      D(4, 'باعـت لصابر', 'rgba(168,85,247,.13)', 'rgba(168,85,247,.45)'), D(5, 'قُسّمت بالتساوي', 'rgba(217,70,239,.13)', 'rgba(217,70,239,.45)')];
+  }
+  segs.forEach(([id, label, w, g]) => {
+    const d = document.createElement('div');
+    d.className = 'lu'; d.dataset.owner = id; d.style.width = w + '%'; d.style.background = `linear-gradient(to left,${g})`;
+    d.textContent = label; d.title = label;
+    d.addEventListener('mouseenter', () => landApplyFilter(id));
+    d.addEventListener('mouseleave', () => landApplyFilter(LAND.filter));
+    d.addEventListener('click', () => landToggleFilter(id));
+    bar.appendChild(d);
+  });
+  filters.forEach(([id, label, dot]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lg-btn' + (id === 'all' ? ' all' : ''); b.dataset.filter = id;
+    b.innerHTML = dot ? `<span class="swatch" style="background:${dot};margin:0"></span><span>${label}</span>` : `<span>${label}</span>`;
+    b.addEventListener('click', () => { LAND.filter = id; landApplyFilter(id); landLegendStyles(); });
+    legend.appendChild(b);
+  });
+  cells.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lu cell'; b.dataset.owner = c.owner; b.title = c.title;
+    b.style.background = c.bg; b.style.borderColor = c.border; b.innerHTML = c.html;
+    b.setAttribute('aria-label', c.title);
+    b.addEventListener('mouseenter', () => landApplyFilter(c.owner));
+    b.addEventListener('mouseleave', () => landApplyFilter(LAND.filter));
+    b.addEventListener('click', () => landToggleFilter(c.owner));
+    grid.appendChild(b);
+  });
+  landLegendStyles(); landInspector('all');
+}
+function landToggleFilter(id) { LAND.filter = LAND.filter === id ? 'all' : id; landApplyFilter(LAND.filter); landLegendStyles(); }
+function landLegendStyles() { $$('#lLegendBtns .lg-btn').forEach(b => b.classList.toggle('ring', b.dataset.filter === LAND.filter)); }
+function landApplyFilter(fid) {
+  $$('#lGrid .lu, #lPbar .lu').forEach(el => {
+    if (fid === 'all') el.classList.remove('dimmed', 'hl');
+    else if (el.dataset.owner === fid) { el.classList.remove('dimmed'); el.classList.add('hl'); }
+    else { el.classList.add('dimmed'); el.classList.remove('hl'); }
+  });
+  landInspector(fid);
+}
+function landInspector(fid) {
+  const el = $('#lInspector'); if (!el) return;
+  const total = LAND_TOTAL();
+  if (fid === 'all') { el.innerHTML = `إجمالي الأرض: <span class="pos">11 ق و 14 س</span> • <span class="num">2,027.08</span> م² • <span class="num gold">${fmt(total)}</span> ج.م`; return; }
+  if (LAND.mode === 'final' && L_OWNERS[fid]) {
+    const o = L_OWNERS[fid];
+    el.innerHTML = `<span style="color:${o.color}">● ${o.name}:</span> ${o.area} (<span class="num">${fmt2(o.meters)}</span> م² | <span class="num">${fmt2(o.pct)}%</span> | <span class="num">${fmt(total * o.units / 33)}</span> ج.م)`;
+  } else if (LAND.mode === 'original') {
+    if (fid === 'daughters') el.innerHTML = `<span style="color:#ec4899">● الـ 5 بنات (معاً):</span> 5 قراريط و 6.36 سهم (<span class="num">921.40</span> م² | <span class="num">45.45%</span> | <span class="num">${fmt(total * 5 / 11)}</span> ج.م)`;
+    else if (L_OWNERS[fid]) el.innerHTML = `<span style="color:${L_OWNERS[fid].color}">● ${L_OWNERS[fid].name} (نصيبه الأصلي):</span> 2 قيراط و 2.55 سهم (<span class="num">368.56</span> م² | <span class="num">18.18%</span> | <span class="num">${fmt(total * 2 / 11)}</span> ج.م)`;
+  }
+}
+function landDonutHighlight(k) {
+  const o = L_OWNERS[k]; if (!o) return;
+  const T = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  T('lDonutLabel', `نصيب ${o.name} (${o.fraction})`); T('lDonutPct', fmt2(o.pct) + '%'); T('lDonutArea', o.area); T('lDonutMoney', `${fmt(LAND_TOTAL() * o.units / 33)} ج.م`);
+  const p = document.getElementById('lDonutPct'); if (p) p.style.color = o.color;
+  $$('.donut-seg').forEach(s => {
+    const on = s.dataset.owner === k;
+    s.setAttribute('stroke-width', on ? '32' : '24'); s.style.opacity = on ? '1' : '.35'; s.style.filter = on ? `drop-shadow(0 0 8px ${o.color}88)` : 'none';
+  });
+}
+function landDonutReset() {
+  const T = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  T('lDonutLabel', 'إجمالي الأرض'); T('lDonutPct', '100%'); T('lDonutArea', '11 ق و 14 س • 2,027.08 م²'); T('lDonutMoney', `${fmt(LAND_TOTAL())} ج.م`);
+  const p = document.getElementById('lDonutPct'); if (p) p.style.color = '';
+  $$('.donut-seg').forEach(s => { s.setAttribute('stroke-width', '26'); s.style.opacity = '1'; s.style.filter = 'none'; });
+}
+function landBind() {
+  $$('.donut-seg, [data-donut]').forEach(el => {
+    const k = el.dataset.owner || el.dataset.donut;
+    el.addEventListener('mouseenter', () => landDonutHighlight(k));
+    el.addEventListener('mouseleave', landDonutReset);
+    el.addEventListener('click', () => landDonutHighlight(k));
+  });
+}
+function landInput(el) {
+  const k = el.dataset.land, v = parseNum(el.value);
+  if (k === 'q') { if (v > 0) landUpdate(v * L_TOTAL_Q, 'q', LAND_DEP()); }
+  else if (k === 'total') { if (v > 0) landUpdate(v, 'total', LAND_DEP()); }
+  else if (k === 'dep') landUpdate(LAND_TOTAL(), 'dep', Number.isFinite(v) ? Math.max(0, v) : 0);
+  else if (k === 'slider') landUpdate(Number(el.value) * L_TOTAL_Q, 'slider', LAND_DEP());
+}
+function landSummary() {
+  const p = LAND_TOTAL(), totalRound = Math.round(p);
+  const depRound = Math.min(totalRound, Math.round(LAND_DEP())), netRound = totalRound - depRound;
+  const netRemaining = Math.max(0, p - Math.min(p, LAND_DEP()));
+  const mVal = Math.round(p * 16 / 33), sVal = Math.round(p * 10 / 33), zVal = totalRound - mVal - sVal;
+  const mNet = Math.round(netRemaining * 16 / 33), sNet = Math.round(netRemaining * 10 / 33), zNet = netRound - mNet - sNet;
+  const depSection = depRound > 0 ? `\n💵 *العربون / الدفعة المستلمة:* -${fmt(depRound)} ج.م\n✅ *صافي السعر النهائي المتبقي:* ${fmt(netRound)} ج.م` : '';
+  const nl = v => depRound > 0 ? `\n• الصافي المتبقي بعد العربون: *${fmt(v)} ج.م*` : '';
+  return `🌾 *ملخص تقسيم الميراث والملكية الزراعية (11 قيراطاً و 14 سهماً)* ⚖️
+━━━━━━━━━━━━━━━━━━
+📏 *إجمالي المساحة:* 11 قيراطاً و 14 سهماً (278 سهماً • 2,027.08 م²)
+📌 *سعر القيراط الواحد:* ${fmt(p / L_TOTAL_Q)} ج.م
+💰 *الإجمالي المعتمد:* ${fmt(totalRound)} جنيه مصري${depSection}
+
+*📊 التوزيع النهائي بين الإخوة الثلاثة:*
+
+1️⃣ *مصطفى (48.48% — 16/33):*
+• المساحة: 5 قراريط و 14.79 سهم (~982.83 م²)
+• القيمة الإجمالية: *${fmt(mVal)} ج.م*${nl(mNet)}
+• المصدر: نصيبه الأصلي + شراء 3 بنات + ثلث البنت الأخيرة
+
+2️⃣ *صابر (30.30% — 10/33):*
+• المساحة: 3 قراريط و 12.24 سهم (~614.27 م²)
+• القيمة الإجمالية: *${fmt(sVal)} ج.م*${nl(sNet)}
+• المصدر: نصيبه الأصلي + شراء بنت واحدة + ثلث البنت الأخيرة
+
+3️⃣ *معز (21.21% — 7/33):*
+• المساحة: 2 قيراط و 10.97 سهم (~429.99 م²)
+• القيمة الإجمالية: *${fmt(zVal)} ج.م*${nl(zNet)}
+• المصدر: نصيبه الأصلي + ثلث البنت الأخيرة
+
+━━━━━━━━━━━━━━━━━━
+💡 *مرجع سريع:*
+• قيمة نصيب البنت الواحدة (1/11): ${fmt(p / 11)} ج.م
+• قيمة ثلث البنت الأخيرة المضاف لكل أخ (1/33): ${fmt(p / 33)} ج.م`;
+}
+RENDER.land = function () {
+  const v = $('#v-land');
+  if (!LAND.inited || !v.firstElementChild) {
+    v.innerHTML = landMarkup();
+    LAND.inited = true;
+    landBind(); landRenderMap();
+  }
+  landUpdate(LAND_TOTAL(), 'init', LAND_DEP());
+};
+
+/* =====================================================================
+   18) الأحداث والتشغيل
+   ===================================================================== */
+const ACT = {
+  'new-tx': () => openTxForm(),
+  'new-call': () => openCallForm(),
+  'call-pay': el => {
+    const c = DB.calls.find(x => x.id === el.dataset.id); if (!c) return;
+    const i = callInfo(c);
+    const mLeft = Math.max(0, num(c.mReq) - i.mPaid), sideLeft = Math.max(0, num(c.sideReq) - i.sidePaid);
+    openTxForm({ type: 'deposit', call: c.id, partner: mLeft > 0.5 && sideLeft < 0.5 ? 'M' : 'S', phase: c.phase, title: `إيداع لطلب ${c.id} — ${c.purpose}` });
+  },
+  'call-close': async el => {
+    const c = DB.calls.find(x => x.id === el.dataset.id); if (!c) return;
+    if (await askConfirm(`تقفل ${c.id}؟ الإيداعات اللي اتربطت بيه هتفضل زي ما هي.`, 'اقفل الطلب')) { c.closed = true; save(); refresh(); }
+  },
+  'tx-open': el => openTxDetails(el.dataset.id),
+  'tx-reverse': el => reverseTx(el.dataset.id),
+  'tx-approve': el => approveTx(el.dataset.id),
+  'dlg-close': () => closeDialog(),
+  'nav-close': () => closeDialog(),
+  'more': () => openMore(),
+  'theme': () => { DB.settings.theme = DB.settings.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); if (VIEW === 'settings') renderView(); },
+  'doc-add': el => {
+    const id = Number(el.dataset.id), inp = document.getElementById('newdoc-' + id), v = inp && inp.value.trim();
+    if (!v) { if (inp) inp.focus(); return; }
+    DB.phases[id].docs.push({ t: v, done: false }); PH_OPEN.add(id); save(); refresh();
+  },
+  'sp-add': el => addSpace(el.dataset.type),
+  'sp-del': el => delSpace(el.dataset.id),
+  'tk-to-boq': () => takeoffToBoq(),
+  'boq-add': () => {
+    DB.boq.push({ id: nextBoqId(), name: 'بند جديد', unit: 'مقطوعية', link: '', qty: '', price: '', contractor: '', warranty: '', progress: '' });
+    save(); refresh();
+  },
+  'boq-del': async el => {
+    const b = DB.boq.find(x => x.id === el.dataset.id); if (!b) return;
+    if (compute().boqPaid[b.id]) { toast('البند ده عليه دفعات في الدفتر — مينفعش يتمسح'); return; }
+    if (await askConfirm(`تمسح بند "${b.name}" من جدول التشطيب؟`, 'امسح', true)) { DB.boq = DB.boq.filter(x => x !== b); save(); refresh(); }
+  },
+  'boq-pay': el => {
+    const b = DB.boq.find(x => x.id === el.dataset.id); if (!b) return;
+    openTxForm({ type: 'capex', source: 'fund', phase: 7, boq: b.id, title: b.name, payee: b.contractor });
+  },
+  'boq-budget': () => {
+    const B = boqCalc();
+    DB.phases[7].planned = String(Math.round(B.sum.total)); save(); refresh();
+    toast(`ميزانية المرحلة 7 بقت ${fmt(B.sum.total)} ج`);
+  },
+  'new-booking': () => openBookingForm(),
+  'new-opex': () => openTxForm({ type: 'opex', source: 'fund' }),
+  'close-month': el => commitClosing(el.dataset.id),
+  'rep-p': el => { REP_P = el.dataset.id; renderView(); },
+  'export-json': () => { download(`sharaka-backup-${todayISO()}.json`, JSON.stringify(DB, null, 2), 'application/json'); toast('اتحملت النسخة الكاملة'); },
+  'import-json': () => $('#importFile').click(),
+  'export-csv': () => { download(`daftar-${todayISO()}.csv`, ledgerCSV(), 'text/csv;charset=utf-8'); toast('اتحمل الدفتر بصيغة CSV'); },
+  'copy-ai': async () => toast(await copyText(JSON.stringify(aiState())) ? 'اتنسخت حالة النظام — الصقها في أول الشات مع المساعد' : 'تعذّر النسخ التلقائي'),
+  'wa-apt': async () => toast(await copyText(aptSummary()) ? 'اتنسخ ملخص الشقة وجاهز للواتساب' : 'تعذّر النسخ التلقائي'),
+  'land-wa': async () => toast(await copyText(landSummary()) ? 'تم نسخ ملخص واتساب المنسق وجاهز للإرسال!' : 'تعذّر النسخ التلقائي — استخدم الطباعة أو PDF'),
+  'print': () => window.print(),
+  'data-clean': () => dataClean(),
+  'data-demo': () => dataDemo(),
+  'data-wipe': () => dataWipe(),
+  'land-reset': () => { landUpdate(L_DEFAULT_PRICE, 'reset', 0); toast('تمت إعادة القيم للافتراضي (220,000 ج.م للقيراط، وعربون 0 ج.م)'); },
+  'land-dep-clear': () => { landUpdate(LAND_TOTAL(), 'clear', 0); toast('تم تصفير قيمة العربون'); },
+  'land-qp': el => { const q = Number(el.dataset.v); landUpdate(q * L_TOTAL_Q, 'preset', LAND_DEP()); toast(`تم تحديث سعر القيراط إلى ${fmt(q)} ج.م`); },
+  'land-dp': el => { const d = Number(el.dataset.v); landUpdate(LAND_TOTAL(), 'preset', d); toast(`تم خصم عربون بقيمة ${fmt(d)} ج.م من السعر النهائي`); },
+  'land-mode': el => { LAND.mode = el.dataset.v; landRenderMap(); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  if (el.tagName !== 'A') e.preventDefault();
+  fn(el, e);
+});
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) closeDialog(); });
+
+function onSpaceText(el) {
+  const sp = DB.takeoff.spaces.find(s => s.id === el.dataset.sp); if (!sp) return;
+  sp[el.dataset.f] = el.value; saveSoon();
+  if (el.dataset.f !== 'name') tkRefreshSpace(sp);
+  tkRefreshSummary();
+}
+function onSpaceChange(el) {
+  const sp = DB.takeoff.spaces.find(s => s.id === el.dataset.sp); if (!sp) return;
+  const f = el.dataset.f;
+  if (el.type === 'checkbox') { sp[f] = el.checked; save(); tkRefreshSpace(sp); tkRefreshSummary(); return; }
+  if (f === 'type') { sp.type = el.value; sp.tileH = ''; save(); RENDER.takeoff(); }
+}
+function onTkGlobal(el) {
+  const [k, i] = el.dataset.tk.split('.');
+  if (i !== undefined) DB.takeoff[k][Number(i)] = el.value; else DB.takeoff[k] = el.value;
+  saveSoon(); tkRefreshAll();
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset || el.closest('dialog')) return;
+  if (el.dataset.land) return landInput(el);
+  if (el.dataset.sp && el.type !== 'checkbox' && el.tagName !== 'SELECT') return onSpaceText(el);
+  if (el.dataset.tk) return onTkGlobal(el);
+  if (el.dataset.boqp) return onTkPrice(el);
+  if (el.dataset.boq) return onBoqInput(el);
+  if (el.dataset.set) { setPath(el.dataset.set, el.value); saveSoon(); if (el.dataset.set === 'grossArea') tkRefreshSummary(); return; }
+  if (el.dataset.filter === 'q') { LF.q = el.value; renderTxList(); return; }
+  if (el.dataset.ph !== undefined && el.dataset.f === 'planned') { DB.phases[Number(el.dataset.ph)].planned = el.value; saveSoon(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'importFile') { if (el.files && el.files[0]) importJson(el.files[0]); el.value = ''; return; }
+  if (!el.dataset || el.closest('dialog')) return;
+  if (el.dataset.sp && (el.type === 'checkbox' || el.tagName === 'SELECT')) return onSpaceChange(el);
+  if (el.dataset.filter && el.dataset.filter !== 'q') { LF[el.dataset.filter] = el.value; renderTxList(); return; }
+  if (el.dataset.ph !== undefined) {
+    const p = DB.phases[Number(el.dataset.ph)]; if (!p) return;
+    if (el.dataset.f === 'status') return onPhaseStatus(el);
+    if (el.dataset.f === 'planned') { save(); refresh(); return; }
+    if (el.dataset.doc !== undefined) { p.docs[Number(el.dataset.doc)].done = el.checked; PH_OPEN.add(p.id); save(); refresh(); return; }
+  }
+  if (el.dataset.ab === 'month') { if (el.value) { AB_MONTH = el.value; renderView(); } return; }
+  if (el.dataset.ab === 'loan') { CL.loan = el.value; renderView(); return; }
+  if (el.dataset.ab === 'settle') { CL.settle = el.checked; renderView(); return; }
+  if (el.dataset.set) { save(); renderHeader(); return; }
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+
+/* أول تشغيل: لو مفيش بيانات محفوظة بيفتح على مثال البرومبت */
+DB = load() || demoState();
+applyTheme();
+route();
+save();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e)); });
+}
+</script>
+</body>
+</html>
