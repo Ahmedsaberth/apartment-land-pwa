@@ -1,5 +1,5 @@
 // غيّر رقم النسخة مع كل تحديث للملفات علشان الأيفون ياخد النسخة الجديدة
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'shaqa-ard-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
