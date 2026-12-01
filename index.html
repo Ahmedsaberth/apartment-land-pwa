@@ -666,7 +666,7 @@ const PHASES = [
   { n: 'العربون', docs: ['إيصال أو اتفاق مبدئي مكتوب بشرط رد العربون', 'التحويل باسم المالك المسجل (العربون باسم أحمد)'] },
   { n: 'العقد وسداد الثمن', docs: ['عقد ابتدائي باسم أحمد مراجَع من محامي', 'جدول الأقساط (لو فيه)', 'مخالصة لكل دفعة'] },
   { n: 'التسجيل والشهر العقاري', docs: ['مستند التسجيل أو صحة التوقيع باسم أحمد', 'إيصالات الرسوم والتوكيلات'] },
-  { n: 'الاستلام والمرافق', docs: ['محضر استلام بالصور وقراءات العدادات', 'نقل العدادات باسم أحمد', 'خط إنترنت', 'التسجيل في اتحاد الشاغلين'] },
+  { n: 'الاستلام والمرافق', docs: ['محضر استلام بالصور وقراءات العدادات', 'معاينة المحارة عند الاستلام: استواء الحوائط والزوايا ومفيش شروخ أو تنميل', 'نقل العدادات باسم أحمد', 'خط إنترنت', 'التسجيل في اتحاد الشاغلين'] },
   { n: 'التشطيب', docs: ['تصميم معتمد من الثلاثة', 'عروض أسعار (3 لكل بند كبير)', 'عقود المقاولين', 'صور التأسيسات قبل القفل', 'محضر استلام نهائي'] },
   { n: 'الفرش والتجهيز', docs: ['جرد الأصول بالضمانات', 'أدوات الأمان: طفاية وكاشف دخان وإسعافات'] },
   { n: 'الترخيص والإطلاق', docs: ['رأي قانوني في اشتراطات الإيجار القصير', 'وثيقة تأمين', 'تصوير احترافي', 'Listing منشور', 'قواعد البيت وتعليمات الدخول'] },
@@ -700,17 +700,16 @@ const FIELD_RULES = {
 const NEEDS_APPROVAL = ['capex', 'inkind', 'withdraw', 'loan', 'settle', 'opex'];
 const NEEDS_DOC = ['deposit', 'capex', 'inkind', 'withdraw', 'opex', 'loan'];
 
-/* جدول الكميات — القسم 6 في البرومبت (link = الكمية بتيجي من التكعيب) */
+/* جدول الكميات — القسم 6 في البرومبت (link = الكمية بتيجي من التكعيب)
+   الشقة هتتستلم على المحارة: المباني والمحارة مش بنود تشطيب */
 const BOQ_DEFAULT = [
   ['تصميم داخلي ورسومات', 'مقطوعية', ''],
   ['هدم وتعديلات ونقل مخلفات', 'مقطوعية', ''],
-  ['مباني', 'م²', ''],
   ['سباكة (تغذية وصرف)', 'نقطة', ''],
   ['عزل حمامات ومطبخ وبلكونة', 'م²', 'insul'],
   ['كهرباء (نقاط ولوحة وتأريض)', 'نقطة', ''],
   ['تأسيس تكييف (نحاس وصرف)', 'نقطة', ''],
   ['نت وشبكات وسمارت لوك', 'نقطة', ''],
-  ['محارة حوائط وأسقف', 'م²', 'plaster'],
   ['جبس بورد وإضاءة مخفية', 'م²', 'gypsum'],
   ['أرضيات', 'م²', 'floorAll'],
   ['وزرة', 'م.ط', 'skirt'],
@@ -748,7 +747,6 @@ const SPACE_TPL = [
   ['balcony', 'البلكونة', 4, 1.5, 0, 0],
 ];
 const TK_QTY = [
-  ['plaster', 'محارة حوائط وأسقف', 'م²'],
   ['paint', 'دهانات حوائط وأسقف', 'م²'],
   ['floorAll', 'أرضيات (شامل الهالك)', 'م²'],
   ['wallTile', 'سيراميك حوائط (شامل الهالك)', 'م²'],
@@ -833,6 +831,15 @@ function normalize(d) {
   out.phases.forEach(p => p.docs.forEach(x => { if (x && DOC_RENAMES[x.t]) x.t = DOC_RENAMES[x.t]; }));
   const DOC_DROP = ['إقرار ملكية موقّع للشركاء', 'إقرار موقّع من أحمد بحصص الشركاء في الشقة (ورقة ضد)'];
   out.phases.forEach(p => { p.docs = p.docs.filter(x => !(x && DOC_DROP.includes(x.t))); });
+  if (!Array.isArray(out.migs)) out.migs = [];
+  if (!out.migs.includes('plaster-delivery')) {
+    const paidIds = new Set((out.ledger || []).map(t => t && t.boq).filter(Boolean));
+    const blank = x => !paidIds.has(x.id) && ['qty', 'price', 'contractor', 'warranty', 'progress'].every(f => !String(x[f] || '').trim());
+    if (Array.isArray(out.boq)) out.boq = out.boq.filter(x => !(x && (x.name === 'مباني' || x.link === 'plaster') && blank(x)));
+    const rcv = out.phases[6], chk = 'معاينة المحارة عند الاستلام: استواء الحوائط والزوايا ومفيش شروخ أو تنميل';
+    if (rcv && Array.isArray(rcv.docs) && !rcv.docs.some(x => x && x.t === chk)) rcv.docs.splice(1, 0, { t: chk, done: false });
+    out.migs.push('plaster-delivery');
+  }
   if (!Array.isArray(out.boq)) out.boq = b.boq;
   out.takeoff = Object.assign({}, b.takeoff, d.takeoff || {});
   if (!Array.isArray(out.takeoff.spaces)) out.takeoff.spaces = b.takeoff.spaces;
@@ -1568,7 +1575,6 @@ function tkKpis(tt) {
   return [
     kpi('صافي المساحة', qty(tt.net, 'م²'), over ? '<span class="neg">أكبر من الإجمالي — راجع الأبعاد</span>' : `من ${fmtQ(tt.gross)} م² · الحوائط والمشترك ${pct(Math.max(0, tt.ratio), 1)}`),
     kpi('الدهانات', qty(tt.paint, 'م²'), 'حوائط + أسقف'),
-    kpi('المحارة', qty(tt.plaster, 'م²'), 'حوائط + أسقف'),
     kpi('الأرضيات', qty(tt.floorAll, 'م²'), `شامل هالك ${pct((tt.waste - 1) * 100, 1)}`),
     kpi('سيراميك الحوائط', qty(tt.wallTile, 'م²'), 'حمامات ومطبخ + الهالك'),
     kpi('الحجم الكلي', qty(tt.volume, 'م³'), `${tt.filled} من ${tt.rows.length} جزء متقاس`),
@@ -1609,7 +1615,7 @@ function spaceOuts(sp, c) {
     o('الأرضية', c.floor, 'م²'), o('المحيط', c.perim, 'م'), o('الحجم', c.volume, 'م³'),
     c.hasWalls ? o('حوائط صافي', c.wallsNet, 'م²') : '',
     c.wallTile > 0 ? o('سيراميك حوائط', c.wallTile, 'م²') : '',
-    o('دهان', c.paint, 'م²'), o('محارة', c.plaster, 'م²'),
+    o('دهان', c.paint, 'م²'),
     c.skirt > 0 ? o('وزرة', c.skirt, 'م.ط') : '',
     c.insul > 0 ? o('عزل', c.insul, 'م²') : '',
     c.gypsum > 0 ? o('جبس بورد', c.gypsum, 'م²') : '',
@@ -1640,7 +1646,7 @@ const tkSetPair = (key, label) => `<div class="field"><span class="lab">${label}
 RENDER.takeoff = function () {
   const T = DB.takeoff, tt = takeoffTotals();
   $('#v-takeoff').innerHTML = `
-  <div class="page-h"><div><h1>تكعيب الشقة</h1><p class="sub">ادخل أبعاد كل جزء بالمتر، والسيستم بيحسب الأرضيات والحوائط والسيراميك والدهانات والمحارة والوزرة لوحده.</p></div>
+  <div class="page-h"><div><h1>تكعيب الشقة</h1><p class="sub">ادخل أبعاد كل جزء بالمتر، والسيستم بيحسب الأرضيات والحوائط والسيراميك والدهانات والوزرة لوحده.</p></div>
     <div class="btn-row"><button type="button" class="btn btn-primary" data-act="tk-to-boq">${ico('brush', 18)} نقل الكميات لجدول التشطيب</button></div></div>
   <div class="grid g3 kpis" id="tkKpis">${tkKpis(tt)}</div>
   <section class="card mt"><div class="card-h"><h2>توزيع المساحة على الأجزاء</h2><span class="sub" id="tkNetLine">${tkNetLine(tt)}</span></div>
@@ -1754,7 +1760,7 @@ RENDER.boq = function () {
     <tfoot><tr><td colspan="4">الإجمالي</td><td class="nw" id="boqTot">${money(B.sum.total)}</td><td class="nw">${money(B.sum.paid)}</td><td class="nw" id="boqRem">${money(B.sum.total - B.sum.paid)}</td><td colspan="4"></td></tr></tfoot>
   </table></div></section>
   <section class="card mt"><div class="card-h"><h2>قواعد التعامل مع المقاولين</h2></div><ul class="stack" style="gap:8px;padding-inline-start:4px">
-    ${['عرض سعر مكتوب من 3 مقاولين لكل بند كبير، وسجّل سبب الاختيار.', 'عقد مكتوب فيه المواصفات والمدة وغرامة التأخير ومدة الضمان ومين يورّد الخامات.', 'الدفع مرتبط بالإنجاز: مقدم ← دفعات بالمراحل ← استبقاء 10% لحد الاستلام النهائي.', 'صور قبل وبعد لكل بند، خصوصًا التأسيسات قبل ما تتقفل بالمحارة أو البلاط.', 'أي أعمال إضافية لازم تتكتب بسعرها وتتعتمد قبل التنفيذ، وإلا ماتتحسبش مساهمة للشريك اللي دفعها.', 'لو شريك هيشطّب بند على حسابه: البند يتسجل باسمه بميزانية معتمدة، والمساهمة = الفاتورة الفعلية بحد أقصى الميزانية.'].map(x => `<li class="btn-row" style="flex-wrap:nowrap;align-items:flex-start">${ico('check', 18)}<span>${x}</span></li>`).join('')}
+    ${['عرض سعر مكتوب من 3 مقاولين لكل بند كبير، وسجّل سبب الاختيار.', 'عقد مكتوب فيه المواصفات والمدة وغرامة التأخير ومدة الضمان ومين يورّد الخامات.', 'الدفع مرتبط بالإنجاز: مقدم ← دفعات بالمراحل ← استبقاء 10% لحد الاستلام النهائي.', 'صور قبل وبعد لكل بند، خصوصًا التأسيسات قبل ما تتقفل (ترميم المحارة بعد التكسير، البلاط، الجبس).', 'أي أعمال إضافية لازم تتكتب بسعرها وتتعتمد قبل التنفيذ، وإلا ماتتحسبش مساهمة للشريك اللي دفعها.', 'لو شريك هيشطّب بند على حسابه: البند يتسجل باسمه بميزانية معتمدة، والمساهمة = الفاتورة الفعلية بحد أقصى الميزانية.'].map(x => `<li class="btn-row" style="flex-wrap:nowrap;align-items:flex-start">${ico('check', 18)}<span>${x}</span></li>`).join('')}
   </ul></section>`;
 };
 function onBoqInput(el) {
