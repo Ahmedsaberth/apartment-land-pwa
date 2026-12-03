@@ -1343,15 +1343,6 @@ function takeoffMini() {
     : `<p class="sub">ادخل أبعاد كل أوضة وحمام والصالة، والكميات هتطلع لوحدها.</p>`;
   return `<section class="card"><div class="card-h"><h2>${ico('cube', 18)} تكعيب الشقة</h2><a class="btn btn-ghost btn-sm" href="#takeoff">افتح التكعيب</a></div>${body}</section>`;
 }
-function landMini() {
-  const total = num(DB.land.total, L_DEFAULT_PRICE), dep = Math.min(total, LAND_DEP());
-  const tr = Math.round(total), vM = Math.round(total * 16 / 33), vS = Math.round(total * 10 / 33);
-  const bars = [['مصطفى', 16, '#10b981', vM], ['صابر', 10, '#f59e0b', vS], ['معز', 7, '#3b82f6', tr - vM - vS]].map(([n, u, c, v]) =>
-    `<div class="own"><div class="own-top"><span><span class="swatch" style="background:${c}"></span><b>${n}</b> · <span class="num">${fmt2(u / 33 * 100)}%</span></span><span class="muted">${money(v)}</span></div><div class="track"><div class="fill" style="width:${(u / 33 * 100).toFixed(2)}%;background:${c}"></div></div></div>`).join('');
-  return `<section class="card"><div class="card-h"><h2>${ico('leaf', 18)} أرض الميراث</h2><a class="btn btn-ghost btn-sm" href="#land">افتح التقرير</a></div>
-    <p class="sub">11 قيراطاً و 14 سهماً · القيمة ${money(total)}${dep > 0 ? ` · المستلم ${money(dep)} · الباقي ${money(total - dep)}` : ''}</p>
-    <div class="stack mt" style="gap:10px">${bars}</div></section>`;
-}
 RENDER.home = function () {
   const R = compute(), cur = currentPhase(), N = DB.settings.names;
   const al = buildAlerts(R);
@@ -1378,7 +1369,7 @@ RENDER.home = function () {
     <section class="card"><div class="card-h"><h2>آخر الحركات</h2><a class="btn btn-ghost btn-sm" href="#ledger">الدفتر كله</a></div>
       ${last.length ? `<div class="txs">${last.map(txRow).join('')}</div>` : emptyState('لسه مفيش حركات. ابدأ بأول إيداع في الصندوق.', 'new-tx', 'سجّل أول حركة')}
     </section>
-    <div class="stack">${takeoffMini()}${landMini()}</div>
+    <div class="stack">${takeoffMini()}</div>
   </div>`;
 };
 
