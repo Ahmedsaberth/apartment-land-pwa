@@ -468,7 +468,64 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .fab{display:none;position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:46;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 26px rgba(0,0,0,.35);align-items:center;justify-content:center;cursor:pointer}
 @media (max-width:767px){.fab{display:flex}}
 .fab.hidden{display:none!important}
-.qt-row{display:flex;flex-wrap:wrap;gap:8px}
+/* ===== نموذج الحركة ===== */
+.txf{--tc:#10b981;--tcs:rgba(16,185,129,.14)}
+.txf .dlg-b{gap:12px}
+.txf .inp{font-size:16px}
+.tf-sec{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;margin:0;min-width:0}
+.tf-h{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:900;font-size:15px;color:var(--text)}
+.tf-n{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--tcs);color:var(--tc);border:1.5px solid var(--tc);font-size:13px;font-weight:900;flex:none}
+.tt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:16px;border:1.5px solid var(--border-soft);background:var(--surface-3);cursor:pointer;min-height:96px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+.tt input,.pl input,.dir input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.tt-ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--ts);color:var(--tk);margin-bottom:2px}
+.tt-t{font-weight:900;font-size:14.5px;color:var(--text)}
+.tt-d{font-size:12px;color:var(--muted);line-height:1.5}
+.tt.on{border-color:var(--tk);background:var(--ts);box-shadow:0 0 0 3px var(--ts)}
+.tt.on::after{content:'✓';position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--tk);color:#04140f;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.tt-grid.sm{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.tt-grid.sm .tt{min-height:0;flex-direction:row;align-items:center;gap:10px;padding:10px}
+.tt-grid.sm .tt-d{display:none}
+.tt-grid.sm .tt-ico{width:30px;height:30px;margin:0}
+.tt-grid.sm .tt-t{font-size:13px}
+.tf-more{display:block}
+.tf-more summary,.tf-det summary{cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.tf-more summary::-webkit-details-marker,.tf-det summary::-webkit-details-marker{display:none}
+.tf-more summary{font-size:13px;font-weight:800;color:var(--muted);padding:4px 2px;display:flex;align-items:center;gap:6px}
+.tf-more summary::before{content:'+';display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;border:1px solid var(--border);font-size:14px}
+.tf-more[open] summary::before{content:'−'}
+.tf-help{font-size:13px;line-height:1.8;color:var(--text-2);background:var(--tcs);border-inline-start:3px solid var(--tc);padding:8px 12px;border-radius:10px;margin:0}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px}
+.pl{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--border-soft);background:var(--surface-3);font-weight:800;font-size:15px;cursor:pointer;color:var(--text);-webkit-tap-highlight-color:transparent}
+.pl-dot{width:12px;height:12px;border-radius:50%;background:var(--pc);flex:none}
+.pl.on{border-color:var(--pc);background:var(--pcs);box-shadow:0 0 0 3px var(--pcs)}
+.dir-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dir{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--border-soft);background:var(--surface-3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dir b{font-size:14.5px;color:var(--text)}
+.dir span{font-size:12px;color:var(--muted);line-height:1.5}
+.dir.on{border-color:var(--tc);background:var(--tcs)}
+.amt-wrap{position:relative;display:flex;align-items:center}
+.txf .inp.amt{font-family:var(--font-head);font-size:30px;font-weight:900;min-height:66px;text-align:center;direction:ltr;padding:8px 64px;border-width:1.5px;border-color:var(--tc);background:var(--surface)}
+.txf .inp.amt:focus{box-shadow:0 0 0 4px var(--tcs)}
+.amt-cur{position:absolute;left:16px;font-weight:900;color:var(--tc);font-size:14px;pointer-events:none}
+.amt-read{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-top:-4px}
+.tf-det{display:block}
+.tf-det .form-grid{margin-top:12px}
+.opt{font-size:11px;font-weight:800;color:var(--muted);background:var(--surface-3);border:1px solid var(--border-soft);padding:2px 8px;border-radius:999px;margin-inline-start:auto}
+.tf-det summary .chev{transition:transform .2s;color:var(--muted)}
+.tf-det[open] summary .chev{transform:rotate(180deg)}
+.tf-ap{border:1.5px solid rgba(251,191,36,.55);background:rgba(251,191,36,.08)}
+.tf-pv{border:1.5px dashed var(--tc);border-radius:18px;padding:12px 14px;background:var(--tcs)}
+.tf-pv-h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px}
+.pv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.pv:first-of-type{border-top:0}
+.pv-v{white-space:nowrap}
+.pv-v b{color:var(--text)}
+.txf .dlg-f{flex-wrap:nowrap}
+.txf .dlg-f .btn-ghost{flex:none}
+.txf .dlg-f .tf-save{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--tc);color:#04140f;box-shadow:0 8px 22px var(--tcs);font-size:15px;min-height:52px;border:0}
+.txf .dlg-f .btn-ghost{min-height:52px}
+@media (max-width:420px){.tt-grid{gap:8px}.tt{min-height:88px;padding:10px}.pl{padding:8px 13px;font-size:14px}}
 .bal-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
@@ -700,7 +757,7 @@ const FIELD_RULES = {
   source: ['capex', 'opex'],
   dir: ['settle'],
   call: ['deposit'],
-  phase: ['deposit', 'capex', 'inkind', 'withdraw'],
+  phase: ['capex', 'inkind'],
   boq: ['capex', 'inkind'],
   payee: ['capex', 'opex', 'inkind'],
 };
@@ -1376,8 +1433,49 @@ RENDER.ledger = function () {
 };
 
 /* ---------- نموذج تسجيل حركة ---------- */
+/* ---------- نموذج الحركة: كل نوع بلون وأيقونة وشرح ---------- */
+const soft = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const TXM = {
+  deposit: { t: 'إيداع / إضافة', d: 'شريك حط فلوس في الصندوق', i: 'wallet', c: '#10b981' },
+  capex: { t: 'مصروف على الشقة', d: 'شراء، رسوم، تشطيب أو فرش', i: 'coin', c: '#fb7185' },
+  settle: { t: 'تسوية مع مصطفى', d: 'فلوس بتتحول بين شريك ومصطفى', i: 'scale', c: '#e0b94a' },
+  withdraw: { t: 'سحب من الصندوق', d: 'شريك خد جزء من فلوسه', i: 'download', c: '#60a5fa' },
+  inkind: { t: 'مساهمة عينية', d: 'خامات أو أثاث من عند شريك', i: 'brush', c: '#2dd4bf' },
+  loan: { t: 'قرض من شريك', d: 'سلفة للمشروع مش مساهمة', i: 'key', c: '#a78bfa' },
+  loan_repay: { t: 'سداد قرض', d: 'رجّعنا القرض للشريك', i: 'undo', c: '#a78bfa' },
+  income: { t: 'إيراد Airbnb', d: 'فلوس دخلت من حجز', i: 'chart', c: '#22d3ee' },
+  opex: { t: 'مصروف تشغيل', d: 'فواتير، تنظيف، صيانة', i: 'gear', c: '#fb923c' },
+  adv_repay: { t: 'رد سلفة تشغيل', d: 'رجّعنا للشريك اللي دفعه', i: 'refresh', c: '#fb923c' },
+  distribution: { t: 'توزيع أرباح', d: 'نصيب شريك من الأرباح', i: 'users', c: '#f472b6' },
+};
+const TX_MAIN = ['deposit', 'capex', 'settle', 'withdraw'];
+const P_ORDER = ['A', 'S', 'M'];
+const FUND_COL = '#2dd4bf';
+function txTypeTitle(k, N) { return k === 'settle' ? 'تسوية مع ' + N.M : TXM[k].t; }
+function txWho(type) {
+  return { deposit: 'مين اللي حط الفلوس؟', withdraw: 'مين اللي سحب؟', settle: 'مين بيتسوّى؟', inkind: 'مين اللي ساهم؟', loan: 'مين اللي سلّف؟', loan_repay: 'بنرجّع لمين؟', adv_repay: 'بنرجّع لمين؟', distribution: 'الأرباح لمين؟' }[type] || 'مين؟';
+}
+function txHelp(type, t, N) {
+  const P = N[t.partner] || '', isM = t.partner === 'M';
+  switch (type) {
+    case 'deposit': return isM
+      ? `${N.M} نسبته ثابتة 50% — الفلوس دي بتتسجل رصيد مستحق له، مش زيادة في نسبته.`
+      : t.pending ? `رصيد معلّق: مش هيغيّر نسبة ${P} لحد ما يتعتمد.` : `بتزوّد مساهمة ${P}، فنسبته من الـ50% بتاعة ${N.S} و${N.A} هتزيد.`;
+    case 'capex': return t.source === 'fund' ? 'بيتخصم من الصندوق ويزوّد تكلفة الشقة — النسب مابتتغيرش.' : `${N[t.source] || ''} دفع من جيبه: بيزوّد تكلفة الشقة وبيتحسب مساهمة ليه.`;
+    case 'settle': return 'تحويل مباشر بين شريك ومصطفى لتسوية الأرصدة — مابيغيّرش الصندوق ولا تكلفة الشقة.';
+    case 'withdraw': return `بيقلّل الصندوق ومساهمة ${P}${isM ? '' : '، فنسبته هتقل'}.`;
+    case 'inkind': return `${P} جاب حاجة للشقة من عنده: بتزوّد التكلفة وبتتحسب مساهمة ليه.`;
+    case 'loan': return 'فلوس داخلة الصندوق كدين على المشروع — مابتغيّرش النسب.';
+    case 'loan_repay': return 'الصندوق بيرجّع جزء من القرض للشريك — مابتغيّرش النسب.';
+    case 'income': return 'فلوس داخلة الصندوق من الإيجار.';
+    case 'opex': return t.source === 'fund' ? 'مصروف تشغيل من الصندوق.' : `${N[t.source] || ''} دفعه من جيبه — بيتسجل سلفة ليه تترد من الصندوق.`;
+    case 'adv_repay': return 'الصندوق بيرجّع للشريك سلفة التشغيل اللي دفعها.';
+    case 'distribution': return 'صرف أرباح لشريك من الصندوق.';
+  }
+  return '';
+}
 function txFromForm(f) {
-  const E = f.elements, type = E.namedItem('ttype').value;
+  const E = f.elements, type = E.namedItem('ttype').value || 'deposit';
   const has = k => FIELD_RULES[k].includes(type);
   const t = {
     type, date: E.namedItem('tdate').value, amount: num(E.namedItem('amount').value, 0),
@@ -1390,7 +1488,7 @@ function txFromForm(f) {
   if (has('payee')) t.payee = E.namedItem('payee').value.trim();
   if (has('phase')) { const pv = E.namedItem('phase').value; if (pv !== '') t.phase = Number(pv); }
   if (has('boq') && t.phase === 7 && E.namedItem('boq').value) t.boq = E.namedItem('boq').value;
-  if (has('call')) { const c = E.namedItem('call').value; if (c === '__pending') t.pending = true; else if (c && c !== '__direct') t.call = c; }
+  if (has('call')) { const c = E.namedItem('call').value; if (c === '__pending' && t.partner !== 'M') t.pending = true; else if (c && c !== '__direct' && c !== '__pending') t.call = c; }
   t.approvals = PARTNERS.filter(k => { const el = E.namedItem('ap_' + k); return el && el.checked; });
   return t;
 }
@@ -1398,81 +1496,136 @@ function validateTx(t) {
   const N = DB.settings.names;
   if (!(t.amount > 0)) return 'اكتب مبلغ أكبر من صفر.';
   if (!t.date) return 'اختار التاريخ.';
+  if (FIELD_RULES.partner.includes(t.type) && !PARTNERS.includes(t.partner)) return 'اختار الشريك.';
+  if (FIELD_RULES.source.includes(t.type) && t.source !== 'fund' && !PARTNERS.includes(t.source)) return 'اختار الفلوس اتدفعت منين.';
   if (t.type === 'settle' && !['S', 'A'].includes(t.partner)) return `التسوية بتكون بين ${N.M} وواحد من ${N.S} أو ${N.A}.`;
-  if (needsApproval(t) && !approvalsOk(t.approvals)) return `المبلغ فوق حد الصرف — محتاج موافقة ${N.M} + واحد من ${N.S} أو ${N.A}.`;
+  if (needsApproval(t) && !approvalsOk(t.approvals)) return `المبلغ فوق حد الصرف — علّم على موافقة ${N.M} + واحد من ${N.S} أو ${N.A}.`;
   return '';
 }
 function txPreview(t, editId) {
   const N = DB.settings.names;
   const b = compute(), a = compute(editId ? DB.ledger.map(x => x.id === editId ? Object.assign({ id: editId }, t) : x) : DB.ledger.concat([Object.assign({ id: 'TX-TMP' }, t)]));
-  const ch = (x, y) => Math.abs(x - y) > 0.004;
-  const line = (label, x, y, f) => `<tr><td>${label}</td><td>${f(x)} ← <span class="${ch(x, y) ? 'chg' : ''}">${f(y)}</span></td></tr>`;
-  const p = v => pct(v), m = v => money(v, true), mm = v => money(v);
-  const warn = a.fund < -0.5 ? `<p class="err mt-s">الصندوق هيبقى بالسالب (${plainMoney(a.fund)} ج) — اتأكد إن فيه إيداع قبل الصرف ده.</p>` : '';
-  return `<div class="well"><span class="eyebrow">معاينة قبل الحفظ: قبل ← بعد</span><table class="mini mt-s">
-    ${line('نسبة ' + esc(N.M), b.shares.M, a.shares.M, p)}${line('نسبة ' + esc(N.S), b.shares.S, a.shares.S, p)}${line('نسبة ' + esc(N.A), b.shares.A, a.shares.A, p)}
-    ${line('رصيد ' + esc(N.M), b.mBal, a.mBal, m)}${line('النص التاني', b.sideBal, a.sideBal, m)}
-    ${line('الصندوق', b.fund, a.fund, mm)}${line('التكلفة C', b.C, a.C, mm)}</table>${warn}</div>`;
+  const rows = [];
+  const add = (label, x, y, f) => { if (Math.abs(x - y) > 0.004) rows.push(`<div class="pv"><span>${label}</span><span class="pv-v"><span class="muted">${f(x)}</span> ← <b>${f(y)}</b></span></div>`); };
+  const m = v => money(v, true);
+  add('نسبة ' + esc(N.A), b.shares.A, a.shares.A, v => pct(v));
+  add('نسبة ' + esc(N.S), b.shares.S, a.shares.S, v => pct(v));
+  add(`رصيد ${esc(N.M)} (له + / عليه −)`, b.mBal, a.mBal, m);
+  add(`رصيد ${esc(N.S)} + ${esc(N.A)}`, b.sideBal, a.sideBal, m);
+  add('الصندوق', b.fund, a.fund, v => money(v));
+  add('تكلفة الشقة', b.C, a.C, v => money(v));
+  const warns = [];
+  if (a.fund < -0.5) warns.push(`الصندوق هيبقى بالسالب (${plainMoney(a.fund)} ج) — سجّل الإيداع الأول قبل الصرف.`);
+  PARTNERS.forEach(k => { if (a.contrib[k] < -0.5 && b.contrib[k] >= -0.5) warns.push(`مساهمة ${esc(N[k])} هتبقى بالسالب — المبلغ أكبر من اللي دفعه.`); });
+  return `<div class="tf-pv"><div class="tf-pv-h">${ico('chart', 16)} النتيجة بعد الحفظ</div>
+    ${rows.join('') || '<p class="hint">الحركة دي مش هتغيّر النسب ولا الأرصدة.</p>'}
+    ${warns.map(w => `<p class="err mt-s">${w}</p>`).join('')}</div>`;
+}
+function txTile(k, type, N) {
+  const c = TXM[k].c;
+  return `<label class="tt${k === type ? ' on' : ''}" style="--tk:${c};--ts:${soft(c, .16)}"><input type="radio" name="ttype" value="${k}"${k === type ? ' checked' : ''}><span class="tt-ico">${ico(TXM[k].i, 20)}</span><span class="tt-t">${esc(txTypeTitle(k, N))}</span><span class="tt-d">${esc(TXM[k].d)}</span></label>`;
+}
+function txPill(name, v, label, color, on) {
+  return `<label class="pl${on ? ' on' : ''}" style="--pc:${color};--pcs:${soft(color, .16)}"><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}><span class="pl-dot"></span><span>${esc(label)}</span></label>`;
 }
 function txFormSync(f) {
-  const E = f.elements, type = E.namedItem('ttype').value;
+  const E = f.elements, N = DB.settings.names;
+  let type = E.namedItem('ttype').value;
+  if (!TXM[type]) { type = 'deposit'; E.namedItem('ttype').value = type; }
+  f.style.setProperty('--tc', TXM[type].c); f.style.setProperty('--tcs', soft(TXM[type].c, .14));
   $$('[data-show]', f).forEach(el => el.classList.toggle('hidden', !FIELD_RULES[el.dataset.show].includes(type)));
   if (FIELD_RULES.boq.includes(type)) $('[data-show="boq"]', f).classList.toggle('hidden', E.namedItem('phase').value !== '7');
-  const pSel = E.namedItem('partner'), mOpt = pSel.querySelector('option[value="M"]');
-  mOpt.disabled = type === 'settle';
-  if (type === 'settle' && pSel.value === 'M') pSel.value = 'S';
+  // التسوية بتكون بين مصطفى وواحد من الاتنين التانيين بس
+  const mPill = $('input[name="partner"][value="M"]', f).closest('.pl');
+  mPill.classList.toggle('hidden', type === 'settle');
+  if (type === 'settle' && E.namedItem('partner').value === 'M') E.namedItem('partner').value = 'S';
+  // الرصيد المعلّق مالوش معنى لمصطفى
+  const pendOpt = $('select[name="call"] option[value="__pending"]', f);
+  if (pendOpt) { pendOpt.disabled = E.namedItem('partner').value === 'M'; if (pendOpt.disabled && E.namedItem('call').value === '__pending') E.namedItem('call').value = '__direct'; }
+  $$('input[type="radio"]', f).forEach(r => { const l = r.closest('.tt,.pl,.dir'); if (l) l.classList.toggle('on', r.checked); });
+  const P = N[E.namedItem('partner').value] || '';
+  $('#whoLab', f).textContent = txWho(type);
+  $('#dirTo', f).textContent = `${P} يدفع لـ${N.M}`;
+  $('#dirFrom', f).textContent = `${N.M} يدفع لـ${P}`;
+  let n = 0; $$('.tf-sec', f).forEach(sec => { if (!sec.classList.contains('hidden')) { const x = $('.tf-n', sec); if (x) x.textContent = ++n; } });
   const t = txFromForm(f);
+  $('#tfHelp', f).textContent = txHelp(type, t, N);
+  $('#amtRead', f).textContent = t.amount > 0 ? `${fmt(t.amount)} جنيه` : 'اكتب المبلغ بالأرقام';
   $('#apBox', f).classList.toggle('hidden', !needsApproval(t));
   const err = validateTx(t);
   $('#txErr', f).textContent = t.amount > 0 || f.dataset.tried ? err : '';
   $('#txSave', f).disabled = !!err && (t.amount > 0 || !!f.dataset.tried);
   $('#txPreview', f).innerHTML = t.amount > 0 ? txPreview(t, f.dataset.edit) : '';
-  $$('[data-qt]', f).forEach(b => b.classList.toggle('on', b.dataset.qt === type));
+  const base = f.dataset.edit ? 'حفظ التعديل' : 'حفظ';
+  $('#txSaveTxt', f).textContent = t.amount > 0 ? `${base} · ${fmt(t.amount)} ج` : base;
 }
 function openTxForm(preset, editId) {
   preset = preset || {};
   const N = DB.settings.names;
   const openCalls = DB.calls.filter(c => !callInfo(c).done);
   const callList = openCalls.concat(preset.call && !openCalls.some(c => c.id === preset.call) ? DB.calls.filter(c => c.id === preset.call) : []);
-  const type = preset.type || 'deposit';
-  const ph = preset.phase !== undefined && preset.phase !== '' ? Number(preset.phase) : (editId || type === 'deposit' ? '' : currentPhase().id);
+  const type = TXM[preset.type] ? preset.type : 'deposit';
+  const ph = preset.phase !== undefined && preset.phase !== '' ? Number(preset.phase) : (editId ? '' : currentPhase().id);
   const callSel = preset.pending ? '__pending' : (preset.call || '__direct');
-  const QT = [['deposit', 'إيداع / إضافة'], ['capex', 'مصروف'], ['settle', 'تسوية مع ' + N.M], ['withdraw', 'سحب']];
+  const partner = PARTNERS.includes(preset.partner) ? preset.partner : 'A';
+  const source = preset.source === 'fund' || PARTNERS.includes(preset.source) ? preset.source : 'fund';
   const dlgT = editId ? `تعديل الحركة ${editId}` : 'سجّل حركة جديدة';
-  openDialog(`<form id="txForm" novalidate>
+  const others = Object.keys(TXM).filter(k => !TX_MAIN.includes(k));
+  openDialog(`<form id="txForm" class="txf" novalidate>
    <div class="dlg-h"><h2 id="dlgTitle">${esc(dlgT)}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b">
-    <div class="form-grid">
-     <div class="field full"><span class="lab">اختيار سريع</span><div class="qt-row">${QT.map(([k, l]) => `<button type="button" class="chip-btn" data-qt="${k}">${esc(l)}</button>`).join('')}</div></div>
-     <label class="field full"><span class="lab">نوع الحركة</span><select class="inp" name="ttype">${Object.entries(TX).map(([k, v]) => opt(k, v.label, k === type)).join('')}</select></label>
-     <label class="field"><span class="lab">المبلغ (ج)</span><input class="inp n" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${preset.amount ? esc(preset.amount) : ''}"></label>
-     <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label>
-     <label class="field" data-show="partner"><span class="lab">الشريك</span><select class="inp" name="partner">${PARTNERS.map(k => opt(k, N[k], (preset.partner || 'A') === k)).join('')}</select></label>
-     <label class="field" data-show="source"><span class="lab">اتدفع منين؟</span><select class="inp" name="source">${opt('fund', 'من الصندوق', (preset.source || 'fund') === 'fund')}${PARTNERS.map(k => opt(k, 'من جيب ' + N[k], preset.source === k)).join('')}</select></label>
-     <label class="field" data-show="dir"><span class="lab">اتجاه التسوية</span><select class="inp" name="dir">${opt('toM', `من الشريك لـ${N.M} (بيسدد رصيده الدائن)`, preset.dir !== 'fromM')}${opt('fromM', `من ${N.M} للشريك (بيكمّل نصه)`, preset.dir === 'fromM')}</select></label>
-     <label class="field full" data-show="call"><span class="lab">الإيداع ده لإيه؟</span><select class="inp" name="call">${opt('__direct', 'إضافة مالية عامة — مش مربوطة بطلب أو بند (بتتحسب في النسبة فورًا)', callSel === '__direct')}${callList.map(c => opt(c.id, `${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select><span class="hint">الإيداع المعلّق مابيغيرش نسب ${esc(N.S)} و${esc(N.A)} لحد ما يتعتمد. زيادة ${esc(N.M)} بتتسجل دايمًا رصيد دائن له.</span></label>
-     <label class="field" data-show="phase"><span class="lab">المرحلة</span><select class="inp" name="phase">${opt('', '— عامة (بدون مرحلة) —', ph === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, ph === i)).join('')}</select></label>
-     <label class="field" data-show="boq"><span class="lab">بند التشطيب</span><select class="inp" name="boq">${opt('', '— بدون —', !preset.boq)}${DB.boq.map(b => opt(b.id, b.name, preset.boq === b.id)).join('')}</select></label>
-     <label class="field full"><span class="lab">البند / الوصف</span><input class="inp" name="title" value="${esc(preset.title || '')}" placeholder="مثلًا: الدفعة الأولى للسباك"></label>
-     <label class="field" data-show="payee"><span class="lab">المستفيد</span><input class="inp" name="payee" value="${esc(preset.payee || '')}" placeholder="البائع، المقاول، المحل…"></label>
-     <label class="field"><span class="lab">طريقة الدفع</span><select class="inp" name="method">${METHODS.map(m => opt(m, m, (preset.method || 'تحويل بنكي') === m)).join('')}</select></label>
-     <label class="field"><span class="lab">رقم المستند</span><input class="inp" name="doc" value="${esc(preset.doc || '')}" placeholder="فاتورة / إيصال / اسم الصورة"></label>
-     <label class="field full"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2">${esc(preset.note || '')}</textarea></label>
-     <fieldset class="field full hidden" id="apBox"><legend class="lab">موافقات — المبلغ فوق حد الصرف (${fmt(DB.settings.approvalLimit)} ج)</legend>
-       <div class="btn-row">${PARTNERS.map(k => `<label class="chk"><input type="checkbox" name="ap_${k}"${(preset.approvals || []).includes(k) ? ' checked' : ''}> ${esc(N[k])}</label>`).join('')}</div>
-       <span class="hint">مطلوب ${esc(N.M)} + واحد من ${esc(N.S)} أو ${esc(N.A)}.</span></fieldset>
-    </div>
+    <section class="tf-sec"><div class="tf-h"><span class="tf-n">1</span>إيه اللي حصل؟</div>
+      <div class="tt-grid" role="radiogroup" aria-label="نوع الحركة">${TX_MAIN.map(k => txTile(k, type, N)).join('')}</div>
+      <details class="tf-more"${TX_MAIN.includes(type) ? '' : ' open'}><summary>أنواع تانية: قرض، إيراد، تشغيل، أرباح…</summary>
+        <div class="tt-grid sm" role="radiogroup" aria-label="أنواع تانية">${others.map(k => txTile(k, type, N)).join('')}</div></details>
+      <p class="tf-help" id="tfHelp"></p></section>
+
+    <section class="tf-sec" data-show="partner"><div class="tf-h"><span class="tf-n"></span><span id="whoLab">مين؟</span></div>
+      <div class="pl-row" role="radiogroup" aria-label="الشريك">${P_ORDER.map(k => txPill('partner', k, N[k], PCOL[k], partner === k)).join('')}</div></section>
+
+    <section class="tf-sec" data-show="source"><div class="tf-h"><span class="tf-n"></span>اتدفع منين؟</div>
+      <div class="pl-row" role="radiogroup" aria-label="مصدر الفلوس">${txPill('source', 'fund', 'من الصندوق', FUND_COL, source === 'fund')}${P_ORDER.map(k => txPill('source', k, 'من جيب ' + N[k], PCOL[k], source === k)).join('')}</div></section>
+
+    <section class="tf-sec" data-show="dir"><div class="tf-h"><span class="tf-n"></span>مين بيدفع لمين؟</div>
+      <div class="dir-grid" role="radiogroup" aria-label="اتجاه التسوية">
+        <label class="dir${preset.dir !== 'fromM' ? ' on' : ''}"><input type="radio" name="dir" value="toM"${preset.dir !== 'fromM' ? ' checked' : ''}><b id="dirTo"></b><span>بيسدّد رصيد ${esc(N.M)} الدائن</span></label>
+        <label class="dir${preset.dir === 'fromM' ? ' on' : ''}"><input type="radio" name="dir" value="fromM"${preset.dir === 'fromM' ? ' checked' : ''}><b id="dirFrom"></b><span>${esc(N.M)} بيكمّل نصه</span></label>
+      </div></section>
+
+    <section class="tf-sec"><div class="tf-h"><span class="tf-n"></span>المبلغ والتاريخ</div>
+      <div class="amt-wrap"><input class="inp amt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="المبلغ بالجنيه" value="${preset.amount ? esc(preset.amount) : ''}"><span class="amt-cur">جنيه</span></div>
+      <div class="amt-read" id="amtRead"></div>
+      <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label></section>
+
+    <section class="tf-sec" data-show="call"><div class="tf-h"><span class="tf-n"></span>الإيداع ده لإيه؟</div>
+      <select class="inp" name="call" aria-label="الإيداع ده لإيه">${opt('__direct', 'إضافة عامة — بتتحسب في النسبة فورًا', callSel === '__direct')}${callList.map(c => opt(c.id, `لطلب تمويل ${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select></section>
+
+    <section class="tf-sec" data-show="phase"><div class="tf-h"><span class="tf-n"></span>اتصرف على إيه؟</div>
+      <div class="form-grid">
+        <label class="field"><span class="lab">المرحلة</span><select class="inp" name="phase">${opt('', '— عامة (بدون مرحلة) —', ph === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, ph === i)).join('')}</select></label>
+        <label class="field" data-show="boq"><span class="lab">بند التشطيب</span><select class="inp" name="boq">${opt('', '— بدون —', !preset.boq)}${DB.boq.map(b => opt(b.id, b.name, preset.boq === b.id)).join('')}</select></label>
+      </div></section>
+
+    <details class="tf-sec tf-det"${preset.title || preset.doc || preset.note || preset.payee ? ' open' : ''}><summary class="tf-h"><span class="tf-n"></span>تفاصيل إضافية <span class="opt">اختياري</span><span class="chev">${ico('chev', 16)}</span></summary>
+      <div class="form-grid">
+        <label class="field full"><span class="lab">الوصف</span><input class="inp" name="title" value="${esc(preset.title || '')}" placeholder="مثلًا: الدفعة الأولى للسباك"></label>
+        <label class="field" data-show="payee"><span class="lab">اتدفع لمين؟</span><input class="inp" name="payee" value="${esc(preset.payee || '')}" placeholder="البائع، المقاول، المحل…"></label>
+        <label class="field"><span class="lab">طريقة الدفع</span><select class="inp" name="method">${METHODS.map(m => opt(m, m, (preset.method || 'تحويل بنكي') === m)).join('')}</select></label>
+        <label class="field"><span class="lab">رقم المستند / الإيصال</span><input class="inp" name="doc" value="${esc(preset.doc || '')}" placeholder="فاتورة / إيصال / اسم الصورة"></label>
+        <label class="field full"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2">${esc(preset.note || '')}</textarea></label>
+      </div></details>
+
+    <div class="tf-sec tf-ap hidden" id="apBox"><div class="tf-h">${ico('lock', 18)} موافقات مطلوبة</div>
+      <p class="hint" style="margin:0">المبلغ أكبر من حد الصرف (${fmt(DB.settings.approvalLimit)} ج) — لازم ${esc(N.M)} + واحد من ${esc(N.S)} أو ${esc(N.A)} يوافقوا.</p>
+      <div class="btn-row">${P_ORDER.map(k => `<label class="chk"><input type="checkbox" name="ap_${k}"${(preset.approvals || []).includes(k) ? ' checked' : ''}> ${esc(N[k])} وافق</label>`).join('')}</div></div>
+
     <div id="txPreview"></div>
     <p class="err" id="txErr" role="alert"></p>
    </div>
-   <div class="dlg-f"><button type="submit" class="btn btn-primary" id="txSave">${ico('check', 18)} ${editId ? 'حفظ التعديل' : 'حفظ الحركة'}</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
+   <div class="dlg-f"><button type="submit" class="btn tf-save" id="txSave">${ico('check', 18)} <span id="txSaveTxt">حفظ الحركة</span></button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
   </form>`, dlgT);
   const f = $('#txForm');
   if (editId) f.dataset.edit = editId;
-  f.addEventListener('click', e => {
-    const b = e.target.closest('[data-qt]'); if (!b) return;
-    e.preventDefault(); f.elements.namedItem('ttype').value = b.dataset.qt; txFormSync(f);
-  });
   txFormSync(f);
   f.addEventListener('input', () => txFormSync(f));
   f.addEventListener('change', () => txFormSync(f));
@@ -1481,7 +1634,7 @@ function openTxForm(preset, editId) {
     f.dataset.tried = '1';
     const t = txFromForm(f), err = validateTx(t);
     if (err) { txFormSync(f); return; }
-    if (!t.title) t.title = TX[t.type].short;
+    if (!t.title) t.title = txTypeTitle(t.type, DB.settings.names);
     if (!t.approvals.length) delete t.approvals;
     if (editId) {
       const i = DB.ledger.findIndex(x => x.id === editId); if (i < 0) return;
@@ -1497,7 +1650,7 @@ function openTxForm(preset, editId) {
     DB.ledger.push(t); save(); closeDialog(); refresh();
     toast(`اتسجلت ${t.id}`);
   });
-  setTimeout(() => { const a = f.elements.namedItem('amount'); if (a) a.focus(); }, 60);
+  if (!editId) setTimeout(() => { const a = f.elements.namedItem('amount'); if (a && !a.value) a.focus({ preventScroll: true }); }, 80);
 }
 
 /* ---------- تفاصيل حركة + حركة عكسية + اعتماد ---------- */
