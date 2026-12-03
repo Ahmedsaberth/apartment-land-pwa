@@ -465,6 +465,11 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
   .btn-sm{min-height:44px}
 }
 @media (min-width:768px){.bnav{display:none!important}}
+.fab{display:none;position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:46;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 26px rgba(0,0,0,.35);align-items:center;justify-content:center;cursor:pointer}
+@media (max-width:767px){.fab{display:flex}}
+.fab.hidden{display:none!important}
+.qt-row{display:flex;flex-wrap:wrap;gap:8px}
+.bal-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* =====================================================================
@@ -542,6 +547,7 @@ a,button,input,select,textarea,label,[role="button"]{touch-action:manipulation}
 
 <nav class="bnav" aria-label="التنقل السريع"><div class="bnav-in" id="bnavIn"></div></nav>
 
+<button type="button" class="fab no-print" id="fab" data-act="new-tx" aria-label="إضافة حركة"></button>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgTitle"></dialog>
 <dialog class="dlg sm" id="dlgConfirm"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -613,6 +619,7 @@ const ICONS = {
   book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9 8h6M9 11h4"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   cube: '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   brush: '<rect x="4" y="3" width="13" height="6" rx="1.5"/><path d="M17 6h3v5h-8v3"/><rect x="10" y="14" width="4" height="7" rx="1"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2 2"/>',
   chart: '<path d="M4 20V11M10 20V5M16 20v-6M3 20h18"/>',
@@ -797,7 +804,7 @@ function baseState() {
     ledger: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
     takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
     bookings: [], closings: [],
-    land: { total: L_DEFAULT_PRICE, deposit: 0 },
+    land: { total: L_DEFAULT_PRICE, deposit: 0, payments: [] },
   };
 }
 /* بيانات المثال اللي في البرومبت (قسم 3-أ): مصطفى دفع 150,000 والمطلوب منه 100,000 */
@@ -845,6 +852,10 @@ function normalize(d) {
   if (!Array.isArray(out.takeoff.spaces)) out.takeoff.spaces = b.takeoff.spaces;
   ['door', 'bathDoor', 'win', 'bathWin'].forEach(k => { if (!Array.isArray(out.takeoff[k]) || out.takeoff[k].length !== 2) out.takeoff[k] = b.takeoff[k]; });
   out.land = Object.assign({}, b.land, d.land || {});
+  if (!Array.isArray(out.land.payments) || (!out.land.payments.length && num(out.land.deposit, 0) > 0 && !(d.land || {}).payments)) {
+    const dep = Math.max(0, Math.round(num(out.land.deposit, 0)));
+    out.land.payments = dep > 0 ? [{ id: 'LP-01', date: todayISO(), amount: dep, note: 'عربون' }] : [];
+  }
   out.v = 1;
   return out;
 }
@@ -1107,6 +1118,8 @@ function renderHeader() {
   const add = $('#hdrAdd');
   add.classList.toggle('hidden', isLand);
   add.innerHTML = `${ico('plus', 18)}<span class="d-only">سجّل حركة</span>`;
+  const fab = $('#fab');
+  if (fab) { fab.innerHTML = ico('plus', 28); fab.dataset.act = isLand ? 'land-pay-new' : 'new-tx'; fab.setAttribute('aria-label', isLand ? 'دفعة جديدة للأرض' : 'إضافة حركة'); }
   applyTheme();
 }
 function renderView() {
@@ -1174,6 +1187,46 @@ function ownershipCard(R) {
   else if (R.mBal < -0.5) bal = `<div class="well bad sm mt">${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه</div>`;
   return `<section class="card"><div class="card-h"><h2>نسب الملكية</h2><span class="badge">${esc(N.S)} و${esc(N.A)} حسب المساهمة</span></div><div class="stack" style="gap:12px">${rows}</div>${bal}</section>`;
 }
+/* تسوية الأرصدة: مصطفى عليه نص التكلفة (C/2) ونسبته ثابتة 50% — أي زيادة بيدفعها رصيد مستحق له.
+   صابر وأحمد عليهم النص التاني، وكل واحد نصيبه من التكلفة بنسبة صافي مساهمته. */
+function partnerBalances(R) {
+  const sS = Math.max(0, R.contrib.S), sA = Math.max(0, R.contrib.A), sa = sS + sA, half = R.C / 2;
+  const cost = { M: half, S: sa > 0.0001 ? half * sS / sa : half / 2, A: sa > 0.0001 ? half * sA / sa : half / 2 };
+  const bal = {}; PARTNERS.forEach(k => { bal[k] = R.contrib[k] - cost[k]; });
+  return { cost, bal };
+}
+function settlePlan(R) {
+  const { bal } = partnerBalances(R), side = ['S', 'A'], out = [];
+  let T = 0, dir = '', w = [0, 0];
+  if (R.mBal > 0.5 && R.sideBal < -0.5) { T = Math.min(R.mBal, -R.sideBal); dir = 'toM'; w = side.map(k => Math.max(0, -bal[k])); }
+  else if (R.mBal < -0.5 && R.sideBal > 0.5) { T = Math.min(-R.mBal, R.sideBal); dir = 'fromM'; w = side.map(k => Math.max(0, bal[k])); }
+  if (!dir) return out;
+  const ws = w[0] + w[1], a0 = Math.round(T * (ws > 0.0001 ? w[0] / ws : 0.5)), a1 = Math.round(T) - a0;
+  if (a0 > 0) out.push({ p: 'S', dir, amount: a0 });
+  if (a1 > 0) out.push({ p: 'A', dir, amount: a1 });
+  return out;
+}
+function settleCard(R) {
+  const N = DB.settings.names, { cost, bal } = partnerBalances(R), plan = settlePlan(R);
+  const balTxt = v => v > 0.5 ? `<b class="pos">له ${money(v)}</b>` : v < -0.5 ? `<b class="neg">عليه ${money(-v)}</b>` : '<span class="muted">متوازن</span>';
+  const rows = ['A', 'S', 'M'].map(k => `<div class="well">
+      <div class="bal-row"><b><span class="swatch" style="background:${PCOL[k]}"></span>${esc(N[k])}</b><span class="hint">${pct(R.shares[k])}${k === 'M' ? ' ثابتة' : ' حسب المساهمة'}</span></div>
+      <div class="bal-row mt-s"><span class="muted">صافي اللي دفعه</span><b>${money(R.contrib[k])}</b></div>
+      <div class="bal-row"><span class="muted">نصيبه من التكلفة${k === 'M' ? ' (النص)' : ''}</span><b>${money(cost[k])}</b></div>
+      <div class="bal-row"><span class="muted">الرصيد</span>${balTxt(bal[k])}</div></div>`).join('');
+  const sum = plan.reduce((a, x) => a + x.amount, 0);
+  const lines = plan.map(x => {
+    const from = x.dir === 'toM' ? N[x.p] : N.M, to = x.dir === 'toM' ? N.M : N[x.p];
+    return `<div class="well sm mt-s bal-row"><span><b>${esc(from)}</b> يدفع لـ<b>${esc(to)}</b> ${money(x.amount)}</span><button type="button" class="btn btn-primary btn-sm" data-act="settle-quick" data-p="${x.p}" data-dir="${x.dir}" data-amt="${x.amount}">${ico('check', 16)} سجّل التسوية</button></div>`;
+  }).join('');
+  let extra = '';
+  if (R.mBal > 0.5 && R.mBal - sum > 0.5) extra = `<p class="hint mt-s">باقي ${money(R.mBal - sum)} من رصيد ${esc(N.M)} موجود كاش في الصندوق — يتسحب له أو يتساب للمصاريف الجاية.</p>`;
+  const body = lines || `<div class="well sm mt-s">مفيش فلوس مطلوبة من حد لحد دلوقتي.</div>`;
+  return `<section class="card"><div class="card-h"><h2>${ico('scale', 18)} تسوية الأرصدة</h2><span class="badge">بتتحدث مع كل حركة</span></div>
+    <div class="grid g3 tight">${rows}</div>
+    <span class="eyebrow mt" style="display:block">التسوية المقترحة</span>${body}${extra}
+    <p class="hint mt-s">${esc(N.M)} نسبته ثابتة 50%، وأي مبلغ زيادة بيدفعه بيتسجل رصيد مستحق له مش زيادة في نسبته. ${esc(N.S)} و${esc(N.A)} بيتقاسموا الـ50% التانية حسب صافي اللي دفعه كل واحد. التسوية المقترحة بتحافظ على نسبهم الحالية — واللي يدفع أكتر نسبته بتزيد.</p></section>`;
+}
 function phaseDots(cur) {
   return DB.phases.map(p => `<span class="dot${p.status === 'done' ? ' done' : p.id === cur.id ? ' cur' : ''}" title="${esc(PHASES[p.id].n)} — ${PH_STATUS[p.status]}">${p.id}</span>`).join('');
 }
@@ -1200,6 +1253,7 @@ function txBadges(t) {
   const b = [];
   if (t.type === 'deposit' && t.pending && t.partner !== 'M') b.push(t.approvedAt ? '<span class="badge ok">اتعتمد</span>' : '<span class="badge warn">معلّق</span>');
   if (t.call) b.push(`<span class="badge num">${esc(t.call)}</span>`);
+  if (t.edits && t.edits.length) b.push('<span class="badge">معدّلة</span>');
   if (t.reversalOf) b.push(`<span class="badge">تصحيح ${esc(t.reversalOf)}</span>`);
   else if (isReversed(t.id)) b.push('<span class="badge">معكوسة</span>');
   if (NEEDS_DOC.includes(t.type) && !t.doc && !t.reversalOf && !isReversed(t.id)) b.push('<span class="badge bad">بدون مستند</span>');
@@ -1231,12 +1285,12 @@ function takeoffMini() {
   return `<section class="card"><div class="card-h"><h2>${ico('cube', 18)} تكعيب الشقة</h2><a class="btn btn-ghost btn-sm" href="#takeoff">افتح التكعيب</a></div>${body}</section>`;
 }
 function landMini() {
-  const total = num(DB.land.total, L_DEFAULT_PRICE), dep = Math.min(total, Math.max(0, num(DB.land.deposit)));
+  const total = num(DB.land.total, L_DEFAULT_PRICE), dep = Math.min(total, LAND_DEP());
   const tr = Math.round(total), vM = Math.round(total * 16 / 33), vS = Math.round(total * 10 / 33);
   const bars = [['مصطفى', 16, '#10b981', vM], ['صابر', 10, '#f59e0b', vS], ['معز', 7, '#3b82f6', tr - vM - vS]].map(([n, u, c, v]) =>
     `<div class="own"><div class="own-top"><span><span class="swatch" style="background:${c}"></span><b>${n}</b> · <span class="num">${fmt2(u / 33 * 100)}%</span></span><span class="muted">${money(v)}</span></div><div class="track"><div class="fill" style="width:${(u / 33 * 100).toFixed(2)}%;background:${c}"></div></div></div>`).join('');
   return `<section class="card"><div class="card-h"><h2>${ico('leaf', 18)} أرض الميراث</h2><a class="btn btn-ghost btn-sm" href="#land">افتح التقرير</a></div>
-    <p class="sub">11 قيراطاً و 14 سهماً · القيمة ${money(total)}${dep > 0 ? ` · العربون ${money(dep)} · الصافي ${money(total - dep)}` : ''}</p>
+    <p class="sub">11 قيراطاً و 14 سهماً · القيمة ${money(total)}${dep > 0 ? ` · المستلم ${money(dep)} · الباقي ${money(total - dep)}` : ''}</p>
     <div class="stack mt" style="gap:10px">${bars}</div></section>`;
 }
 RENDER.home = function () {
@@ -1260,6 +1314,7 @@ RENDER.home = function () {
       <div class="dots">${phaseDots(cur)}</div>
       <p class="sub mt" style="line-height:1.9">${nextLine(R, cur)}</p></section>
   </div>
+  <div class="mt">${settleCard(R)}</div>
   <div class="grid g-home mt">
     <section class="card"><div class="card-h"><h2>آخر الحركات</h2><a class="btn btn-ghost btn-sm" href="#ledger">الدفتر كله</a></div>
       ${last.length ? `<div class="txs">${last.map(txRow).join('')}</div>` : emptyState('لسه مفيش حركات. ابدأ بأول إيداع في الصندوق.', 'new-tx', 'سجّل أول حركة')}
@@ -1333,7 +1388,7 @@ function txFromForm(f) {
   if (has('source')) t.source = E.namedItem('source').value;
   if (has('dir')) t.dir = E.namedItem('dir').value;
   if (has('payee')) t.payee = E.namedItem('payee').value.trim();
-  if (has('phase')) t.phase = Number(E.namedItem('phase').value);
+  if (has('phase')) { const pv = E.namedItem('phase').value; if (pv !== '') t.phase = Number(pv); }
   if (has('boq') && t.phase === 7 && E.namedItem('boq').value) t.boq = E.namedItem('boq').value;
   if (has('call')) { const c = E.namedItem('call').value; if (c === '__pending') t.pending = true; else if (c && c !== '__direct') t.call = c; }
   t.approvals = PARTNERS.filter(k => { const el = E.namedItem('ap_' + k); return el && el.checked; });
@@ -1347,9 +1402,9 @@ function validateTx(t) {
   if (needsApproval(t) && !approvalsOk(t.approvals)) return `المبلغ فوق حد الصرف — محتاج موافقة ${N.M} + واحد من ${N.S} أو ${N.A}.`;
   return '';
 }
-function txPreview(t) {
+function txPreview(t, editId) {
   const N = DB.settings.names;
-  const b = compute(), a = compute(DB.ledger.concat([Object.assign({ id: 'TX-TMP' }, t)]));
+  const b = compute(), a = compute(editId ? DB.ledger.map(x => x.id === editId ? Object.assign({ id: editId }, t) : x) : DB.ledger.concat([Object.assign({ id: 'TX-TMP' }, t)]));
   const ch = (x, y) => Math.abs(x - y) > 0.004;
   const line = (label, x, y, f) => `<tr><td>${label}</td><td>${f(x)} ← <span class="${ch(x, y) ? 'chg' : ''}">${f(y)}</span></td></tr>`;
   const p = v => pct(v), m = v => money(v, true), mm = v => money(v);
@@ -1371,27 +1426,32 @@ function txFormSync(f) {
   const err = validateTx(t);
   $('#txErr', f).textContent = t.amount > 0 || f.dataset.tried ? err : '';
   $('#txSave', f).disabled = !!err && (t.amount > 0 || !!f.dataset.tried);
-  $('#txPreview', f).innerHTML = t.amount > 0 ? txPreview(t) : '';
+  $('#txPreview', f).innerHTML = t.amount > 0 ? txPreview(t, f.dataset.edit) : '';
+  $$('[data-qt]', f).forEach(b => b.classList.toggle('on', b.dataset.qt === type));
 }
-function openTxForm(preset) {
+function openTxForm(preset, editId) {
   preset = preset || {};
   const N = DB.settings.names;
   const openCalls = DB.calls.filter(c => !callInfo(c).done);
+  const callList = openCalls.concat(preset.call && !openCalls.some(c => c.id === preset.call) ? DB.calls.filter(c => c.id === preset.call) : []);
   const type = preset.type || 'deposit';
-  const ph = preset.phase !== undefined ? Number(preset.phase) : currentPhase().id;
-  const callSel = preset.call || (openCalls[0] ? openCalls[0].id : '__direct');
+  const ph = preset.phase !== undefined && preset.phase !== '' ? Number(preset.phase) : (editId || type === 'deposit' ? '' : currentPhase().id);
+  const callSel = preset.pending ? '__pending' : (preset.call || '__direct');
+  const QT = [['deposit', 'إيداع / إضافة'], ['capex', 'مصروف'], ['settle', 'تسوية مع ' + N.M], ['withdraw', 'سحب']];
+  const dlgT = editId ? `تعديل الحركة ${editId}` : 'سجّل حركة جديدة';
   openDialog(`<form id="txForm" novalidate>
-   <div class="dlg-h"><h2 id="dlgTitle">سجّل حركة جديدة</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-h"><h2 id="dlgTitle">${esc(dlgT)}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b">
     <div class="form-grid">
+     <div class="field full"><span class="lab">اختيار سريع</span><div class="qt-row">${QT.map(([k, l]) => `<button type="button" class="chip-btn" data-qt="${k}">${esc(l)}</button>`).join('')}</div></div>
      <label class="field full"><span class="lab">نوع الحركة</span><select class="inp" name="ttype">${Object.entries(TX).map(([k, v]) => opt(k, v.label, k === type)).join('')}</select></label>
      <label class="field"><span class="lab">المبلغ (ج)</span><input class="inp n" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${preset.amount ? esc(preset.amount) : ''}"></label>
      <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label>
      <label class="field" data-show="partner"><span class="lab">الشريك</span><select class="inp" name="partner">${PARTNERS.map(k => opt(k, N[k], (preset.partner || 'A') === k)).join('')}</select></label>
      <label class="field" data-show="source"><span class="lab">اتدفع منين؟</span><select class="inp" name="source">${opt('fund', 'من الصندوق', (preset.source || 'fund') === 'fund')}${PARTNERS.map(k => opt(k, 'من جيب ' + N[k], preset.source === k)).join('')}</select></label>
      <label class="field" data-show="dir"><span class="lab">اتجاه التسوية</span><select class="inp" name="dir">${opt('toM', `من الشريك لـ${N.M} (بيسدد رصيده الدائن)`, preset.dir !== 'fromM')}${opt('fromM', `من ${N.M} للشريك (بيكمّل نصه)`, preset.dir === 'fromM')}</select></label>
-     <label class="field full" data-show="call"><span class="lab">الإيداع ده لإيه؟</span><select class="inp" name="call">${openCalls.map(c => opt(c.id, `${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__direct', 'إيداع معتمد مباشر (بيتحسب في النسبة)', callSel === '__direct')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select><span class="hint">الإيداع المعلّق مابيغيرش نسب ${esc(N.S)} و${esc(N.A)} لحد ما يتعتمد. زيادة ${esc(N.M)} بتتسجل دايمًا رصيد دائن له.</span></label>
-     <label class="field" data-show="phase"><span class="lab">المرحلة</span><select class="inp" name="phase">${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, ph === i)).join('')}</select></label>
+     <label class="field full" data-show="call"><span class="lab">الإيداع ده لإيه؟</span><select class="inp" name="call">${opt('__direct', 'إضافة مالية عامة — مش مربوطة بطلب أو بند (بتتحسب في النسبة فورًا)', callSel === '__direct')}${callList.map(c => opt(c.id, `${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select><span class="hint">الإيداع المعلّق مابيغيرش نسب ${esc(N.S)} و${esc(N.A)} لحد ما يتعتمد. زيادة ${esc(N.M)} بتتسجل دايمًا رصيد دائن له.</span></label>
+     <label class="field" data-show="phase"><span class="lab">المرحلة</span><select class="inp" name="phase">${opt('', '— عامة (بدون مرحلة) —', ph === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, ph === i)).join('')}</select></label>
      <label class="field" data-show="boq"><span class="lab">بند التشطيب</span><select class="inp" name="boq">${opt('', '— بدون —', !preset.boq)}${DB.boq.map(b => opt(b.id, b.name, preset.boq === b.id)).join('')}</select></label>
      <label class="field full"><span class="lab">البند / الوصف</span><input class="inp" name="title" value="${esc(preset.title || '')}" placeholder="مثلًا: الدفعة الأولى للسباك"></label>
      <label class="field" data-show="payee"><span class="lab">المستفيد</span><input class="inp" name="payee" value="${esc(preset.payee || '')}" placeholder="البائع، المقاول، المحل…"></label>
@@ -1399,15 +1459,20 @@ function openTxForm(preset) {
      <label class="field"><span class="lab">رقم المستند</span><input class="inp" name="doc" value="${esc(preset.doc || '')}" placeholder="فاتورة / إيصال / اسم الصورة"></label>
      <label class="field full"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2">${esc(preset.note || '')}</textarea></label>
      <fieldset class="field full hidden" id="apBox"><legend class="lab">موافقات — المبلغ فوق حد الصرف (${fmt(DB.settings.approvalLimit)} ج)</legend>
-       <div class="btn-row">${PARTNERS.map(k => `<label class="chk"><input type="checkbox" name="ap_${k}"> ${esc(N[k])}</label>`).join('')}</div>
+       <div class="btn-row">${PARTNERS.map(k => `<label class="chk"><input type="checkbox" name="ap_${k}"${(preset.approvals || []).includes(k) ? ' checked' : ''}> ${esc(N[k])}</label>`).join('')}</div>
        <span class="hint">مطلوب ${esc(N.M)} + واحد من ${esc(N.S)} أو ${esc(N.A)}.</span></fieldset>
     </div>
     <div id="txPreview"></div>
     <p class="err" id="txErr" role="alert"></p>
    </div>
-   <div class="dlg-f"><button type="submit" class="btn btn-primary" id="txSave">${ico('check', 18)} حفظ الحركة</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
-  </form>`, 'سجّل حركة جديدة');
+   <div class="dlg-f"><button type="submit" class="btn btn-primary" id="txSave">${ico('check', 18)} ${editId ? 'حفظ التعديل' : 'حفظ الحركة'}</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
+  </form>`, dlgT);
   const f = $('#txForm');
+  if (editId) f.dataset.edit = editId;
+  f.addEventListener('click', e => {
+    const b = e.target.closest('[data-qt]'); if (!b) return;
+    e.preventDefault(); f.elements.namedItem('ttype').value = b.dataset.qt; txFormSync(f);
+  });
   txFormSync(f);
   f.addEventListener('input', () => txFormSync(f));
   f.addEventListener('change', () => txFormSync(f));
@@ -1418,6 +1483,16 @@ function openTxForm(preset) {
     if (err) { txFormSync(f); return; }
     if (!t.title) t.title = TX[t.type].short;
     if (!t.approvals.length) delete t.approvals;
+    if (editId) {
+      const i = DB.ledger.findIndex(x => x.id === editId); if (i < 0) return;
+      const old = DB.ledger[i], before = JSON.parse(JSON.stringify(old)); delete before.edits;
+      const keep = {}; ['id', 'createdAt', 'approvedAt', 'booking', 'reversalOf'].forEach(k => { if (old[k] !== undefined) keep[k] = old[k]; });
+      const nt = Object.assign({}, t, keep, { edits: (old.edits || []).concat([{ at: new Date().toISOString(), before }]) });
+      if (!nt.pending) delete nt.approvedAt;
+      DB.ledger[i] = nt; save(); closeDialog(); refresh();
+      toast(`اتعدلت ${editId} — والنسب والأرصدة اتحدثت`);
+      return;
+    }
     t.id = nextTxId(); t.createdAt = new Date().toISOString();
     DB.ledger.push(t); save(); closeDialog(); refresh();
     toast(`اتسجلت ${t.id}`);
@@ -1449,13 +1524,16 @@ function openTxDetails(id) {
     t.pending && t.partner !== 'M' ? ['الحالة', t.approvedAt ? `اتعتمد ${fmtDate(t.approvedAt, true)}` : 'رصيد معلّق — مش محسوب في النسبة'] : null,
     t.reversalOf ? ['تصحيح لـ', `<span class="num">${esc(t.reversalOf)}</span>`] : null,
     revBy ? ['اتعكست بـ', `<span class="num">${esc(revBy.id)}</span>`] : null,
+    t.edits && t.edits.length ? ['سجل التعديلات', t.edits.map(e => { const o = e.before || {}; return `${fmtDate(String(e.at).slice(0, 10), true)}: كانت ${esc((TX[o.type] || {}).short || o.type || '')} · <span class="num">${fmt(o.amount)}</span> ج${o.partner ? ' · ' + esc(N[o.partner] || o.partner) : ''}${o.source ? ' · ' + (o.source === 'fund' ? 'من الصندوق' : 'من جيب ' + esc(N[o.source] || o.source)) : ''}${o.date && o.date !== t.date ? ' · بتاريخ ' + fmtDate(o.date, true) : ''}`; }).join('<br>')] : null,
   ].filter(Boolean);
   const canApprove = t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !revBy && !t.reversalOf;
   const canReverse = !revBy && !t.reversalOf;
+  const canEdit = !revBy && !t.reversalOf && !t.booking;
   openDialog(`<div class="dlg-h"><h2 id="dlgTitle"><span class="num">${esc(t.id)}</span> · ${esc(t.title || '')}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
    <div class="dlg-f">
      ${canApprove ? `<button type="button" class="btn btn-primary" data-act="tx-approve" data-id="${esc(t.id)}">${ico('check', 18)} اعتماد الرصيد المعلّق</button>` : ''}
+     ${canEdit ? `<button type="button" class="btn btn-primary" data-act="tx-edit" data-id="${esc(t.id)}">${ico('edit', 18)} تعديل الحركة</button>` : ''}
      ${canReverse ? `<button type="button" class="btn btn-danger" data-act="tx-reverse" data-id="${esc(t.id)}">${ico('undo', 18)} حركة عكسية (تصحيح)</button>` : ''}
      <button type="button" class="btn btn-ghost" data-act="dlg-close">إغلاق</button>
    </div>`, 'تفاصيل الحركة');
@@ -2153,7 +2231,76 @@ const L_OWNERS = {
 const L_KEYS = ['mostafa', 'saber', 'moez'];
 L_KEYS.forEach(k => { const o = L_OWNERS[k]; o.pct = o.units / 33 * 100; o.meters = L_TOTAL_M * o.units / 33; });
 const LAND_TOTAL = () => num(DB.land.total, L_DEFAULT_PRICE);
-const LAND_DEP = () => Math.max(0, num(DB.land.deposit, 0));
+const LAND_DEP = () => (Array.isArray(DB.land.payments) ? DB.land.payments.reduce((a, p) => a + Math.max(0, num(p.amount, 0)), 0) : Math.max(0, num(DB.land.deposit, 0)));
+/* كل دفعة بتتقسم 16/33 لمصطفى و10/33 لصابر والباقي لمعز (7/33) */
+function landSplit(a) { a = Math.round(num(a, 0)); const m = Math.round(a * 16 / 33), s = Math.round(a * 10 / 33); return { mostafa: m, saber: s, moez: a - m - s }; }
+function landReceived() {
+  const r = { mostafa: 0, saber: 0, moez: 0 };
+  (DB.land.payments || []).forEach(p => { const x = landSplit(p.amount); L_KEYS.forEach(k => { r[k] += x[k]; }); });
+  return r;
+}
+function landShares() {
+  const p = LAND_TOTAL(), tr = Math.round(p), t = { mostafa: Math.round(p * 16 / 33), saber: Math.round(p * 10 / 33) };
+  t.moez = tr - t.mostafa - t.saber; return t;
+}
+function landRenderPays() {
+  const box = document.getElementById('lPays'); if (!box) return;
+  const tot = landShares(), rec = landReceived(), tr = Math.round(LAND_TOTAL()), recAll = Math.round(LAND_DEP());
+  const pays = (DB.land.payments || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+  const cards = L_KEYS.map(k => {
+    const o = L_OWNERS[k], got = rec[k], left = tot[k] - got, w = tot[k] > 0 ? Math.max(0, Math.min(100, got / tot[k] * 100)) : 0;
+    return `<div class="well" style="border-color:${o.border}">
+      <div class="bal-row"><b style="color:${o.ink}">${o.name}</b><span class="muted sm num">${o.fraction} · ${fmt2(o.pct)}%</span></div>
+      <div class="bal-row mt-s"><span class="muted">نصيبه الكلي</span><b class="num">${fmt(tot[k])} ج.م</b></div>
+      <div class="bal-row"><span class="muted">استلم من الدفعات</span><b class="num pos">${fmt(got)} ج.م</b></div>
+      <div class="bal-row"><span class="muted">باقي له</span><b class="num" style="color:${o.ink}">${fmt(left)} ج.م</b></div>
+      <div class="track mt-s"><div class="fill" style="width:${w.toFixed(2)}%;background:${o.color}"></div></div></div>`;
+  }).join('');
+  let run = 0;
+  const rows = pays.map((p, i) => {
+    const x = landSplit(p.amount); run += Math.round(num(p.amount, 0));
+    return `<tr><td class="num">${i + 1}</td><td class="nw">${fmtDate(p.date, true)}</td><td class="nw b num">${fmt(p.amount)}</td>
+      <td class="nw num">${fmt(x.mostafa)}</td><td class="nw num">${fmt(x.saber)}</td><td class="nw num">${fmt(x.moez)}</td>
+      <td class="nw num muted">${fmt(tr - run)}</td><td>${esc(p.note || '')}</td>
+      <td class="nw no-print"><div class="btn-row" style="flex-wrap:nowrap"><button type="button" class="icon-btn sm" data-act="land-pay-edit" data-id="${esc(p.id)}" aria-label="تعديل الدفعة">${ico('edit', 18)}</button><button type="button" class="icon-btn sm" data-act="land-pay-del" data-id="${esc(p.id)}" aria-label="حذف الدفعة">${ico('trash', 18)}</button></div></td></tr>`;
+  }).join('');
+  box.innerHTML = `<div class="grid g3 tight">${cards}</div>
+    <div class="sum-strip mt"><div><span class="lab">الإجمالي</span><b><span class="num">${fmt(tr)}</span> ج.م</b></div><div><span class="lab pos">المستلم (${pays.length} دفعة)</span><b class="pos"><span class="num">${fmt(recAll)}</span> ج.م</b></div><div><span class="lab">الباقي</span><b><span class="num">${fmt(tr - recAll)}</span> ج.م</b></div></div>
+    ${pays.length ? `<div class="scroll-x mt"><table class="tbl" style="min-width:720px"><thead><tr><th>#</th><th>التاريخ</th><th>الدفعة</th><th>مصطفى</th><th>صابر</th><th>معز</th><th>الباقي بعدها</th><th>ملاحظة</th><th class="no-print"></th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td></td><td>الإجمالي</td><td class="num">${fmt(recAll)}</td><td class="num">${fmt(rec.mostafa)}</td><td class="num">${fmt(rec.saber)}</td><td class="num">${fmt(rec.moez)}</td><td class="num">${fmt(tr - recAll)}</td><td></td><td class="no-print"></td></tr></tfoot></table></div>`
+      : '<p class="sub mt">لسه مفيش دفعات متسجلة. سجّل العربون أو أول دفعة من الزرار اللي فوق.</p>'}`;
+}
+function openLandPayForm(id) {
+  const p = id ? (DB.land.payments || []).find(x => x.id === id) : null;
+  if (id && !p) return;
+  const title = p ? 'تعديل دفعة الأرض' : 'دفعة جديدة للأرض';
+  openDialog(`<form id="lpForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">${title}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b"><div class="form-grid">
+     <label class="field"><span class="lab">المبلغ (ج.م)</span><input class="inp n" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${p ? esc(p.amount) : ''}"></label>
+     <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="date" value="${esc(p ? p.date : todayISO())}"></label>
+     <label class="field full"><span class="lab">ملاحظة</span><input class="inp" name="note" value="${esc(p ? p.note || '' : '')}" placeholder="عربون، قسط أول…"></label>
+   </div><div id="lpPrev" class="mt"></div><p class="err" id="lpErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} حفظ الدفعة</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div></form>`, title);
+  const f = $('#lpForm');
+  const sync = () => {
+    const a = Math.round(parseNum(f.elements.namedItem('amount').value));
+    const x = landSplit(a > 0 ? a : 0);
+    $('#lpPrev', f).innerHTML = a > 0 ? `<div class="well"><span class="eyebrow">الدفعة دي بتتقسم كده</span><div class="grid g3 tight keep3 mt-s">${L_KEYS.map(k => `<div><span class="lab" style="color:${L_OWNERS[k].ink}">${L_OWNERS[k].name}</span><div class="b num">${fmt(x[k])} ج.م</div></div>`).join('')}</div></div>` : '';
+  };
+  sync(); f.addEventListener('input', sync);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const a = Math.round(parseNum(f.elements.namedItem('amount').value));
+    if (!(a > 0)) { $('#lpErr', f).textContent = 'اكتب مبلغ أكبر من صفر.'; return; }
+    const date = f.elements.namedItem('date').value || todayISO(), note = f.elements.namedItem('note').value.trim();
+    if (p) Object.assign(p, { amount: a, date, note });
+    else DB.land.payments.push({ id: nextId(DB.land.payments, 'LP-', 2), date, amount: a, note });
+    save(); closeDialog(); if (VIEW === 'land') landUpdate(LAND_TOTAL(), 'pay', 0); else refresh();
+    toast(p ? 'اتعدلت الدفعة' : `اتسجلت دفعة ${fmt(a)} ج.م`);
+  });
+  setTimeout(() => { const a = f.elements.namedItem('amount'); if (a) a.focus(); }, 60);
+}
 
 function landOwnerCard(o) {
   return `<article class="card owner lift" style="--oc-b:${o.border};--oc-soft:${o.soft};--oc-ink:${o.ink}" data-owner-card="${o.id}">
@@ -2165,8 +2312,8 @@ function landOwnerCard(o) {
         <div class="val-xl"><span class="num" id="lVal_${o.id}"></span> <small class="u" style="color:${o.ink}">جنيهاً مصرياً</small></div>
         <p class="hint">القيمة الدقيقة: <b class="num" id="lExact_${o.id}"></b> ج.م</p></div>
       <div class="owner-dep hidden" id="lNetBox_${o.id}">
-        <div class="row"><b class="neg">خصم العربون (${fmt2(o.pct)}%):</b><b class="neg"><span class="num">- <span id="lDep_${o.id}">0</span></span> ج.م</b></div>
-        <div class="row top"><b>الصافي المتبقي ل${o.name}:</b><b style="color:${o.ink}"><span class="num" id="lNet_${o.id}"></span> ج.م</b></div></div>
+        <div class="row"><b class="neg">استلم من الدفعات (${fmt2(o.pct)}%):</b><b class="neg"><span class="num">- <span id="lDep_${o.id}">0</span></span> ج.م</b></div>
+        <div class="row top"><b>الباقي ل${o.name}:</b><b style="color:${o.ink}"><span class="num" id="lNet_${o.id}"></span> ج.م</b></div></div>
       <div class="grid g2 tight keep2">
         <div class="well"><p class="lab">بالقيراط والسهم</p><p class="b">${o.area}</p></div>
         <div class="well"><p class="lab">بالمتر المربع</p><p class="b"><span class="num">${fmt2(o.meters)}</span> م²</p></div></div>
@@ -2191,34 +2338,42 @@ function landMarkup() {
     <div class="card kpi lift" style="--kc:#10b981;--kc-soft:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3)"><div class="lk-h"><span class="lbl">إجمالي المساحة المعتمدة</span><span class="lk-ico">${ico('grid', 20)}</span></div>
       <div class="val">11 <small class="u pos">قيراطاً</small> و 14 <small class="u pos">سهماً</small></div><span class="note">تعادل <b class="num">278</b> سهماً • <b class="num">2,027.08</b> م²</span></div>
     <div class="card kpi lift" style="--kc:#d4af37;--kc-soft:rgba(212,175,55,.15);border-color:rgba(212,175,55,.35)"><div class="lk-h"><span class="lbl">القيمة الإجمالية المعتمدة</span><span class="lk-ico">${ico('coin', 20)}</span></div>
-      <div class="val gold"><span class="num" id="lKpiTotal"></span> <small class="u muted">ج.م</small></div><span class="note">قبل خصم أي عربون أو دفعة</span></div>
+      <div class="val gold"><span class="num" id="lKpiTotal"></span> <small class="u muted">ج.م</small></div><span class="note">قبل خصم أي دفعة مستلمة</span></div>
     <div class="card kpi lift" style="--kc:#3b82f6;--kc-soft:rgba(59,130,246,.15);border-color:rgba(59,130,246,.3)"><div class="lk-h"><span class="lbl">سعر القيراط الواحد</span><span class="lk-ico">${ico('calc', 20)}</span></div>
       <div class="val"><span class="num" id="lKpiQ"></span> <small class="u blue">ج.م</small></div><span class="note">السهم: <b class="num" id="lKpiSahm"></b> ج.م • المتر: <b class="num" id="lKpiMeter"></b> ج.م</span></div>
-    <div class="card kpi lift" style="--kc:#fb7185;--kc-soft:rgba(244,63,94,.14);border-color:rgba(244,63,94,.32)"><div class="lk-h"><span class="lbl">صافي المتبقي بعد العربون</span><span class="lk-ico">${ico('wallet2', 20)}</span></div>
-      <div class="val pos"><span class="num" id="lKpiNet"></span> <small class="u muted">ج.م</small></div><span class="note">العربون المخصوم: <b class="num neg" id="lKpiDep">0</b> ج.م</span></div>
+    <div class="card kpi lift" style="--kc:#fb7185;--kc-soft:rgba(244,63,94,.14);border-color:rgba(244,63,94,.32)"><div class="lk-h"><span class="lbl">الباقي بعد الدفعات المستلمة</span><span class="lk-ico">${ico('wallet2', 20)}</span></div>
+      <div class="val pos"><span class="num" id="lKpiNet"></span> <small class="u muted">ج.م</small></div><span class="note">إجمالي المستلم: <b class="num neg" id="lKpiDep">0</b> ج.م</span></div>
   </div>
 
   <section class="card mt no-print" style="border-color:rgba(212,175,55,.32)">
-    <div class="card-h"><div class="sim-t"><span class="sim-ico">${ico('bolt', 22)}</span><div><h2 class="h-lg">محاكي السعر الفوري وتسوية العربون والدفعات</h2><p class="sub">غيّر سعر القيراط أو أدخل قيمة العربون/الدفعة المستلمة لخصمها فورياً من السعر النهائي المعتمد</p></div></div>
+    <div class="card-h"><div class="sim-t"><span class="sim-ico">${ico('bolt', 22)}</span><div><h2 class="h-lg">محاكي السعر الفوري وتسوية العربون والدفعات</h2><p class="sub">غيّر سعر القيراط، وسجّل كل دفعة بتستلموها — السيستم بيقسمها على الإخوة ويحسب الباقي لكل واحد</p></div></div>
       <button type="button" class="btn btn-ghost btn-sm" data-act="land-reset">${ico('refresh', 16)} إعادة للافتراضي (220 ألف / قيراط)</button></div>
     <div class="grid g3">
       <div class="well"><label class="field" for="lQ"><span class="lab">سعر القيراط الواحد (الافتراضي 220 ألف) — ج.م</span></label><div class="inp-wrap"><input id="lQ" class="inp n big" data-land="q" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م / قيراط</span></div></div>
       <div class="well"><label class="field" for="lT"><span class="lab">إجمالي سعر الزرعة (11 ق و 14 س) — ج.م</span></label><div class="inp-wrap"><input id="lT" class="inp n big gold" data-land="total" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م</span></div></div>
-      <div class="well dep"><div class="dep-h"><label for="lD" class="lab neg">استلام عربون أو دفعة (تُخصم من النهائي)</label><button type="button" class="link-btn" data-act="land-dep-clear">تصفير</button></div>
-        <div class="inp-wrap"><input id="lD" class="inp n big neg" data-land="dep" inputmode="decimal" autocomplete="off" placeholder="أدخل قيمة العربون"><span class="inp-suf">ج.م</span></div>
-        <p id="lDepWarn" class="hint gold b mt-s hidden">تنبيه: العربون المُدخل يتجاوز السعر الإجمالي — تم ضبط المتبقي على 0 ج.م.</p></div>
+      <div class="well dep"><div class="dep-h"><label for="lD" class="lab neg">سجّل دفعة مستلمة (عربون أو قسط)</label></div>
+        <div class="inp-wrap"><input id="lD" class="inp n big neg" inputmode="decimal" autocomplete="off" placeholder="مبلغ الدفعة"><span class="inp-suf">ج.م</span></div>
+        <div class="grid g2 tight keep2 mt-s"><input id="lDDate" class="inp" type="date" value="${todayISO()}" aria-label="تاريخ الدفعة"><input id="lDNote" class="inp" placeholder="ملاحظة: عربون، قسط…" aria-label="ملاحظة الدفعة"></div>
+        <button type="button" class="btn btn-primary btn-sm mt-s" data-act="land-pay-add">${ico('plus', 16)} سجّل الدفعة</button>
+        <p id="lDepWarn" class="hint gold b mt-s hidden">تنبيه: إجمالي الدفعات المستلمة أكبر من السعر الإجمالي.</p></div>
     </div>
     <div class="sum-strip mt">
       <div><span class="lab">السعر الإجمالي المعتمد</span><b><span class="num" id="lSimGross"></span> ج.م</b></div>
-      <div><span class="lab neg">العربون / الدفعة المستلمة (خصم)</span><b class="neg"><span class="num">- <span id="lSimDep">0</span></span> ج.م</b></div>
-      <div><span class="lab pos">صافي السعر النهائي المتبقي</span><b class="pos"><span class="num" id="lSimNet"></span> ج.م</b></div>
+      <div><span class="lab neg">إجمالي الدفعات المستلمة</span><b class="neg"><span class="num">- <span id="lSimDep">0</span></span> ج.م</b></div>
+      <div><span class="lab pos">الباقي بعد الدفعات</span><b class="pos"><span class="num" id="lSimNet"></span> ج.م</b></div>
     </div>
     <div class="mt"><input id="lSlider" type="range" class="slider" data-land="slider" min="100000" max="500000" step="5000" aria-label="سعر القيراط من 100 ألف لـ 500 ألف">
       <div class="slider-l"><span>100 ألف / قيراط</span><span>220 ألف (الافتراضي ★)</span><span>350 ألف / قيراط</span><span>500 ألف / قيراط</span></div></div>
     <div class="grid g2 mt">
       <div class="btn-row"><span class="lab">سعر القيراط السريع:</span>${[180000, 200000, 220000, 250000, 300000].map(v => `<button type="button" class="chip-btn" data-act="land-qp" data-v="${v}">${v / 1000} ألف${v === 220000 ? ' ★' : ''}</button>`).join('')}</div>
-      <div class="btn-row"><span class="lab neg">دفعة عربون سريعة:</span>${[50000, 100000, 250000, 500000].map(v => `<button type="button" class="chip-btn dep-b" data-act="land-dp" data-v="${v}">${v / 1000} ألف</button>`).join('')}</div>
+      <div class="btn-row"><span class="lab neg">مبلغ سريع للدفعة:</span>${[50000, 100000, 250000, 500000].map(v => `<button type="button" class="chip-btn dep-b" data-act="land-dp" data-v="${v}">${v / 1000} ألف</button>`).join('')}</div>
     </div>
+  </section>
+
+  <section class="card mt" id="lPaysCard" style="border-color:rgba(16,185,129,.32)">
+    <div class="card-h"><div><span class="eyebrow pos">الدفعات المستلمة</span><h2 class="h-lg">اللي اتاخد واللي باقي لكل واحد</h2><p class="sub">كل دفعة بتتقسم على مصطفى (16/33) وصابر (10/33) ومعز (7/33)، وتقدر تعدّل أو تمسح أي دفعة</p></div>
+      <button type="button" class="btn btn-primary btn-sm no-print" data-act="land-pay-new">${ico('plus', 16)} دفعة جديدة</button></div>
+    <div id="lPays"></div>
   </section>
 
   <section class="card mt">
@@ -2274,15 +2429,15 @@ function landMarkup() {
     <div class="card">
       <div class="card-h"><div><span class="eyebrow pos">الملخص الحسابي المعتمد</span><h2 class="h-lg">الجدول الختامي الموثق للتوزيع والتسوية</h2></div><span class="badge">القيراط = 24 سهماً = 175 م²</span></div>
       <div class="scroll-x"><table class="tbl" style="min-width:680px">
-        <thead><tr><th>المالك / الوريث</th><th>الحصة</th><th>المساحة بالقيراط والسهم</th><th>بالمتر</th><th>القيمة الإجمالية</th><th>صافي المتبقي (بعد العربون)</th></tr></thead>
+        <thead><tr><th>المالك / الوريث</th><th>الحصة</th><th>المساحة بالقيراط والسهم</th><th>بالمتر</th><th>القيمة الإجمالية</th><th>الباقي (بعد الدفعات)</th></tr></thead>
         <tbody>${L_KEYS.map(k => { const o = O[k]; return `<tr>
           <td><div class="btn-row" style="flex-wrap:nowrap"><span class="swatch" style="background:${o.color};width:12px;height:12px"></span><div><b>${o.name}</b><div class="hint">${o.tsub}</div></div></div></td>
           <td class="num b" style="color:${o.ink}">${o.fraction}<div class="sm">${fmt2(o.pct)}%</div></td>
           <td class="b">${o.area}</td><td class="nw"><span class="num">${fmt2(o.meters)}</span> م²</td>
           <td class="nw"><div class="b"><span class="num" id="tVal_${k}"></span> ج.م</div><div class="hint num">(<span id="tExact_${k}"></span>)</div></td>
-          <td class="nw"><div class="b" style="color:${o.ink};font-size:15px"><span class="num" id="tNet_${k}"></span> ج.م</div><div class="hint neg">عربون: <span class="num">-<span id="tDep_${k}">0</span></span></div></td></tr>`; }).join('')}</tbody>
+          <td class="nw"><div class="b" style="color:${o.ink};font-size:15px"><span class="num" id="tNet_${k}"></span> ج.م</div><div class="hint neg">استلم: <span class="num"><span id="tDep_${k}">0</span></span></div></td></tr>`; }).join('')}</tbody>
         <tfoot><tr><td><span class="btn-row" style="flex-wrap:nowrap">الإجمالي الكلي ${ico('check', 16)}</span></td><td class="num">33/33<div class="sm pos">100%</div></td><td>11 قيراطاً و 14 سهماً</td><td class="nw"><span class="num">2,027.08</span> م²</td>
-          <td class="nw gold"><span class="num" id="tTotal"></span> ج.م</td><td class="nw"><div class="pos" style="font-size:15px"><span class="num" id="tTotalNet"></span> ج.م</div><div class="hint neg">خصم العربون: <span class="num">-<span id="tTotalDep">0</span></span></div></td></tr></tfoot>
+          <td class="nw gold"><span class="num" id="tTotal"></span> ج.م</td><td class="nw"><div class="pos" style="font-size:15px"><span class="num" id="tTotalNet"></span> ج.م</div><div class="hint neg">المستلم: <span class="num"><span id="tTotalDep">0</span></span></div></td></tr></tfoot>
       </table></div>
     </div>
     <div class="card" style="border-color:rgba(212,175,55,.35)">
@@ -2303,7 +2458,7 @@ function landMarkup() {
   <section class="print-only" style="margin-top:28px;padding-top:20px;border-top:2px solid #d1d5db">
     <h3 style="font-size:17px;margin-bottom:6px">إقرار وتوقيع الأطراف بالعلم والموافقة</h3>
     <p class="sm" style="margin-bottom:10px">تم إعداد هذا البيان الحسابي والمساحي لتوضيح أنصبة الإخوة الثلاثة النهائية في قطعة الأرض البالغة مساحتها 11 قيراطاً و 14 سهماً (2,027.08 متر مربع).</p>
-    <p class="b sm">الإجمالي المعتمد: <span class="num" id="lPrintTotal"></span> ج.م • العربون المستلم: <span class="num" id="lPrintDep">0</span> ج.م • صافي المتبقي: <span class="num" id="lPrintNet"></span> ج.م</p>
+    <p class="b sm">الإجمالي المعتمد: <span class="num" id="lPrintTotal"></span> ج.م • إجمالي المستلم: <span class="num" id="lPrintDep">0</span> ج.م • صافي المتبقي: <span class="num" id="lPrintNet"></span> ج.م</p>
     <div class="sign-grid">${L_KEYS.map(k => { const o = O[k]; return `<div><p class="b">توقيع: ${o.name}</p><div class="sign-line"></div><p class="hint">${o.area} (${fmt2(o.pct)}%)</p></div>`; }).join('')}</div>
   </section>
   <p class="hint no-print" style="text-align:center;margin-top:18px">تم تصميم هذا التقرير التفاعلي بدقة رياضية ومساحية 100% — يمكنك تعديل سعر القيراط أو خصم العربون أو طباعة الوثيقة في أي وقت.</p>`;
@@ -2311,7 +2466,7 @@ function landMarkup() {
 
 function landUpdate(newTotal, source, newDep) {
   const price = Math.max(10000, Number(newTotal) || L_DEFAULT_PRICE);
-  const rawDep = Math.max(0, Number(newDep) || 0);
+  const rawDep = LAND_DEP();
   DB.land.total = price; DB.land.deposit = rawDep; saveSoon();
   const totalRound = Math.round(price);
   const netRemaining = Math.max(0, price - Math.min(price, rawDep));
@@ -2323,11 +2478,10 @@ function landUpdate(newTotal, source, newDep) {
   const vals = { son: price * 2 / 11, d1: price / 11, d3: price * 3 / 11, third: price / 33 };
   const exact = { mostafa: price * 16 / 33, saber: price * 10 / 33, moez: price * 7 / 33 };
   const rnd = { mostafa: Math.round(exact.mostafa), saber: Math.round(exact.saber) }; rnd.moez = totalRound - rnd.mostafa - rnd.saber;
-  const net = { mostafa: Math.round(netRemaining * 16 / 33), saber: Math.round(netRemaining * 10 / 33) }; net.moez = netRound - net.mostafa - net.saber;
+  const recP = landReceived(), net = {}; L_KEYS.forEach(k => { net[k] = rnd[k] - recP[k]; });
   const inp = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
   if (source !== 'total') inp('lT', String(totalRound));
   if (source !== 'q') inp('lQ', String(Math.round(qP)));
-  if (source !== 'dep') inp('lD', rawDep ? String(Math.round(rawDep)) : '');
   if (source !== 'slider') inp('lSlider', String(Math.min(500000, Math.max(100000, Math.round(qP)))));
   T('lKpiTotal', fmt(totalRound)); T('lKpiQ', fmt(qP)); T('lKpiSahm', fmt(sP)); T('lKpiMeter', fmt(mP)); T('lKpiNet', fmt(netRound)); T('lKpiDep', fmt(depRound));
   T('lSimGross', fmt(totalRound)); T('lSimDep', fmt(depRound)); T('lSimNet', fmt(netRound));
@@ -2342,6 +2496,7 @@ function landUpdate(newTotal, source, newDep) {
   T('lRefDaughter', fmt(vals.d1)); T('lRefSon', fmt(vals.son)); T('lRefThird', fmt(vals.third)); T('lRefSahm', fmt2(sP)); T('lRefMeter', fmt2(mP));
   landDonutReset(); landInspector(LAND.filter);
   $$('[data-act="land-qp"]').forEach(b => b.classList.toggle('on', Math.round(qP) === Number(b.dataset.v)));
+  landRenderPays();
 }
 function landRenderMap() {
   const grid = $('#lGrid'), bar = $('#lPbar'), legend = $('#lLegendBtns'), sub = $('#lMapSub'), micro = $('#lMicro');
@@ -2458,7 +2613,6 @@ function landInput(el) {
   const k = el.dataset.land, v = parseNum(el.value);
   if (k === 'q') { if (v > 0) landUpdate(v * L_TOTAL_Q, 'q', LAND_DEP()); }
   else if (k === 'total') { if (v > 0) landUpdate(v, 'total', LAND_DEP()); }
-  else if (k === 'dep') landUpdate(LAND_TOTAL(), 'dep', Number.isFinite(v) ? Math.max(0, v) : 0);
   else if (k === 'slider') landUpdate(Number(el.value) * L_TOTAL_Q, 'slider', LAND_DEP());
 }
 function landSummary() {
@@ -2466,9 +2620,9 @@ function landSummary() {
   const depRound = Math.min(totalRound, Math.round(LAND_DEP())), netRound = totalRound - depRound;
   const netRemaining = Math.max(0, p - Math.min(p, LAND_DEP()));
   const mVal = Math.round(p * 16 / 33), sVal = Math.round(p * 10 / 33), zVal = totalRound - mVal - sVal;
-  const mNet = Math.round(netRemaining * 16 / 33), sNet = Math.round(netRemaining * 10 / 33), zNet = netRound - mNet - sNet;
-  const depSection = depRound > 0 ? `\n💵 *العربون / الدفعة المستلمة:* -${fmt(depRound)} ج.م\n✅ *صافي السعر النهائي المتبقي:* ${fmt(netRound)} ج.م` : '';
-  const nl = v => depRound > 0 ? `\n• الصافي المتبقي بعد العربون: *${fmt(v)} ج.م*` : '';
+  const rec = landReceived(), mNet = mVal - rec.mostafa, sNet = sVal - rec.saber, zNet = zVal - rec.moez;
+  const depSection = depRound > 0 ? `\n💵 *إجمالي الدفعات المستلمة:* ${fmt(depRound)} ج.م (${(DB.land.payments || []).length} دفعة)\n✅ *الباقي:* ${fmt(netRound)} ج.م` : '';
+  const nl = (v, g) => depRound > 0 ? `\n• استلم من الدفعات: ${fmt(g)} ج.م\n• الباقي له: *${fmt(v)} ج.م*` : '';
   return `🌾 *ملخص تقسيم الميراث والملكية الزراعية (11 قيراطاً و 14 سهماً)* ⚖️
 ━━━━━━━━━━━━━━━━━━
 📏 *إجمالي المساحة:* 11 قيراطاً و 14 سهماً (278 سهماً • 2,027.08 م²)
@@ -2479,17 +2633,17 @@ function landSummary() {
 
 1️⃣ *مصطفى (48.48% — 16/33):*
 • المساحة: 5 قراريط و 14.79 سهم (~982.83 م²)
-• القيمة الإجمالية: *${fmt(mVal)} ج.م*${nl(mNet)}
+• القيمة الإجمالية: *${fmt(mVal)} ج.م*${nl(mNet, rec.mostafa)}
 • المصدر: نصيبه الأصلي + شراء 3 بنات + ثلث البنت الأخيرة
 
 2️⃣ *صابر (30.30% — 10/33):*
 • المساحة: 3 قراريط و 12.24 سهم (~614.27 م²)
-• القيمة الإجمالية: *${fmt(sVal)} ج.م*${nl(sNet)}
+• القيمة الإجمالية: *${fmt(sVal)} ج.م*${nl(sNet, rec.saber)}
 • المصدر: نصيبه الأصلي + شراء بنت واحدة + ثلث البنت الأخيرة
 
 3️⃣ *معز (21.21% — 7/33):*
 • المساحة: 2 قيراط و 10.97 سهم (~429.99 م²)
-• القيمة الإجمالية: *${fmt(zVal)} ج.م*${nl(zNet)}
+• القيمة الإجمالية: *${fmt(zVal)} ج.م*${nl(zNet, rec.moez)}
 • المصدر: نصيبه الأصلي + ثلث البنت الأخيرة
 
 ━━━━━━━━━━━━━━━━━━
@@ -2525,6 +2679,23 @@ const ACT = {
   },
   'tx-open': el => openTxDetails(el.dataset.id),
   'tx-reverse': el => reverseTx(el.dataset.id),
+  'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
+  'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
+  'land-pay-new': () => openLandPayForm(),
+  'land-pay-edit': el => openLandPayForm(el.dataset.id),
+  'land-pay-del': async el => {
+    const p = (DB.land.payments || []).find(x => x.id === el.dataset.id); if (!p) return;
+    if (!(await askConfirm(`تمسح الدفعة ${fmt(p.amount)} ج.م (${fmtDate(p.date, true)})؟`, 'امسح', true))) return;
+    DB.land.payments = DB.land.payments.filter(x => x !== p); save(); landUpdate(LAND_TOTAL(), 'pay', 0); toast('اتمسحت الدفعة');
+  },
+  'land-pay-add': () => {
+    const a = Math.round(parseNum(($('#lD') || {}).value || ''));
+    if (!(a > 0)) { toast('اكتب مبلغ الدفعة الأول'); const i = $('#lD'); if (i) i.focus(); return; }
+    const date = (($('#lDDate') || {}).value) || todayISO(), note = ((($('#lDNote') || {}).value) || '').trim();
+    DB.land.payments.push({ id: nextId(DB.land.payments, 'LP-', 2), date, amount: a, note });
+    save(); $('#lD').value = ''; $('#lDNote').value = '';
+    landUpdate(LAND_TOTAL(), 'pay', 0); toast(`اتسجلت دفعة ${fmt(a)} ج.م واتقسمت على الإخوة`);
+  },
   'tx-approve': el => approveTx(el.dataset.id),
   'dlg-close': () => closeDialog(),
   'nav-close': () => closeDialog(),
@@ -2570,10 +2741,10 @@ const ACT = {
   'data-clean': () => dataClean(),
   'data-demo': () => dataDemo(),
   'data-wipe': () => dataWipe(),
-  'land-reset': () => { landUpdate(L_DEFAULT_PRICE, 'reset', 0); toast('تمت إعادة القيم للافتراضي (220,000 ج.م للقيراط، وعربون 0 ج.م)'); },
+  'land-reset': () => { landUpdate(L_DEFAULT_PRICE, 'reset', 0); toast('اترجع سعر القيراط للافتراضي (220,000 ج.م) — الدفعات المتسجلة زي ما هي'); },
   'land-dep-clear': () => { landUpdate(LAND_TOTAL(), 'clear', 0); toast('تم تصفير قيمة العربون'); },
   'land-qp': el => { const q = Number(el.dataset.v); landUpdate(q * L_TOTAL_Q, 'preset', LAND_DEP()); toast(`تم تحديث سعر القيراط إلى ${fmt(q)} ج.م`); },
-  'land-dp': el => { const d = Number(el.dataset.v); landUpdate(LAND_TOTAL(), 'preset', d); toast(`تم خصم عربون بقيمة ${fmt(d)} ج.م من السعر النهائي`); },
+  'land-dp': el => { const i = $('#lD'); if (i) { i.value = String(el.dataset.v); i.focus(); } },
   'land-mode': el => { LAND.mode = el.dataset.v; landRenderMap(); },
 };
 
