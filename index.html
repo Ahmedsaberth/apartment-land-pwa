@@ -827,8 +827,8 @@ const L_TOTAL_SAHMS = 11 * L_SAHM_PER_Q + 14;          // 278 سهماً
 const L_TOTAL_Q = L_TOTAL_SAHMS / L_SAHM_PER_Q;          // 11.5833 قيراط
 const L_M_PER_Q = 175;
 const L_TOTAL_M = L_TOTAL_Q * L_M_PER_Q;                 // 2,027.08 م²
-const L_DEFAULT_Q_PRICE = 220000;
-const L_DEFAULT_PRICE = L_DEFAULT_Q_PRICE * L_TOTAL_Q;   // 2,548,333.33 ج
+const L_DEFAULT_PRICE = 2548000;                          // إجمالي سعر الزرعة المعتمد
+const L_DEFAULT_Q_PRICE = L_DEFAULT_PRICE / L_TOTAL_Q;    // ≈ 219,971 ج للقيراط
 
 /* =====================================================================
    4) الحالة والحفظ
@@ -913,6 +913,8 @@ function normalize(d) {
     const dep = Math.max(0, Math.round(num(out.land.deposit, 0)));
     out.land.payments = dep > 0 ? [{ id: 'LP-01', date: todayISO(), amount: dep, note: 'عربون' }] : [];
   }
+  if (!Array.isArray(out.migs)) out.migs = [];
+  if (!out.migs.includes('land-total-2548000')) { out.land.total = L_DEFAULT_PRICE; out.migs.push('land-total-2548000'); }
   out.v = 1;
   return out;
 }
@@ -2483,7 +2485,7 @@ function landMarkup() {
   <section class="land-hero">
     <div class="pill-live"><span class="pulse"></span><span>تقرير شرعي ومالي موثق • للذكر مثل حظ الأنثيين + الشراء بالتراضي</span></div>
     <h1 class="land-title">تقرير تقسيم الميراث والملكية الزراعية<span class="grad">مساحة 11 قيراطاً و 14 سهماً (2,027.08 متر مربع)</span></h1>
-    <p class="land-lead">بيان تفصيلي وتصوري شامل لانحصار ملكية الأرض بين الإخوة الثلاثة <strong class="pos">مصطفى</strong>، <strong class="gold">صابر</strong>، و<strong class="blue">معز</strong> بعد تسوية أنصبة الأخوات الخمس بالتراضي والقسمة العادلة، وبسعر افتراضي معتمد <strong class="gold">220,000 ج.م للقيراط</strong>.</p>
+    <p class="land-lead">بيان تفصيلي وتصوري شامل لانحصار ملكية الأرض بين الإخوة الثلاثة <strong class="pos">مصطفى</strong>، <strong class="gold">صابر</strong>، و<strong class="blue">معز</strong> بعد تسوية أنصبة الأخوات الخمس بالتراضي والقسمة العادلة، وبإجمالي سعر معتمد <strong class="gold">${fmt(L_DEFAULT_PRICE)} ج.م للزرعة</strong> (≈ ${fmt(L_DEFAULT_Q_PRICE)} ج.م للقيراط).</p>
     <div class="btn-row center no-print"><button type="button" class="btn btn-primary" data-act="land-wa">${ico('copy', 18)} نسخ ملخص واتساب</button><button type="button" class="btn btn-gold" data-act="print">${ico('print', 18)} طباعة / حفظ PDF</button></div>
   </section>
 
@@ -2500,9 +2502,9 @@ function landMarkup() {
 
   <section class="card mt no-print" style="border-color:rgba(212,175,55,.32)">
     <div class="card-h"><div class="sim-t"><span class="sim-ico">${ico('bolt', 22)}</span><div><h2 class="h-lg">محاكي السعر الفوري وتسوية العربون والدفعات</h2><p class="sub">غيّر سعر القيراط، وسجّل كل دفعة بتستلموها — السيستم بيقسمها على الإخوة ويحسب الباقي لكل واحد</p></div></div>
-      <button type="button" class="btn btn-ghost btn-sm" data-act="land-reset">${ico('refresh', 16)} إعادة للافتراضي (220 ألف / قيراط)</button></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="land-reset">${ico('refresh', 16)} رجوع للسعر المعتمد (${fmt(L_DEFAULT_PRICE)} ج)</button></div>
     <div class="grid g3">
-      <div class="well"><label class="field" for="lQ"><span class="lab">سعر القيراط الواحد (الافتراضي 220 ألف) — ج.م</span></label><div class="inp-wrap"><input id="lQ" class="inp n big" data-land="q" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م / قيراط</span></div></div>
+      <div class="well"><label class="field" for="lQ"><span class="lab">سعر القيراط الواحد — ج.م</span></label><div class="inp-wrap"><input id="lQ" class="inp n big" data-land="q" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م / قيراط</span></div></div>
       <div class="well"><label class="field" for="lT"><span class="lab">إجمالي سعر الزرعة (11 ق و 14 س) — ج.م</span></label><div class="inp-wrap"><input id="lT" class="inp n big gold" data-land="total" inputmode="decimal" autocomplete="off"><span class="inp-suf">ج.م</span></div></div>
       <div class="well dep"><div class="dep-h"><label for="lD" class="lab neg">سجّل دفعة مستلمة (عربون أو قسط)</label></div>
         <div class="inp-wrap"><input id="lD" class="inp n big neg" inputmode="decimal" autocomplete="off" placeholder="مبلغ الدفعة"><span class="inp-suf">ج.م</span></div>
@@ -2516,9 +2518,9 @@ function landMarkup() {
       <div><span class="lab pos">الباقي بعد الدفعات</span><b class="pos"><span class="num" id="lSimNet"></span> ج.م</b></div>
     </div>
     <div class="mt"><input id="lSlider" type="range" class="slider" data-land="slider" min="100000" max="500000" step="5000" aria-label="سعر القيراط من 100 ألف لـ 500 ألف">
-      <div class="slider-l"><span>100 ألف / قيراط</span><span>220 ألف (الافتراضي ★)</span><span>350 ألف / قيراط</span><span>500 ألف / قيراط</span></div></div>
+      <div class="slider-l"><span>100 ألف / قيراط</span><span>≈ 220 ألف (المعتمد ★)</span><span>350 ألف / قيراط</span><span>500 ألف / قيراط</span></div></div>
     <div class="grid g2 mt">
-      <div class="btn-row"><span class="lab">سعر القيراط السريع:</span>${[180000, 200000, 220000, 250000, 300000].map(v => `<button type="button" class="chip-btn" data-act="land-qp" data-v="${v}">${v / 1000} ألف${v === 220000 ? ' ★' : ''}</button>`).join('')}</div>
+      <div class="btn-row"><span class="lab">سعر القيراط السريع:</span>${[180000, 200000, 220000, 250000, 300000].map(v => `<button type="button" class="chip-btn" data-act="land-qp" data-v="${v}">${v / 1000} ألف</button>`).join('')}</div>
       <div class="btn-row"><span class="lab neg">مبلغ سريع للدفعة:</span>${[50000, 100000, 250000, 500000].map(v => `<button type="button" class="chip-btn dep-b" data-act="land-dp" data-v="${v}">${v / 1000} ألف</button>`).join('')}</div>
     </div>
   </section>
@@ -2894,7 +2896,7 @@ const ACT = {
   'data-clean': () => dataClean(),
   'data-demo': () => dataDemo(),
   'data-wipe': () => dataWipe(),
-  'land-reset': () => { landUpdate(L_DEFAULT_PRICE, 'reset', 0); toast('اترجع سعر القيراط للافتراضي (220,000 ج.م) — الدفعات المتسجلة زي ما هي'); },
+  'land-reset': () => { landUpdate(L_DEFAULT_PRICE, 'reset', 0); toast(`اترجع السعر للمعتمد: ${fmt(L_DEFAULT_PRICE)} ج.م — الدفعات المتسجلة زي ما هي`); },
   'land-dep-clear': () => { landUpdate(LAND_TOTAL(), 'clear', 0); toast('تم تصفير قيمة العربون'); },
   'land-qp': el => { const q = Number(el.dataset.v); landUpdate(q * L_TOTAL_Q, 'preset', LAND_DEP()); toast(`تم تحديث سعر القيراط إلى ${fmt(q)} ج.م`); },
   'land-dp': el => { const i = $('#lD'); if (i) { i.value = String(el.dataset.v); i.focus(); } },
