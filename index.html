@@ -1266,8 +1266,7 @@ function settleCard(R) {
   const body = lines || `<div class="well sm mt-s">مفيش فلوس مطلوبة من حد لحد دلوقتي.</div>`;
   return `<section class="card"><div class="card-h"><h2>${ico('scale', 18)} تسوية الأرصدة</h2><span class="badge">بتتحدث مع كل حركة</span></div>
     <div class="grid g3 tight">${rows}</div>
-    <span class="eyebrow mt" style="display:block">التسوية المقترحة</span>${body}${extra}
-    <p class="hint mt-s">${esc(N.M)} نسبته ثابتة 50%، وأي مبلغ زيادة بيدفعه بيتسجل رصيد مستحق له مش زيادة في نسبته. ${esc(N.S)} و${esc(N.A)} بيتقاسموا الـ50% التانية حسب صافي اللي دفعه كل واحد. التسوية المقترحة بتحافظ على نسبهم الحالية — واللي يدفع أكتر نسبته بتزيد.</p></section>`;
+    <p class="hint mt-s">${esc(N.M)} نسبته ثابتة 50%، وأي مبلغ زيادة بيدفعه بيتسجل رصيد مستحق له مش زيادة في نسبته. ${esc(N.S)} و${esc(N.A)} بيتقاسموا الـ50% التانية حسب صافي اللي دفعه كل واحد. واللي يدفع أكتر نسبته بتزيد.</p></section>`;
 }
 function phaseDots(cur) {
   return DB.phases.map(p => `<span class="dot${p.status === 'done' ? ' done' : p.id === cur.id ? ' cur' : ''}" title="${esc(PHASES[p.id].n)} — ${PH_STATUS[p.status]}">${p.id}</span>`).join('');
