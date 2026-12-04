@@ -634,6 +634,26 @@ function parseNum(v) {
   return Number.isFinite(n) ? n : NaN;
 }
 const num = (v, d = 0) => { const n = parseNum(v); return Number.isFinite(n) ? n : d; };
+/* خانات المبالغ: فاصلة كل 3 أرقام وانت بتكتب (50000 ← 50,000) */
+function moneyText(v) {
+  let s = String(v ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0).replace(/٫/g, '.').replace(/[^\d.]/g, '');
+  const dot = s.indexOf('.');
+  let int = dot < 0 ? s : s.slice(0, dot);
+  const dec = dot < 0 ? '' : '.' + s.slice(dot + 1).replace(/\./g, '');
+  int = int.replace(/^0+(?=\d)/, '');
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + dec;
+}
+function moneyInput(el) {
+  const v = el.value, pos = el.selectionStart ?? v.length;
+  const keep = v.slice(0, pos).replace(/[^\d٠-٩۰-۹.٫]/g, '').length;
+  const out = moneyText(v);
+  if (out === v) return;
+  el.value = out;
+  let n = 0, i = 0;
+  while (i < out.length && n < keep) { if (/[\d.]/.test(out[i])) n++; i++; }
+  try { el.setSelectionRange(i, i); } catch (e) {}
+}
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-money]')) moneyInput(e.target); }, true);
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const MINUS = '−';
 const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
@@ -1551,7 +1571,7 @@ function openTxForm(preset, editId) {
       </div></section>
 
     <section class="tf-sec"><div class="tf-h"><span class="tf-n"></span>المبلغ والتاريخ</div>
-      <div class="amt-wrap"><input class="inp amt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="المبلغ بالجنيه" value="${preset.amount ? esc(preset.amount) : ''}"><span class="amt-cur">جنيه</span></div>
+      <div class="amt-wrap"><input class="inp amt" name="amount" data-money inputmode="decimal" autocomplete="off" placeholder="0" aria-label="المبلغ بالجنيه" value="${preset.amount ? esc(moneyText(preset.amount)) : ''}"><span class="amt-cur">جنيه</span></div>
       <div class="amt-read" id="amtRead"></div>
       <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label></section>
 
@@ -1586,7 +1606,6 @@ function openTxForm(preset, editId) {
     const t = txFromForm(f), err = validateTx(t);
     if (err) { txFormSync(f); return; }
     if (!t.title) t.title = txTypeTitle(t.type, DB.settings.names);
-    if (!t.approvals.length) delete t.approvals;
     if (editId) {
       const i = DB.ledger.findIndex(x => x.id === editId); if (i < 0) return;
       const old = DB.ledger[i], before = JSON.parse(JSON.stringify(old)); delete before.edits;
@@ -2371,7 +2390,7 @@ function openLandPayForm(id) {
   openDialog(`<form id="lpForm" novalidate>
    <div class="dlg-h"><h2 id="dlgTitle">${title}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b"><div class="form-grid">
-     <label class="field"><span class="lab">المبلغ (ج.م)</span><input class="inp n" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${p ? esc(p.amount) : ''}"></label>
+     <label class="field"><span class="lab">المبلغ (ج.م)</span><input class="inp n" name="amount" data-money inputmode="decimal" autocomplete="off" placeholder="0" value="${p ? esc(moneyText(p.amount)) : ''}"></label>
      <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="date" value="${esc(p ? p.date : todayISO())}"></label>
      <label class="field full"><span class="lab">ملاحظة</span><input class="inp" name="note" value="${esc(p ? p.note || '' : '')}" placeholder="عربون، قسط أول…"></label>
    </div><div id="lpPrev" class="mt"></div><p class="err" id="lpErr" role="alert"></p></div>
