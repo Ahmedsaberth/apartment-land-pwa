@@ -1405,7 +1405,7 @@ RENDER.ledger = function () {
 const soft = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const TXM = {
   deposit: { t: 'إيداع / إضافة', d: 'شريك حط فلوس في الصندوق', i: 'wallet', c: '#10b981' },
-  capex: { t: 'مصروف على الشقة', d: 'شراء، رسوم، تشطيب أو فرش', i: 'coin', c: '#fb7185' },
+  capex: { t: 'مصروف على الشقة', d: 'فلوس أو خامات أو أثاث — من عند أي شريك', i: 'coin', c: '#fb7185' },
   settle: { t: 'تسوية مع مصطفى', d: 'فلوس بتتحول بين شريك ومصطفى', i: 'scale', c: '#e0b94a' },
   withdraw: { t: 'سحب من الصندوق', d: 'شريك خد جزء من فلوسه', i: 'download', c: '#60a5fa' },
   inkind: { t: 'مساهمة عينية', d: 'خامات أو أثاث من عند شريك', i: 'brush', c: '#2dd4bf' },
@@ -1416,8 +1416,8 @@ const TXM = {
   adv_repay: { t: 'رد سلفة تشغيل', d: 'رجّعنا للشريك اللي دفعه', i: 'refresh', c: '#fb923c' },
   distribution: { t: 'توزيع أرباح', d: 'نصيب شريك من الأرباح', i: 'users', c: '#f472b6' },
 };
-const TX_MAIN = ['capex', 'inkind', 'settle'];
-const TX_OLD = ['deposit', 'withdraw', 'loan', 'loan_repay']; // أنواع قديمة كانت بتعدّي على الصندوق — بتظهر بس وانت بتعدّل حركة قديمة
+const TX_MAIN = ['capex', 'settle'];
+const TX_OLD = ['deposit', 'withdraw', 'loan', 'loan_repay', 'inkind']; // أنواع قديمة كانت بتعدّي على الصندوق — بتظهر بس وانت بتعدّل حركة قديمة
 const P_ORDER = ['A', 'S', 'M'];
 const FUND_COL = '#94a3b8';
 function txTypeTitle(k, N) { return k === 'settle' ? 'تسوية مع ' + N.M : TXM[k].t; }
@@ -1430,7 +1430,7 @@ function txHelp(type, t, N) {
     case 'deposit': return isM
       ? `${N.M} نسبته ثابتة 50% — الفلوس دي بتتسجل رصيد مستحق له، مش زيادة في نسبته.`
       : t.pending ? `رصيد معلّق: مش هيغيّر نسبة ${P} لحد ما يتعتمد.` : `بتزوّد مساهمة ${P}، فنسبته من الـ50% بتاعة ${N.S} و${N.A} هتزيد.`;
-    case 'capex': return t.source === 'fund' ? 'حركة قديمة من الصندوق — اختار مين اللي دفع.' : `${N[t.source] || ''} دفع من جيبه: بيزوّد تكلفة الشقة وبيتحسب مساهمة ليه.`;
+    case 'capex': return t.source === 'fund' ? 'حركة قديمة من الصندوق — اختار مين اللي دفع.' : `${N[t.source] || ''} دفع فلوس أو جاب حاجة للشقة: بتزوّد التكلفة وبتتحسب مساهمة ليه.`;
     case 'settle': return 'تحويل مباشر بين شريك ومصطفى لتسوية الأرصدة — مابيغيّرش تكلفة الشقة.';
     case 'withdraw': return `بيقلّل الصندوق ومساهمة ${P}${isM ? '' : '، فنسبته هتقل'}.`;
     case 'inkind': return `${P} جاب حاجة للشقة من عنده: بتزوّد التكلفة وبتتحسب مساهمة ليه.`;
