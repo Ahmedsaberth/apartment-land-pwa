@@ -1,11 +1,11 @@
 // غيّر رقم النسخة مع كل تحديث للملفات علشان الأيفون ياخد النسخة الجديدة
-const VERSION = 'v12';
+const VERSION = 'v14';
 const CACHE = 'shaqa-ard-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -18,7 +18,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // الصفحة نفسها: الشبكة الأول (علشان التحديثات) وبعدين الكاش لو مفيش نت
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: يتأكد من السيرفر كل مرة بدل ما ياخد نسخة قديمة من كاش المتصفح
+    e.respondWith(fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
     return;
@@ -26,7 +27,7 @@ self.addEventListener('fetch', e => {
   // باقي الملفات والخطوط: الكاش الأول وتحديث في الخلفية
   if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => {
-      const net = fetch(req).then(res => {
+      const net = fetch(req, url.origin === location.origin ? { cache: 'no-cache' } : undefined).then(res => {
         if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => hit);

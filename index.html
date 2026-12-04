@@ -1294,7 +1294,7 @@ function txDisplay(t) {
 function txBadges(t) {
   const b = [];
   if (t.edits && t.edits.length) b.push('<span class="badge">معدّلة</span>');
-  if (t.reversalOf) b.push(`<span class="badge">تصحيح ${esc(t.reversalOf)}</span>`);
+  if (t.reversalOf) b.push('<span class="badge">تصحيح</span>');
   else if (isReversed(t.id)) b.push('<span class="badge">معكوسة</span>');
   return b.join('');
 }
@@ -1302,13 +1302,12 @@ function txRow(t) {
   const d = txDisplay(t);
   const dim = t.reversalOf || isReversed(t.id);
   return `<div class="tx${dim ? ' is-rev' : ''}">
-    <span class="tx-id num">${esc(t.id)}</span>
     <div class="tx-main"><div class="tx-t">${esc(t.title || (TX[t.type] || {}).short || '')}</div>
       <div class="tx-m"><span>${esc((TX[t.type] || {}).short || t.type)}</span><span class="m-only">· ${esc(d.who)} · ${fmtDate(t.date)}</span>${txBadges(t)}</div></div>
     <span class="tx-who" title="${esc(d.who)}">${esc(d.who)}</span>
     <span class="tx-date">${fmtDate(t.date)}</span>
     <span class="tx-amt ${d.cls}"><span class="num">${d.txt}</span> <small class="cur">ج</small></span>
-    <button type="button" class="icon-btn sm" data-act="tx-open" data-id="${esc(t.id)}" aria-label="تفاصيل ${esc(t.id)}">${ico('more', 18)}</button>
+    <button type="button" class="icon-btn sm" data-act="tx-open" data-id="${esc(t.id)}" aria-label="تفاصيل الحركة">${ico('more', 18)}</button>
   </div>`;
 }
 function takeoffMini() {
@@ -1394,7 +1393,7 @@ RENDER.ledger = function () {
       <select class="inp" data-filter="type" aria-label="فلتر النوع">${opt('', 'كل الأنواع', !LF.type)}${Object.entries(TX).filter(([k]) => !TX_OLD.includes(k) || DB.ledger.some(t => t.type === k)).map(([k, v]) => opt(k, v.short, LF.type === k)).join('')}</select>
       <select class="inp" data-filter="partner" aria-label="فلتر الشريك">${opt('', 'كل الشركاء', !LF.partner)}${PARTNERS.map(k => opt(k, N[k], LF.partner === k)).join('')}</select>
       <select class="inp" data-filter="phase" aria-label="فلتر المرحلة">${opt('', 'كل المراحل', LF.phase === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, LF.phase === String(i))).join('')}</select>
-      <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: رقم، بند، ملاحظة…" aria-label="بحث في الحركات">
+      <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: بند، ملاحظة…" aria-label="بحث في الحركات">
     </div>
     <div id="txList" class="mt"></div>
   </section>`;
@@ -1534,7 +1533,7 @@ function openTxForm(preset, editId) {
   const ph = preset.phase !== undefined && preset.phase !== '' ? Number(preset.phase) : (editId ? '' : currentPhase().id);
   const partner = PARTNERS.includes(preset.partner) ? preset.partner : 'A';
   const source = PARTNERS.includes(preset.source) ? preset.source : (preset.source === 'fund' ? '' : 'A');
-  const dlgT = editId ? `تعديل الحركة ${editId}` : 'سجّل حركة جديدة';
+  const dlgT = editId ? 'تعديل الحركة' : 'سجّل حركة جديدة';
   const main = TX_MAIN.concat(TX_OLD.includes(type) ? [type] : []);
   const others = Object.keys(TXM).filter(k => !TX_MAIN.includes(k) && !TX_OLD.includes(k));
   openDialog(`<form id="txForm" class="txf" novalidate>
@@ -1605,12 +1604,12 @@ function openTxForm(preset, editId) {
       const nt = Object.assign({}, t, keep, { edits: (old.edits || []).concat([{ at: new Date().toISOString(), before }]) });
       if (!nt.pending) delete nt.approvedAt;
       DB.ledger[i] = nt; save(); closeDialog(); refresh();
-      toast(`اتعدلت ${editId} — والنسب والأرصدة اتحدثت`);
+      toast('اتعدلت الحركة — والنسب والأرصدة اتحدثت');
       return;
     }
     t.id = nextTxId(); t.createdAt = new Date().toISOString();
     DB.ledger.push(t); save(); closeDialog(); refresh();
-    toast(`اتسجلت ${t.id}`);
+    toast('اتسجلت الحركة');
   });
   if (!editId) setTimeout(() => { const a = f.elements.namedItem('amount'); if (a && !a.value) a.focus({ preventScroll: true }); }, 80);
 }
@@ -1636,14 +1635,14 @@ function openTxDetails(id) {
     t.approvals && t.approvals.length ? ['الموافقات', t.approvals.map(k => esc(N[k])).join('، ')] : null,
     t.note ? ['ملاحظات', esc(t.note)] : null,
     t.pending && t.partner !== 'M' ? ['الحالة', t.approvedAt ? `اتعتمد ${fmtDate(t.approvedAt, true)}` : 'رصيد معلّق — مش محسوب في النسبة'] : null,
-    t.reversalOf ? ['تصحيح لـ', `<span class="num">${esc(t.reversalOf)}</span>`] : null,
+    t.reversalOf ? ['تصحيح لـ', esc(((DB.ledger.find(x => x.id === t.reversalOf) || {}).title) || 'حركة قديمة')] : null,
     revBy ? ['اتعكست بـ', `<span class="num">${esc(revBy.id)}</span>`] : null,
     t.edits && t.edits.length ? ['سجل التعديلات', t.edits.map(e => { const o = e.before || {}; return `${fmtDate(String(e.at).slice(0, 10), true)}: كانت ${esc((TX[o.type] || {}).short || o.type || '')} · <span class="num">${fmt(o.amount)}</span> ج${o.partner ? ' · ' + esc(N[o.partner] || o.partner) : ''}${o.source ? ' · ' + (o.source === 'fund' ? 'من الصندوق' : 'من جيب ' + esc(N[o.source] || o.source)) : ''}${o.date && o.date !== t.date ? ' · بتاريخ ' + fmtDate(o.date, true) : ''}`; }).join('<br>')] : null,
   ].filter(Boolean);
   const canApprove = t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !revBy && !t.reversalOf;
   const canReverse = !revBy && !t.reversalOf;
   const canEdit = !revBy && !t.reversalOf && !t.booking;
-  openDialog(`<div class="dlg-h"><h2 id="dlgTitle"><span class="num">${esc(t.id)}</span> · ${esc(t.title || '')}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+  openDialog(`<div class="dlg-h"><h2 id="dlgTitle">${esc(t.title || (TX[t.type] || {}).short || 'الحركة')}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
    <div class="dlg-f">
      ${canApprove ? `<button type="button" class="btn btn-primary" data-act="tx-approve" data-id="${esc(t.id)}">${ico('check', 18)} اعتماد الرصيد المعلّق</button>` : ''}
@@ -1655,20 +1654,20 @@ function openTxDetails(id) {
 async function reverseTx(id) {
   const t = DB.ledger.find(x => x.id === id); if (!t) return;
   closeDialog();
-  const ok = await askConfirm(`هتتسجل حركة جديدة بعكس ${t.id} بنفس المبلغ بالسالب، والحركة الأصلية هتفضل في الدفتر للمراجعة.`, 'سجّل الحركة العكسية', true);
+  const ok = await askConfirm(`هتتسجل حركة جديدة بعكس "${t.title || (TX[t.type] || {}).short || ''}" بنفس المبلغ بالسالب، والحركة الأصلية هتفضل في الدفتر للمراجعة.`, 'سجّل الحركة العكسية', true);
   if (!ok) return;
   const r = JSON.parse(JSON.stringify(t));
   r.id = nextTxId(); r.amount = -num(t.amount); r.date = todayISO(); r.reversalOf = t.id;
-  r.title = `عكس ${t.id} — ${t.title || ''}`; r.createdAt = new Date().toISOString();
+  r.title = `عكس: ${t.title || (TX[t.type] || {}).short || ''}`; r.createdAt = new Date().toISOString();
   delete r.approvals;
   DB.ledger.push(r);
   if (t.booking) { const b = DB.bookings.find(x => x.id === t.booking); if (b) b.cancelled = true; }
-  save(); refresh(); toast(`اتسجلت ${r.id} عكس ${t.id}`);
+  save(); refresh(); toast('اتسجلت الحركة العكسية');
 }
 function approveTx(id) {
   const t = DB.ledger.find(x => x.id === id); if (!t) return;
   t.approvedAt = todayISO(); save(); closeDialog(); refresh();
-  toast(`اتعتمد ${t.id} وبقى محسوب في النسبة`);
+  toast('اتعتمدت الحركة وبقت محسوبة في النسبة');
 }
 
 /* ---------- طلب تمويل ---------- */
@@ -2200,11 +2199,11 @@ function aiState() {
 function ledgerCSV() {
   const N = DB.settings.names;
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['الرقم', 'التاريخ', 'النوع', 'البند', 'الشريك', 'اتدفع منين', 'المبلغ', 'المرحلة', 'طلب التمويل', 'بند التشطيب', 'المستفيد', 'طريقة الدفع', 'ملاحظات', 'تصحيح لـ', 'الحالة'];
+  const head = ['التاريخ', 'النوع', 'البند', 'الشريك', 'اتدفع منين', 'المبلغ', 'المرحلة', 'بند التشطيب', 'المستفيد', 'طريقة الدفع', 'ملاحظات', 'الحالة'];
   const rows = DB.ledger.slice().sort((a, b) => byDateDesc(b, a)).map(t => [
-    t.id, t.date, (TX[t.type] || {}).short || t.type, t.title, t.partner ? N[t.partner] : '',
-    t.source ? (t.source === 'fund' ? 'الصندوق' : N[t.source]) : '', num(t.amount), t.phase ?? '', t.call || '',
-    t.boq ? ((DB.boq.find(b => b.id === t.boq) || {}).name || t.boq) : '', t.payee || '', t.method || '', t.note || '', t.reversalOf || '',
+    t.date, (TX[t.type] || {}).short || t.type, t.title, t.partner ? N[t.partner] : '',
+    t.source ? (t.source === 'fund' ? 'الصندوق' : N[t.source]) : '', num(t.amount), t.phase ?? '',
+    t.boq ? ((DB.boq.find(b => b.id === t.boq) || {}).name || t.boq) : '', t.payee || '', t.method || '', t.note || '',
     t.pending ? (t.approvedAt ? 'معلّق واتعتمد' : 'معلّق') : '',
   ].map(q).join(','));
   return '﻿' + [head.map(q).join(',')].concat(rows).join('\r\n');
