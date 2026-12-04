@@ -762,7 +762,6 @@ const FIELD_RULES = {
   payee: ['capex', 'opex', 'inkind'],
 };
 const NEEDS_APPROVAL = ['capex', 'inkind', 'withdraw', 'loan', 'settle', 'opex'];
-const NEEDS_DOC = ['deposit', 'capex', 'inkind', 'withdraw', 'opex', 'loan'];
 
 /* جدول الكميات — القسم 6 في البرومبت (link = الكمية بتيجي من التكعيب)
    الشقة هتتستلم على المحارة: المباني والمحارة مش بنود تشطيب */
@@ -1212,8 +1211,6 @@ function buildAlerts(R) {
   if (R.mBal < -0.5) out.push({ k: 'bad', h: `${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه — المهلة ${esc(DB.settings.graceDays)} يوم، وبعدها بيتخصم من نصيبه في الأرباح.` });
   const pend = DB.ledger.filter(t => t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !isReversed(t.id) && !t.reversalOf);
   if (pend.length) out.push({ k: '', h: `فيه ${pend.length} إيداع معلّق (${money(pend.reduce((a, t) => a + num(t.amount), 0))}) مش محسوب في النسب لحد ما يتعتمد.` });
-  const noDoc = DB.ledger.filter(t => NEEDS_DOC.includes(t.type) && !t.doc && !t.reversalOf && !isReversed(t.id));
-  if (noDoc.length) out.push({ k: '', h: `${noDoc.length} حركة من غير مستند: ${noDoc.slice(0, 4).map(t => `<span class="num">${esc(t.id)}</span>`).join('، ')}${noDoc.length > 4 ? '…' : ''}` });
   DB.phases.forEach(p => {
     const planned = num(p.planned), actual = R.phaseActual[p.id] || 0;
     if (planned > 0 && actual > planned * 1.1) out.push({ k: 'bad', h: `المرحلة ${p.id} (${esc(PHASES[p.id].n)}) عدّت ميزانيتها بـ ${pct((actual - planned) / planned * 100, 0)}.` });
@@ -1315,7 +1312,6 @@ function txBadges(t) {
   if (t.edits && t.edits.length) b.push('<span class="badge">معدّلة</span>');
   if (t.reversalOf) b.push(`<span class="badge">تصحيح ${esc(t.reversalOf)}</span>`);
   else if (isReversed(t.id)) b.push('<span class="badge">معكوسة</span>');
-  if (NEEDS_DOC.includes(t.type) && !t.doc && !t.reversalOf && !isReversed(t.id)) b.push('<span class="badge bad">بدون مستند</span>');
   return b.join('');
 }
 function txRow(t) {
@@ -1383,7 +1379,7 @@ function filteredLedger() {
   if (LF.partner) list = list.filter(t => t.partner === LF.partner || t.source === LF.partner);
   if (LF.phase !== '') list = list.filter(t => String(t.phase) === LF.phase);
   const q = LF.q.trim();
-  if (q) list = list.filter(t => [t.id, t.title, t.payee, t.doc, t.note, t.call].some(x => String(x || '').includes(q)));
+  if (q) list = list.filter(t => [t.id, t.title, t.payee, t.note, t.call].some(x => String(x || '').includes(q)));
   return list;
 }
 function renderTxList() {
@@ -1418,7 +1414,7 @@ RENDER.ledger = function () {
       <select class="inp" data-filter="type" aria-label="فلتر النوع">${opt('', 'كل الأنواع', !LF.type)}${Object.entries(TX).map(([k, v]) => opt(k, v.short, LF.type === k)).join('')}</select>
       <select class="inp" data-filter="partner" aria-label="فلتر الشريك">${opt('', 'كل الشركاء', !LF.partner)}${PARTNERS.map(k => opt(k, N[k], LF.partner === k)).join('')}</select>
       <select class="inp" data-filter="phase" aria-label="فلتر المرحلة">${opt('', 'كل المراحل', LF.phase === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, LF.phase === String(i))).join('')}</select>
-      <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: رقم، بند، مستند…" aria-label="بحث في الحركات">
+      <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: رقم، بند، ملاحظة…" aria-label="بحث في الحركات">
     </div>
     <div id="txList" class="mt"></div>
   </section>`;
@@ -1473,7 +1469,7 @@ function txFromForm(f) {
   const t = {
     type, date: E.namedItem('tdate').value, amount: num(E.namedItem('amount').value, 0),
     title: E.namedItem('title').value.trim(), method: E.namedItem('method').value,
-    doc: E.namedItem('doc').value.trim(), note: E.namedItem('note').value.trim(),
+    note: E.namedItem('note').value.trim(),
   };
   if (has('partner')) t.partner = E.namedItem('partner').value;
   if (has('source')) t.source = E.namedItem('source').value;
@@ -1599,12 +1595,11 @@ function openTxForm(preset, editId) {
         <label class="field" data-show="boq"><span class="lab">بند التشطيب</span><select class="inp" name="boq">${opt('', '— بدون —', !preset.boq)}${DB.boq.map(b => opt(b.id, b.name, preset.boq === b.id)).join('')}</select></label>
       </div></section>
 
-    <details class="tf-sec tf-det"${preset.title || preset.doc || preset.note || preset.payee ? ' open' : ''}><summary class="tf-h"><span class="tf-n"></span>تفاصيل إضافية <span class="opt">اختياري</span><span class="chev">${ico('chev', 16)}</span></summary>
+    <details class="tf-sec tf-det"${preset.title || preset.note || preset.payee ? ' open' : ''}><summary class="tf-h"><span class="tf-n"></span>تفاصيل إضافية <span class="opt">اختياري</span><span class="chev">${ico('chev', 16)}</span></summary>
       <div class="form-grid">
         <label class="field full"><span class="lab">الوصف</span><input class="inp" name="title" value="${esc(preset.title || '')}" placeholder="مثلًا: الدفعة الأولى للسباك"></label>
         <label class="field" data-show="payee"><span class="lab">اتدفع لمين؟</span><input class="inp" name="payee" value="${esc(preset.payee || '')}" placeholder="البائع، المقاول، المحل…"></label>
         <label class="field"><span class="lab">طريقة الدفع</span><select class="inp" name="method">${METHODS.map(m => opt(m, m, (preset.method || 'تحويل بنكي') === m)).join('')}</select></label>
-        <label class="field"><span class="lab">رقم المستند / الإيصال</span><input class="inp" name="doc" value="${esc(preset.doc || '')}" placeholder="فاتورة / إيصال / اسم الصورة"></label>
         <label class="field full"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2">${esc(preset.note || '')}</textarea></label>
       </div></details>
 
@@ -1664,7 +1659,6 @@ function openTxDetails(id) {
     boq ? ['بند التشطيب', esc(boq.name)] : null,
     t.payee ? ['المستفيد', esc(t.payee)] : null,
     ['طريقة الدفع', esc(t.method || '—')],
-    ['المستند', t.doc ? esc(t.doc) : '<span class="neg">بدون مستند</span>'],
     t.approvals && t.approvals.length ? ['الموافقات', t.approvals.map(k => esc(N[k])).join('، ')] : null,
     t.note ? ['ملاحظات', esc(t.note)] : null,
     t.pending && t.partner !== 'M' ? ['الحالة', t.approvedAt ? `اتعتمد ${fmtDate(t.approvedAt, true)}` : 'رصيد معلّق — مش محسوب في النسبة'] : null,
@@ -2235,11 +2229,11 @@ function aiState() {
 function ledgerCSV() {
   const N = DB.settings.names;
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['الرقم', 'التاريخ', 'النوع', 'البند', 'الشريك', 'اتدفع منين', 'المبلغ', 'المرحلة', 'طلب التمويل', 'بند التشطيب', 'المستفيد', 'طريقة الدفع', 'المستند', 'ملاحظات', 'تصحيح لـ', 'الحالة'];
+  const head = ['الرقم', 'التاريخ', 'النوع', 'البند', 'الشريك', 'اتدفع منين', 'المبلغ', 'المرحلة', 'طلب التمويل', 'بند التشطيب', 'المستفيد', 'طريقة الدفع', 'ملاحظات', 'تصحيح لـ', 'الحالة'];
   const rows = DB.ledger.slice().sort((a, b) => byDateDesc(b, a)).map(t => [
     t.id, t.date, (TX[t.type] || {}).short || t.type, t.title, t.partner ? N[t.partner] : '',
     t.source ? (t.source === 'fund' ? 'الصندوق' : N[t.source]) : '', num(t.amount), t.phase ?? '', t.call || '',
-    t.boq ? ((DB.boq.find(b => b.id === t.boq) || {}).name || t.boq) : '', t.payee || '', t.method || '', t.doc || '', t.note || '', t.reversalOf || '',
+    t.boq ? ((DB.boq.find(b => b.id === t.boq) || {}).name || t.boq) : '', t.payee || '', t.method || '', t.note || '', t.reversalOf || '',
     t.pending ? (t.approvedAt ? 'معلّق واتعتمد' : 'معلّق') : '',
   ].map(q).join(','));
   return '﻿' + [head.map(q).join(',')].concat(rows).join('\r\n');
