@@ -483,6 +483,7 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .tt-d{font-size:12px;color:var(--muted);line-height:1.5}
 .tt.on{border-color:var(--tk);background:var(--ts);box-shadow:0 0 0 3px var(--ts)}
 .tt.on::after{content:'✓';position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--tk);color:#04140f;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.tt-grid>.tt:last-child:nth-child(odd){grid-column:1/-1}
 .tt-grid.sm{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
 .tt-grid.sm .tt{min-height:0;flex-direction:row;align-items:center;gap:10px;padding:10px}
 .tt-grid.sm .tt-d{display:none}
@@ -724,7 +725,7 @@ const DEFAULT_NAMES = { M: 'مصطفى', S: 'صابر', A: 'أحمد' };
 const METHODS = ['تحويل بنكي', 'InstaPay', 'محفظة إلكترونية', 'شيك', 'كاش'];
 
 const PHASES = [
-  { n: 'تأسيس الشراكة', docs: ['اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'فتح الصندوق المشترك', 'تحديد أمين الصندوق', 'جروب واحد لتوثيق الإيصالات'] },
+  { n: 'تأسيس الشراكة', docs: ['اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'جروب واحد لتوثيق الإيصالات'] },
   { n: 'البحث ودراسة الجدوى', docs: ['لائحة العمارة أو الكمباوند بتسمح بالإيجار القصير', 'دراسة جدوى مبدئية'] },
   { n: 'الفحص القانوني والفني', docs: ['سند ملكية البائع وتسلسل الملكية', 'رخصة المبنى ومطابقة الدور', 'موقف التصالح', 'شهادة عدم وجود رهن أو حجز', 'آخر إيصالات الكهرباء والمياه والغاز', 'مستحقات اتحاد الشاغلين', 'تقرير معاينة مهندس'] },
   { n: 'العربون', docs: ['إيصال أو اتفاق مبدئي مكتوب بشرط رد العربون', 'التحويل باسم المالك المسجل (العربون باسم أحمد)'] },
@@ -756,7 +757,7 @@ const FIELD_RULES = {
   partner: ['deposit', 'inkind', 'withdraw', 'settle', 'loan', 'loan_repay', 'adv_repay', 'distribution'],
   source: ['capex', 'opex'],
   dir: ['settle'],
-  call: ['deposit'],
+  call: [],
   phase: ['capex', 'inkind'],
   boq: ['capex', 'inkind'],
   payee: ['capex', 'opex', 'inkind'],
@@ -869,15 +870,10 @@ function demoState() {
   s.demo = true;
   s.phases = makePhases(3, 4);
   s.phases[3].planned = 200000;
-  s.calls = [
-    { id: 'CC-01', date: '2026-11-26', amount: 200000, purpose: 'العربون', phase: 3, mReq: 100000, sideReq: 100000 },
-    { id: 'CC-02', date: '2026-11-29', amount: 100000, purpose: 'دفعة العقد', phase: 4, mReq: 0, sideReq: 100000 },
-  ];
   s.ledger = [
-    { id: 'TX-0001', date: '2026-11-27', type: 'deposit', partner: 'A', amount: 20000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'InstaPay', doc: '', note: '' },
-    { id: 'TX-0002', date: '2026-11-27', type: 'deposit', partner: 'S', amount: 30000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'تحويل بنكي', doc: 'إشعار تحويل 0427', note: '' },
-    { id: 'TX-0003', date: '2026-11-27', type: 'deposit', partner: 'M', amount: 150000, phase: 3, call: 'CC-01', title: 'إيداع لطلب تمويل العربون', method: 'تحويل بنكي', doc: 'إشعار تحويل 0428', note: 'دفع 50,000 زيادة عن نصه — بقت رصيد دائن له' },
-    { id: 'TX-0004', date: '2026-11-28', type: 'capex', source: 'fund', amount: 200000, phase: 3, title: 'دفع العربون للبائع', payee: 'البائع', method: 'تحويل بنكي', doc: 'إيصال عربون موقّع', note: '', approvals: ['M', 'S', 'A'] },
+    { id: 'TX-0001', date: '2026-11-27', type: 'capex', source: 'A', amount: 20000, phase: 3, title: 'جزء من العربون', payee: 'البائع', method: 'InstaPay', note: '', approvals: ['M', 'S', 'A'] },
+    { id: 'TX-0002', date: '2026-11-27', type: 'capex', source: 'S', amount: 30000, phase: 3, title: 'جزء من العربون', payee: 'البائع', method: 'تحويل بنكي', note: '', approvals: ['M', 'S', 'A'] },
+    { id: 'TX-0003', date: '2026-11-27', type: 'capex', source: 'M', amount: 150000, phase: 3, title: 'جزء من العربون', payee: 'البائع', method: 'تحويل بنكي', note: 'دفع 50,000 زيادة عن نصه — بقت رصيد دائن له', approvals: ['M', 'S', 'A'] },
   ];
   s.takeoff.spaces = makeSpaces(true);
   return s;
@@ -892,7 +888,7 @@ function normalize(d) {
   out.phases.forEach((p, i) => { p.id = i; if (!Array.isArray(p.docs)) p.docs = b.phases[i].docs; if (!PH_STATUS[p.status]) p.status = 'todo'; });
   const DOC_RENAMES = {'عقد شراكة مكتوب وموقّع': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'عقد شراكة مكتوب وموقّع: الورق والملكية باسم أحمد وهو المتصرف': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'التحويل باسم المالك المسجل': 'التحويل باسم المالك المسجل (العربون باسم أحمد)', 'عقد ابتدائي مراجَع من محامي': 'عقد ابتدائي باسم أحمد مراجَع من محامي', 'مستند التسجيل أو صحة التوقيع': 'مستند التسجيل أو صحة التوقيع باسم أحمد', 'نقل العدادات': 'نقل العدادات باسم أحمد'};
   out.phases.forEach(p => p.docs.forEach(x => { if (x && DOC_RENAMES[x.t]) x.t = DOC_RENAMES[x.t]; }));
-  const DOC_DROP = ['إقرار ملكية موقّع للشركاء', 'إقرار موقّع من أحمد بحصص الشركاء في الشقة (ورقة ضد)'];
+  const DOC_DROP = ['فتح الصندوق المشترك', 'تحديد أمين الصندوق', 'إقرار ملكية موقّع للشركاء', 'إقرار موقّع من أحمد بحصص الشركاء في الشقة (ورقة ضد)'];
   out.phases.forEach(p => { p.docs = p.docs.filter(x => !(x && DOC_DROP.includes(x.t))); });
   if (!Array.isArray(out.migs)) out.migs = [];
   if (!out.migs.includes('plaster-delivery')) {
@@ -1209,24 +1205,14 @@ function demoBanner() {
 function buildAlerts(R) {
   const N = DB.settings.names, out = [];
   if (R.mBal < -0.5) out.push({ k: 'bad', h: `${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه — المهلة ${esc(DB.settings.graceDays)} يوم، وبعدها بيتخصم من نصيبه في الأرباح.` });
-  const pend = DB.ledger.filter(t => t.type === 'deposit' && t.pending && !t.approvedAt && t.partner !== 'M' && !isReversed(t.id) && !t.reversalOf);
-  if (pend.length) out.push({ k: '', h: `فيه ${pend.length} إيداع معلّق (${money(pend.reduce((a, t) => a + num(t.amount), 0))}) مش محسوب في النسب لحد ما يتعتمد.` });
   DB.phases.forEach(p => {
     const planned = num(p.planned), actual = R.phaseActual[p.id] || 0;
     if (planned > 0 && actual > planned * 1.1) out.push({ k: 'bad', h: `المرحلة ${p.id} (${esc(PHASES[p.id].n)}) عدّت ميزانيتها بـ ${pct((actual - planned) / planned * 100, 0)}.` });
   });
-  if (R.fund < -0.5) out.push({ k: 'bad', h: `رصيد الصندوق بالسالب (${money(R.fund)}) — فيه صرف متسجل قبل الإيداع بتاعه.` });
   return out;
 }
 function nextLine(R, cur) {
   const N = DB.settings.names;
-  const open = DB.calls.find(c => !callInfo(c).done);
-  if (open) {
-    const i = callInfo(open);
-    let s = `الجاي: طلب تمويل <span class="num">${esc(open.id)}</span> بـ ${money(open.amount)} لـ${esc(open.purpose)} — مطلوب من ${esc(N.M)} ${money(Math.max(0, num(open.mReq) - i.mPaid))} ومن ${esc(N.S)} + ${esc(N.A)} ${money(Math.max(0, num(open.sideReq) - i.sidePaid))}.`;
-    if (num(open.mReq) < num(open.amount) / 2 - 0.5) s += ` نص ${esc(N.M)} اتخصم من رصيده الدائن.`;
-    return s;
-  }
   const miss = cur.docs.find(d => !d.done);
   if (miss) return `الجاي في المرحلة ${cur.id}: ${esc(miss.t)}.`;
   return `كل مستندات المرحلة ${cur.id} كاملة.`;
@@ -1239,7 +1225,7 @@ function ownershipCard(R) {
       <div class="track"><div class="fill" style="width:${R.shares[k].toFixed(2)}%;background:${PCOL[k]}"></div></div>
     </div>`).join('');
   let bal = '';
-  if (R.mBal > 0.5) bal = `<div class="well sm mt">${esc(N.M)} دائن بـ ${money(R.mBal)} — على النص التاني ${money(R.sideOwes)} — ومغطى بالصندوق ${money(R.covered)}</div>`;
+  if (R.mBal > 0.5) bal = `<div class="well sm mt">${esc(N.M)} دائن بـ ${money(R.mBal)} — على ${esc(N.S)} و${esc(N.A)} ${money(R.sideOwes)}</div>`;
   else if (R.mBal < -0.5) bal = `<div class="well bad sm mt">${esc(N.M)} عليه ${money(-R.mBal)} عشان يكمّل نصه</div>`;
   return `<section class="card"><div class="card-h"><h2>نسب الملكية</h2><span class="badge">${esc(N.S)} و${esc(N.A)} حسب المساهمة</span></div><div class="stack" style="gap:12px">${rows}</div>${bal}</section>`;
 }
@@ -1276,7 +1262,7 @@ function settleCard(R) {
     return `<div class="well sm mt-s bal-row"><span><b>${esc(from)}</b> يدفع لـ<b>${esc(to)}</b> ${money(x.amount)}</span><button type="button" class="btn btn-primary btn-sm" data-act="settle-quick" data-p="${x.p}" data-dir="${x.dir}" data-amt="${x.amount}">${ico('check', 16)} سجّل التسوية</button></div>`;
   }).join('');
   let extra = '';
-  if (R.mBal > 0.5 && R.mBal - sum > 0.5) extra = `<p class="hint mt-s">باقي ${money(R.mBal - sum)} من رصيد ${esc(N.M)} موجود كاش في الصندوق — يتسحب له أو يتساب للمصاريف الجاية.</p>`;
+  if (R.mBal > 0.5 && R.mBal - sum > 0.5) extra = `<p class="hint mt-s">باقي ${money(R.mBal - sum)} من رصيد ${esc(N.M)} فاضل له — يتخصم من نصه في المصاريف الجاية.</p>`;
   const body = lines || `<div class="well sm mt-s">مفيش فلوس مطلوبة من حد لحد دلوقتي.</div>`;
   return `<section class="card"><div class="card-h"><h2>${ico('scale', 18)} تسوية الأرصدة</h2><span class="badge">بتتحدث مع كل حركة</span></div>
     <div class="grid g3 tight">${rows}</div>
@@ -1307,8 +1293,6 @@ function txDisplay(t) {
 }
 function txBadges(t) {
   const b = [];
-  if (t.type === 'deposit' && t.pending && t.partner !== 'M') b.push(t.approvedAt ? '<span class="badge ok">اتعتمد</span>' : '<span class="badge warn">معلّق</span>');
-  if (t.call) b.push(`<span class="badge num">${esc(t.call)}</span>`);
   if (t.edits && t.edits.length) b.push('<span class="badge">معدّلة</span>');
   if (t.reversalOf) b.push(`<span class="badge">تصحيح ${esc(t.reversalOf)}</span>`);
   else if (isReversed(t.id)) b.push('<span class="badge">معكوسة</span>');
@@ -1350,7 +1334,7 @@ RENDER.home = function () {
   ${al.length ? `<div class="alerts">${al.map(a => `<div class="alert ${a.k}">${ico(a.k === 'ok' ? 'check' : 'alert', 18)}<div>${a.h}</div></div>`).join('')}</div>` : ''}
   <div class="grid g4 kpis">
     ${kpi('إجمالي التكلفة', money(R.C), 'مدفوع فعلًا على الشقة (C)')}
-    ${kpi('رصيد الصندوق', money(R.fund), R.pendingTotal > 0.5 ? `منه ${fmt(R.pendingTotal)} ج رصيد معلّق` : 'الكاش المتاح دلوقتي')}
+    ${kpi('اللي دفعه ' + esc(N.M), money(R.contrib.M), `نصه المطلوب ${fmt(R.C / 2)} ج`)}
     ${kpi('رصيد ' + esc(N.M), money(R.mBal, true), R.mBal > 0.5 ? 'دائن له' : R.mBal < -0.5 ? 'مدين — مطلوب منه' : 'متوازن', R.mBal > 0.5 ? 'pos' : R.mBal < -0.5 ? 'neg' : '')}
     ${kpi('النص التاني', money(R.sideBal, true), `على ${esc(N.S)} + ${esc(N.A)}`, R.sideBal > 0.5 ? 'pos' : R.sideBal < -0.5 ? 'neg' : '')}
   </div>
@@ -1363,7 +1347,7 @@ RENDER.home = function () {
   <div class="mt">${settleCard(R)}</div>
   <div class="grid g-home mt">
     <section class="card"><div class="card-h"><h2>آخر الحركات</h2><a class="btn btn-ghost btn-sm" href="#ledger">الدفتر كله</a></div>
-      ${last.length ? `<div class="txs">${last.map(txRow).join('')}</div>` : emptyState('لسه مفيش حركات. ابدأ بأول إيداع في الصندوق.', 'new-tx', 'سجّل أول حركة')}
+      ${last.length ? `<div class="txs">${last.map(txRow).join('')}</div>` : emptyState('لسه مفيش حركات. سجّل أول مبلغ اتدفع على الشقة.', 'new-tx', 'سجّل أول حركة')}
     </section>
     <div class="stack">${takeoffMini()}</div>
   </div>`;
@@ -1400,18 +1384,14 @@ function callRow(c) {
 }
 RENDER.ledger = function () {
   const N = DB.settings.names;
-  const open = DB.calls.filter(c => !callInfo(c).done), done = DB.calls.length - open.length;
   $('#v-ledger').innerHTML = `
   <div class="page-h"><div><h1>دفتر الحركات</h1><p class="sub">كل جنيه متسجل هنا. مفيش حذف — أي غلط بيتصلح بحركة عكسية.</p></div>
-    <div class="btn-row"><button type="button" class="btn btn-gold" data-act="new-call">${ico('wallet', 18)} طلب تمويل</button><button type="button" class="btn btn-primary" data-act="new-tx">${ico('plus', 18)} سجّل حركة</button></div></div>
-  <section class="card"><div class="card-h"><h2>طلبات التمويل</h2>${done ? `<span class="badge ok">${done} مكتمل</span>` : ''}</div>
-    ${open.length ? `<div class="calls">${open.map(callRow).join('')}</div>` : `<p class="sub">مفيش طلبات مفتوحة. طلب التمويل بيحسب المطلوب من ${esc(N.M)} ومن ${esc(N.S)} + ${esc(N.A)} قبل أي دفعة كبيرة، وبيخصم رصيد ${esc(N.M)} الدائن لوحده.</p>`}
-  </section>
-  <section class="card mt">
+    <div class="btn-row"><button type="button" class="btn btn-primary" data-act="new-tx">${ico('plus', 18)} سجّل حركة</button></div></div>
+  <section class="card">
     <div class="card-h"><h2>الحركات <span class="badge" id="txCount">0</span></h2>
       <div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" data-act="export-csv">${ico('download', 16)} CSV</button></div></div>
     <div class="filters">
-      <select class="inp" data-filter="type" aria-label="فلتر النوع">${opt('', 'كل الأنواع', !LF.type)}${Object.entries(TX).map(([k, v]) => opt(k, v.short, LF.type === k)).join('')}</select>
+      <select class="inp" data-filter="type" aria-label="فلتر النوع">${opt('', 'كل الأنواع', !LF.type)}${Object.entries(TX).filter(([k]) => !TX_OLD.includes(k) || DB.ledger.some(t => t.type === k)).map(([k, v]) => opt(k, v.short, LF.type === k)).join('')}</select>
       <select class="inp" data-filter="partner" aria-label="فلتر الشريك">${opt('', 'كل الشركاء', !LF.partner)}${PARTNERS.map(k => opt(k, N[k], LF.partner === k)).join('')}</select>
       <select class="inp" data-filter="phase" aria-label="فلتر المرحلة">${opt('', 'كل المراحل', LF.phase === '')}${PHASES.map((p, i) => opt(i, `${i} · ${p.n}`, LF.phase === String(i))).join('')}</select>
       <input class="inp" data-filter="q" value="${esc(LF.q)}" placeholder="بحث: رقم، بند، ملاحظة…" aria-label="بحث في الحركات">
@@ -1437,9 +1417,10 @@ const TXM = {
   adv_repay: { t: 'رد سلفة تشغيل', d: 'رجّعنا للشريك اللي دفعه', i: 'refresh', c: '#fb923c' },
   distribution: { t: 'توزيع أرباح', d: 'نصيب شريك من الأرباح', i: 'users', c: '#f472b6' },
 };
-const TX_MAIN = ['deposit', 'capex', 'settle', 'withdraw'];
+const TX_MAIN = ['capex', 'inkind', 'settle'];
+const TX_OLD = ['deposit', 'withdraw', 'loan', 'loan_repay']; // أنواع قديمة كانت بتعدّي على الصندوق — بتظهر بس وانت بتعدّل حركة قديمة
 const P_ORDER = ['A', 'S', 'M'];
-const FUND_COL = '#2dd4bf';
+const FUND_COL = '#94a3b8';
 function txTypeTitle(k, N) { return k === 'settle' ? 'تسوية مع ' + N.M : TXM[k].t; }
 function txWho(type) {
   return { deposit: 'مين اللي حط الفلوس؟', withdraw: 'مين اللي سحب؟', settle: 'مين بيتسوّى؟', inkind: 'مين اللي ساهم؟', loan: 'مين اللي سلّف؟', loan_repay: 'بنرجّع لمين؟', adv_repay: 'بنرجّع لمين؟', distribution: 'الأرباح لمين؟' }[type] || 'مين؟';
@@ -1450,16 +1431,16 @@ function txHelp(type, t, N) {
     case 'deposit': return isM
       ? `${N.M} نسبته ثابتة 50% — الفلوس دي بتتسجل رصيد مستحق له، مش زيادة في نسبته.`
       : t.pending ? `رصيد معلّق: مش هيغيّر نسبة ${P} لحد ما يتعتمد.` : `بتزوّد مساهمة ${P}، فنسبته من الـ50% بتاعة ${N.S} و${N.A} هتزيد.`;
-    case 'capex': return t.source === 'fund' ? 'بيتخصم من الصندوق ويزوّد تكلفة الشقة — النسب مابتتغيرش.' : `${N[t.source] || ''} دفع من جيبه: بيزوّد تكلفة الشقة وبيتحسب مساهمة ليه.`;
-    case 'settle': return 'تحويل مباشر بين شريك ومصطفى لتسوية الأرصدة — مابيغيّرش الصندوق ولا تكلفة الشقة.';
+    case 'capex': return t.source === 'fund' ? 'حركة قديمة من الصندوق — اختار مين اللي دفع.' : `${N[t.source] || ''} دفع من جيبه: بيزوّد تكلفة الشقة وبيتحسب مساهمة ليه.`;
+    case 'settle': return 'تحويل مباشر بين شريك ومصطفى لتسوية الأرصدة — مابيغيّرش تكلفة الشقة.';
     case 'withdraw': return `بيقلّل الصندوق ومساهمة ${P}${isM ? '' : '، فنسبته هتقل'}.`;
     case 'inkind': return `${P} جاب حاجة للشقة من عنده: بتزوّد التكلفة وبتتحسب مساهمة ليه.`;
     case 'loan': return 'فلوس داخلة الصندوق كدين على المشروع — مابتغيّرش النسب.';
     case 'loan_repay': return 'الصندوق بيرجّع جزء من القرض للشريك — مابتغيّرش النسب.';
-    case 'income': return 'فلوس داخلة الصندوق من الإيجار.';
-    case 'opex': return t.source === 'fund' ? 'مصروف تشغيل من الصندوق.' : `${N[t.source] || ''} دفعه من جيبه — بيتسجل سلفة ليه تترد من الصندوق.`;
-    case 'adv_repay': return 'الصندوق بيرجّع للشريك سلفة التشغيل اللي دفعها.';
-    case 'distribution': return 'صرف أرباح لشريك من الصندوق.';
+    case 'income': return 'فلوس دخلت من الإيجار.';
+    case 'opex': return t.source === 'fund' ? 'حركة قديمة من الصندوق — اختار مين اللي دفع.' : `${N[t.source] || ''} دفعه من جيبه — بيتسجل سلفة ليه تترد من الإيراد.`;
+    case 'adv_repay': return 'بنرجّع للشريك سلفة التشغيل اللي دفعها من الإيراد.';
+    case 'distribution': return 'صرف أرباح لشريك من الإيراد.';
   }
   return '';
 }
@@ -1486,7 +1467,7 @@ function validateTx(t) {
   if (!(t.amount > 0)) return 'اكتب مبلغ أكبر من صفر.';
   if (!t.date) return 'اختار التاريخ.';
   if (FIELD_RULES.partner.includes(t.type) && !PARTNERS.includes(t.partner)) return 'اختار الشريك.';
-  if (FIELD_RULES.source.includes(t.type) && t.source !== 'fund' && !PARTNERS.includes(t.source)) return 'اختار الفلوس اتدفعت منين.';
+  if (FIELD_RULES.source.includes(t.type) && !PARTNERS.includes(t.source)) return 'اختار مين اللي دفع.';
   if (t.type === 'settle' && !['S', 'A'].includes(t.partner)) return `التسوية بتكون بين ${N.M} وواحد من ${N.S} أو ${N.A}.`;
   if (needsApproval(t) && !approvalsOk(t.approvals)) return `المبلغ فوق حد الصرف — علّم على موافقة ${N.M} + واحد من ${N.S} أو ${N.A}.`;
   return '';
@@ -1501,10 +1482,8 @@ function txPreview(t, editId) {
   add('نسبة ' + esc(N.S), b.shares.S, a.shares.S, v => pct(v));
   add(`رصيد ${esc(N.M)} (له + / عليه −)`, b.mBal, a.mBal, m);
   add(`رصيد ${esc(N.S)} + ${esc(N.A)}`, b.sideBal, a.sideBal, m);
-  add('الصندوق', b.fund, a.fund, v => money(v));
   add('تكلفة الشقة', b.C, a.C, v => money(v));
   const warns = [];
-  if (a.fund < -0.5) warns.push(`الصندوق هيبقى بالسالب (${plainMoney(a.fund)} ج) — سجّل الإيداع الأول قبل الصرف.`);
   PARTNERS.forEach(k => { if (a.contrib[k] < -0.5 && b.contrib[k] >= -0.5) warns.push(`مساهمة ${esc(N[k])} هتبقى بالسالب — المبلغ أكبر من اللي دفعه.`); });
   return `<div class="tf-pv"><div class="tf-pv-h">${ico('chart', 16)} النتيجة بعد الحفظ</div>
     ${rows.join('') || '<p class="hint">الحركة دي مش هتغيّر النسب ولا الأرصدة.</p>'}
@@ -1520,7 +1499,7 @@ function txPill(name, v, label, color, on) {
 function txFormSync(f) {
   const E = f.elements, N = DB.settings.names;
   let type = E.namedItem('ttype').value;
-  if (!TXM[type]) { type = 'deposit'; E.namedItem('ttype').value = type; }
+  if (!TXM[type]) { type = 'capex'; E.namedItem('ttype').value = type; }
   f.style.setProperty('--tc', TXM[type].c); f.style.setProperty('--tcs', soft(TXM[type].c, .14));
   $$('[data-show]', f).forEach(el => el.classList.toggle('hidden', !FIELD_RULES[el.dataset.show].includes(type)));
   if (FIELD_RULES.boq.includes(type)) $('[data-show="boq"]', f).classList.toggle('hidden', E.namedItem('phase').value !== '7');
@@ -1530,7 +1509,7 @@ function txFormSync(f) {
   if (type === 'settle' && E.namedItem('partner').value === 'M') E.namedItem('partner').value = 'S';
   // الرصيد المعلّق مالوش معنى لمصطفى
   const pendOpt = $('select[name="call"] option[value="__pending"]', f);
-  if (pendOpt) { pendOpt.disabled = E.namedItem('partner').value === 'M'; if (pendOpt.disabled && E.namedItem('call').value === '__pending') E.namedItem('call').value = '__direct'; }
+  if (pendOpt && E.namedItem('call')) { pendOpt.disabled = E.namedItem('partner').value === 'M'; if (pendOpt.disabled && E.namedItem('call').value === '__pending') E.namedItem('call').value = '__direct'; }
   $$('input[type="radio"]', f).forEach(r => { const l = r.closest('.tt,.pl,.dir'); if (l) l.classList.toggle('on', r.checked); });
   const P = N[E.namedItem('partner').value] || '';
   $('#whoLab', f).textContent = txWho(type);
@@ -1551,29 +1530,27 @@ function txFormSync(f) {
 function openTxForm(preset, editId) {
   preset = preset || {};
   const N = DB.settings.names;
-  const openCalls = DB.calls.filter(c => !callInfo(c).done);
-  const callList = openCalls.concat(preset.call && !openCalls.some(c => c.id === preset.call) ? DB.calls.filter(c => c.id === preset.call) : []);
-  const type = TXM[preset.type] ? preset.type : 'deposit';
+  const type = TXM[preset.type] ? preset.type : 'capex';
   const ph = preset.phase !== undefined && preset.phase !== '' ? Number(preset.phase) : (editId ? '' : currentPhase().id);
-  const callSel = preset.pending ? '__pending' : (preset.call || '__direct');
   const partner = PARTNERS.includes(preset.partner) ? preset.partner : 'A';
-  const source = preset.source === 'fund' || PARTNERS.includes(preset.source) ? preset.source : 'fund';
+  const source = PARTNERS.includes(preset.source) ? preset.source : (preset.source === 'fund' ? '' : 'A');
   const dlgT = editId ? `تعديل الحركة ${editId}` : 'سجّل حركة جديدة';
-  const others = Object.keys(TXM).filter(k => !TX_MAIN.includes(k));
+  const main = TX_MAIN.concat(TX_OLD.includes(type) ? [type] : []);
+  const others = Object.keys(TXM).filter(k => !TX_MAIN.includes(k) && !TX_OLD.includes(k));
   openDialog(`<form id="txForm" class="txf" novalidate>
    <div class="dlg-h"><h2 id="dlgTitle">${esc(dlgT)}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
    <div class="dlg-b">
     <section class="tf-sec"><div class="tf-h"><span class="tf-n">1</span>إيه اللي حصل؟</div>
-      <div class="tt-grid" role="radiogroup" aria-label="نوع الحركة">${TX_MAIN.map(k => txTile(k, type, N)).join('')}</div>
-      <details class="tf-more"${TX_MAIN.includes(type) ? '' : ' open'}><summary>أنواع تانية: قرض، إيراد، تشغيل، أرباح…</summary>
+      <div class="tt-grid" role="radiogroup" aria-label="نوع الحركة">${main.map(k => txTile(k, type, N)).join('')}</div>
+      <details class="tf-more"${main.includes(type) ? '' : ' open'}><summary>أنواع تانية: إيراد، تشغيل، أرباح…</summary>
         <div class="tt-grid sm" role="radiogroup" aria-label="أنواع تانية">${others.map(k => txTile(k, type, N)).join('')}</div></details>
       <p class="tf-help" id="tfHelp"></p></section>
 
     <section class="tf-sec" data-show="partner"><div class="tf-h"><span class="tf-n"></span><span id="whoLab">مين؟</span></div>
       <div class="pl-row" role="radiogroup" aria-label="الشريك">${P_ORDER.map(k => txPill('partner', k, N[k], PCOL[k], partner === k)).join('')}</div></section>
 
-    <section class="tf-sec" data-show="source"><div class="tf-h"><span class="tf-n"></span>اتدفع منين؟</div>
-      <div class="pl-row" role="radiogroup" aria-label="مصدر الفلوس">${txPill('source', 'fund', 'من الصندوق', FUND_COL, source === 'fund')}${P_ORDER.map(k => txPill('source', k, 'من جيب ' + N[k], PCOL[k], source === k)).join('')}</div></section>
+    <section class="tf-sec" data-show="source"><div class="tf-h"><span class="tf-n"></span>مين اللي دفع؟</div>
+      <div class="pl-row" role="radiogroup" aria-label="مين اللي دفع">${P_ORDER.map(k => txPill('source', k, N[k], PCOL[k], source === k)).join('')}</div></section>
 
     <section class="tf-sec" data-show="dir"><div class="tf-h"><span class="tf-n"></span>مين بيدفع لمين؟</div>
       <div class="dir-grid" role="radiogroup" aria-label="اتجاه التسوية">
@@ -1585,9 +1562,6 @@ function openTxForm(preset, editId) {
       <div class="amt-wrap"><input class="inp amt" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="المبلغ بالجنيه" value="${preset.amount ? esc(preset.amount) : ''}"><span class="amt-cur">جنيه</span></div>
       <div class="amt-read" id="amtRead"></div>
       <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="tdate" value="${esc(preset.date || todayISO())}"></label></section>
-
-    <section class="tf-sec" data-show="call"><div class="tf-h"><span class="tf-n"></span>الإيداع ده لإيه؟</div>
-      <select class="inp" name="call" aria-label="الإيداع ده لإيه">${opt('__direct', 'إضافة عامة — بتتحسب في النسبة فورًا', callSel === '__direct')}${callList.map(c => opt(c.id, `لطلب تمويل ${c.id} · ${c.purpose} (باقي ${fmt(callInfo(c).remaining)} ج)`, callSel === c.id)).join('')}${opt('__pending', 'زيادة عن المطلوب — رصيد معلّق لحد الاعتماد', callSel === '__pending')}</select></section>
 
     <section class="tf-sec" data-show="phase"><div class="tf-h"><span class="tf-n"></span>اتصرف على إيه؟</div>
       <div class="form-grid">
@@ -2070,7 +2044,7 @@ function closingView(mk) {
   return `<div class="card-h"><h2>إقفال شهر ${fmtMonth(mk)}</h2><span class="badge">النسب يوم ${fmtDate(P.closeDate, true)}</span></div>
     <table class="mini">
       ${line('1.', 'صافي الـ payouts اللي نزلت', money(P.st.payouts))}
-      ${line('2.', '− مصاريف التشغيل من الصندوق', money(-P.st.opexFund), 'neg')}
+      ${line('2.', '− مصاريف التشغيل المدفوعة من الإيراد', money(-P.st.opexFund), 'neg')}
       ${P.advTotal > 0.5 ? line('', '− رد السلف لأصحابها', `${money(-P.advTotal)} <span class="muted sm">(${PARTNERS.filter(k => P.adv[k] > 0.5).map(k => `${esc(N[k])} ${fmt(P.adv[k])}`).join('، ')})</span>`, 'neg') : ''}
       ${line('3.', `− احتياطي الصيانة (${pct(DB.settings.reservePct, 1)})`, money(-P.reserve), 'neg')}
       ${line('4.', '− سداد قروض الشركاء', money(-P.loanRepay), 'neg')}
@@ -2121,7 +2095,7 @@ RENDER.airbnb = function () {
       ${kpi('متوسط سعر الليلة (ADR)', money(st.adr), 'الإيراد ÷ الليالي')}
       ${kpi('الإيراد لكل ليلة متاحة', money(st.revpar), 'RevPAR = الإيراد ÷ أيام الشهر')}
       ${kpi('صافي الـ payouts', money(st.payouts), 'اللي نزل فعلًا في الشهر')}
-      ${kpi('مصاريف التشغيل', money(st.opexAll), st.opexAll - st.opexFund > 0.5 ? `منها ${fmt(st.opexAll - st.opexFund)} ج سلف من الشركاء` : 'من الصندوق')}
+      ${kpi('مصاريف التشغيل', money(st.opexAll), st.opexAll - st.opexFund > 0.5 ? `منها ${fmt(st.opexAll - st.opexFund)} ج سلف من الشركاء` : 'من الإيراد')}
     </div>
     <div class="mt">${bookingsTable(st.list)}</div></section>
   <section class="card mt">${closed ? closedView(closed) : closingView(mk)}</section>
@@ -2156,7 +2130,7 @@ function openBookingForm() {
      <label class="field"><span class="lab">عمولة Airbnb من تقرير الـ payout (ج)</span><input class="inp n" name="fee" inputmode="decimal" placeholder="0"></label>
      <label class="field"><span class="lab">صافي الـ payout (ج)</span><input class="inp n" name="payout" inputmode="decimal" placeholder="0"></label>
      <label class="field"><span class="lab">تاريخ نزول الـ payout</span><input class="inp" type="date" name="payoutDate"></label>
-     <label class="field"><span class="lab">نزل في حساب مين</span><input class="inp" name="account" placeholder="حساب الصندوق / اسم الشريك"></label>
+     <label class="field"><span class="lab">نزل في حساب مين</span><input class="inp" name="account" placeholder="اسم الشريك / الحساب"></label>
    </div><div class="well sm" id="bkInfo">الصافي بيتحسب لوحده: الليالي × السعر + النظافة − العمولة، وتقدر تعدّله على حسب تقرير Airbnb.</div><p class="err" id="bkErr" role="alert"></p></div>
    <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} حفظ الحجز</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div>
   </form>`, 'حجز جديد');
@@ -2195,15 +2169,12 @@ function openBookingForm() {
 let REP_P = 'M';
 function aptSummary() {
   const R = compute(), N = DB.settings.names, cur = currentPhase();
-  const open = DB.calls.find(c => !callInfo(c).done);
-  const bal = R.mBal > 0.5 ? `⚖️ ${N.M} دائن بـ ${fmt(R.mBal)} ج — على النص التاني ${fmt(R.sideOwes)} ج` : R.mBal < -0.5 ? `⚖️ ${N.M} عليه ${fmt(-R.mBal)} ج عشان يكمّل نصه` : `⚖️ الأرصدة متوازنة`;
+  const bal = R.mBal > 0.5 ? `⚖️ ${N.M} دائن بـ ${fmt(R.mBal)} ج — على ${N.S} و${N.A} ${fmt(R.sideOwes)} ج` : R.mBal < -0.5 ? `⚖️ ${N.M} عليه ${fmt(-R.mBal)} ج عشان يكمّل نصه` : `⚖️ الأرصدة متوازنة`;
   let next = '';
-  if (open) { const i = callInfo(open); next = `\n📌 *الجاي:* طلب تمويل ${open.id} (${fmt(open.amount)} ج) لـ${open.purpose} — مطلوب من ${N.M} ${fmt(Math.max(0, num(open.mReq) - i.mPaid))} ج ومن ${N.S} + ${N.A} ${fmt(Math.max(0, num(open.sideReq) - i.sidePaid))} ج`; }
   return `🏢 *ملخص مشروع ${DB.settings.project}*
 ━━━━━━━━━━━━━━━━━━
 📍 *المرحلة الحالية:* ${cur.id} — ${PHASES[cur.id].n}
 💰 *إجمالي التكلفة (C):* ${fmt(R.C)} ج
-🏦 *رصيد الصندوق:* ${fmt(R.fund)} ج
 
 *📊 نسب الملكية:*
 • ${N.M}: 50% ثابتة (دفع ${fmt(R.contrib.M)} ج)
@@ -2242,14 +2213,14 @@ RENDER.reports = function () {
   const R = compute(), N = DB.settings.names, k = REP_P;
   const mine = DB.ledger.filter(t => t.partner === k || t.source === k || (k === 'M' && t.type === 'settle')).sort(byDateDesc);
   const cards = k === 'M'
-    ? [kpi('المساهمة', money(R.contrib.M), 'إيداعات + مدفوع من جيبه'), kpi('النسبة', pct(50), 'ثابتة'), kpi('الرصيد', money(R.mBal, true), R.mBal > 0.5 ? 'دائن له' : R.mBal < -0.5 ? 'مدين — مطلوب منه' : 'متوازن', R.mBal > 0.5 ? 'pos' : R.mBal < -0.5 ? 'neg' : ''), kpi('الأرباح المستلمة', money(R.dist.M), 'من الإقفالات')]
-    : [kpi('المساهمة', money(R.contrib[k]), 'محسوبة في النسبة'), kpi('النسبة', pct(R.shares[k]), `من الـ50% مع ${esc(N[k === 'S' ? 'A' : 'S'])}`), kpi('رصيد معلّق', money(R.pending[k]), 'مستني اعتماد'), kpi('الأرباح المستلمة', money(R.dist[k]), 'من الإقفالات')];
+    ? [kpi('المساهمة', money(R.contrib.M), 'اللي دفعه على الشقة'), kpi('النسبة', pct(50), 'ثابتة'), kpi('الرصيد', money(R.mBal, true), R.mBal > 0.5 ? 'دائن له' : R.mBal < -0.5 ? 'مدين — مطلوب منه' : 'متوازن', R.mBal > 0.5 ? 'pos' : R.mBal < -0.5 ? 'neg' : ''), kpi('الأرباح المستلمة', money(R.dist.M), 'من الإقفالات')]
+    : [kpi('المساهمة', money(R.contrib[k]), 'محسوبة في النسبة'), kpi('النسبة', pct(R.shares[k]), `من الـ50% مع ${esc(N[k === 'S' ? 'A' : 'S'])}`), kpi('نصيبه من التكلفة', money(partnerBalances(R).cost[k]), 'حسب نسبته'), kpi('الأرباح المستلمة', money(R.dist[k]), 'من الإقفالات')];
   $('#v-reports').innerHTML = `
   <div class="page-h"><div><h1>التقارير والتصدير</h1><p class="sub">كشف حساب لكل شريك، ونسخ احتياطية تشاركوها مع بعض.</p></div></div>
   <section class="card"><div class="card-h"><h2>كشف حساب</h2>
     <div class="seg" role="group" aria-label="اختار الشريك">${PARTNERS.map(p => `<button type="button" class="seg-b${p === k ? ' on-final' : ''}" data-act="rep-p" data-id="${p}" aria-pressed="${p === k}">${esc(N[p])}</button>`).join('')}</div></div>
     <div class="grid g4 kpis">${cards.join('')}</div>
-    <p class="sub mt">قروض للمشروع: ${money(R.loans[k])} · سلف تشغيل مستحقة له: ${money(R.adv[k])}</p>
+    <p class="sub mt">سلف تشغيل مستحقة له: ${money(R.adv[k])}</p>
     <div class="mt">${mine.length ? `<div class="txs">${mine.map(txRow).join('')}</div>` : '<p class="sub">مفيش حركات للشريك ده.</p>'}</div></section>
   <section class="card mt"><div class="card-h"><h2>التصدير والمشاركة</h2></div>
     <div class="grid g3 tight">
@@ -2806,17 +2777,6 @@ RENDER.land = function () {
    ===================================================================== */
 const ACT = {
   'new-tx': () => openTxForm(),
-  'new-call': () => openCallForm(),
-  'call-pay': el => {
-    const c = DB.calls.find(x => x.id === el.dataset.id); if (!c) return;
-    const i = callInfo(c);
-    const mLeft = Math.max(0, num(c.mReq) - i.mPaid), sideLeft = Math.max(0, num(c.sideReq) - i.sidePaid);
-    openTxForm({ type: 'deposit', call: c.id, partner: mLeft > 0.5 && sideLeft < 0.5 ? 'M' : 'S', phase: c.phase, title: `إيداع لطلب ${c.id} — ${c.purpose}` });
-  },
-  'call-close': async el => {
-    const c = DB.calls.find(x => x.id === el.dataset.id); if (!c) return;
-    if (await askConfirm(`تقفل ${c.id}؟ الإيداعات اللي اتربطت بيه هتفضل زي ما هي.`, 'اقفل الطلب')) { c.closed = true; save(); refresh(); }
-  },
   'tx-open': el => openTxDetails(el.dataset.id),
   'tx-reverse': el => reverseTx(el.dataset.id),
   'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
@@ -2860,7 +2820,7 @@ const ACT = {
   },
   'boq-pay': el => {
     const b = DB.boq.find(x => x.id === el.dataset.id); if (!b) return;
-    openTxForm({ type: 'capex', source: 'fund', phase: 7, boq: b.id, title: b.name, payee: b.contractor });
+    openTxForm({ type: 'capex', source: 'A', phase: 7, boq: b.id, title: b.name, payee: b.contractor });
   },
   'boq-budget': () => {
     const B = boqCalc();
@@ -2868,7 +2828,7 @@ const ACT = {
     toast(`ميزانية المرحلة 7 بقت ${fmt(B.sum.total)} ج`);
   },
   'new-booking': () => openBookingForm(),
-  'new-opex': () => openTxForm({ type: 'opex', source: 'fund' }),
+  'new-opex': () => openTxForm({ type: 'opex', source: 'A' }),
   'close-month': el => commitClosing(el.dataset.id),
   'rep-p': el => { REP_P = el.dataset.id; renderView(); },
   'export-json': () => { download(`sharaka-backup-${todayISO()}.json`, JSON.stringify(DB, null, 2), 'application/json'); toast('اتحملت النسخة الكاملة'); },
