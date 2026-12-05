@@ -368,6 +368,12 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .q-pick{cursor:pointer;width:max-content}
 .q-filters{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 @media (max-width:420px){.q-filters{grid-template-columns:1fr}}
+.cloud-steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;line-height:1.8;font-size:14px}
+.cloud-steps a{color:var(--accent);font-weight:800}
+.cloud-in{display:flex;gap:8px}.cloud-in .inp{flex:1;min-width:0}
+.badge.cloud-ok{color:var(--pos);border-color:rgba(16,185,129,.45)}
+.badge.cloud-err{color:var(--neg);border-color:rgba(244,63,94,.45)}
+.badge.cloud-sync{color:var(--gold-ink, #e0b94a)}
 .ld-list{display:flex;flex-direction:column;gap:8px}
 .ld-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);border-inline-start-width:4px}
 .ld-main{flex:1;min-width:0}.ld-main .hint{margin-top:2px;overflow-wrap:anywhere}
@@ -971,6 +977,7 @@ let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
   try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { console.warn('تعذر الحفظ', e); }
+  if (typeof cloudQueue === 'function') cloudQueue();
 }
 function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); }
 const pname = k => DB.settings.names[k] || DEFAULT_NAMES[k] || k;
@@ -1240,6 +1247,130 @@ function openMore() {
   <div class="dlg-b"><div class="more-grid">${VIEWS.map(v => `<a class="more-it${v.k === VIEW ? ' on' : ''}" href="#${v.k}" data-act="nav-close">${ico(v.i, 24)}<span>${v.t}</span></a>`).join('')}</div>
   <button type="button" class="btn btn-ghost" data-act="theme">${ico('sun', 18)} تبديل المظهر (ليلي / نهاري)</button></div>`, 'كل الأقسام');
 }
+
+/* =====================================================================
+   النسخ الاحتياطي السحابي على GitHub (Gist خاص) — نفس فكرة سيستم growth
+   الكود (Token) بيتحفظ على الجهاز بس، مش جوه البيانات ولا في ملف النسخة
+   ===================================================================== */
+const CLOUD_KEY = 'sharaka-cloud-v1';
+const CLOUD_FILE = 'sharaka_apartment_land_backup.json';
+const CLOUD_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=' + encodeURIComponent('نسخ احتياطي سيستم الشقة والأرض');
+let cloudTimer = 0, cloudBusy = false;
+function cloudCfg() { try { return Object.assign({ token: '', gistId: '', last: '', hash: '', status: '', err: '', pending: false }, JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}')); } catch (e) { return { token: '', gistId: '', last: '', hash: '', status: '', err: '', pending: false }; } }
+function cloudSet(patch) { const c = Object.assign(cloudCfg(), patch); try { localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); } catch (e) {} cloudPaint(); return c; }
+function strHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length; }
+/* الحارس: مانرفعش بيانات تجريبية أو فاضية فوق نسختك في السحابة */
+function cloudHasRealData(d) {
+  d = d || DB;
+  if (d.demo) return false;
+  return (d.ledger || []).length || (d.cash || []).length || (d.quotes || []).length || ((d.land || {}).payments || []).length || ((d.land || {}).draws || []).length || (d.bookings || []).length;
+}
+function cloudCounts(d) {
+  return `${(d.ledger || []).length} حركة · ${(d.cash || []).length} سيولة · ${(d.quotes || []).length} سعر · ${((d.land || {}).payments || []).length} دفعة أرض · ${((d.land || {}).draws || []).length} سحب أرض`;
+}
+const ghHeaders = token => ({ Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
+async function ghFindGist(token) {
+  for (let page = 1; page <= 4; page++) {
+    const r = await fetch(`https://api.github.com/gists?per_page=100&page=${page}`, { headers: ghHeaders(token) });
+    if (r.status === 401) throw new Error('الكود غلط أو اتلغى');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const list = await r.json();
+    const g = list.find(x => x.files && x.files[CLOUD_FILE]);
+    if (g) return g.id;
+    if (list.length < 100) break;
+  }
+  return '';
+}
+async function ghReadGist(token, id) {
+  const r = await fetch(`https://api.github.com/gists/${id}`, { headers: ghHeaders(token) });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const g = await r.json(), f = g.files && g.files[CLOUD_FILE];
+  if (!f) throw new Error('مفيش نسخة في السحابة');
+  let txt = f.content;
+  if (f.truncated && f.raw_url) txt = await (await fetch(f.raw_url)).text();
+  return JSON.parse(txt);
+}
+async function cloudUpload(force) {
+  const c = cloudCfg();
+  if (!c.token) return;
+  if (!cloudHasRealData()) { if (force) toast('مفيش بيانات حقيقية على الجهاز ده — مارفعتش حاجة علشان النسخة اللي في السحابة ماتتمسحش'); return; }
+  const json = JSON.stringify(DB), h = strHash(json);
+  if (!force && h === c.hash && c.status === 'ok') return;
+  if (!navigator.onLine) { cloudSet({ pending: true, status: 'pending' }); if (force) toast('مفيش نت — هيترفع لوحده أول ما النت يرجع'); return; }
+  if (cloudBusy) { cloudSet({ pending: true }); return; }
+  cloudBusy = true; cloudSet({ status: 'syncing', err: '' });
+  try {
+    let id = c.gistId || await ghFindGist(c.token);
+    const body = JSON.stringify({ description: 'نسخة احتياطية تلقائية — سيستم الشقة والأرض', public: false,
+      files: { [CLOUD_FILE]: { content: JSON.stringify({ app: 'sharaka-apartment-land', savedAt: new Date().toISOString(), data: DB }) } } });
+    let r = id ? await fetch(`https://api.github.com/gists/${id}`, { method: 'PATCH', headers: ghHeaders(c.token), body }) : null;
+    if (!r || r.status === 404) { id = ''; r = await fetch('https://api.github.com/gists', { method: 'POST', headers: ghHeaders(c.token), body }); }
+    if (r.status === 401) throw new Error('الكود غلط أو اتلغى');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const g = await r.json();
+    cloudSet({ gistId: g.id || id, last: new Date().toISOString(), hash: h, status: 'ok', err: '', pending: false });
+    if (force) toast('اترفعت نسخة احتياطية على GitHub');
+  } catch (e) {
+    cloudSet({ status: 'error', err: e.message || String(e), pending: true });
+    if (force) toast('ماقدرتش أرفع: ' + (e.message || e));
+  } finally { cloudBusy = false; }
+}
+function cloudQueue() { if (!cloudCfg().token) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(() => cloudUpload(false), 3000); }
+async function cloudRestore() {
+  const c = cloudCfg(); if (!c.token) return;
+  try {
+    toast('بجيب النسخة من GitHub…');
+    const id = c.gistId || await ghFindGist(c.token);
+    if (!id) { toast('مفيش نسخة محفوظة في السحابة لسه'); return; }
+    const pack = await ghReadGist(c.token, id), data = pack && pack.data;
+    if (!data || typeof data !== 'object') throw new Error('النسخة مش سليمة');
+    const when = pack.savedAt ? fmtDate(pack.savedAt.slice(0, 10), true) + ' ' + new Date(pack.savedAt).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) : '';
+    if (!(await askConfirm(`هسترجع نسخة GitHub${when ? ' (' + when + ')' : ''}: ${cloudCounts(data)}. البيانات اللي على الجهاز ده هتتبدل بيها. تكمّل؟`, 'استرجع', true))) return;
+    DB = normalize(data); resetUiState(); save();
+    cloudSet({ gistId: id, hash: strHash(JSON.stringify(DB)), status: 'ok', err: '', last: pack.savedAt || c.last, pending: false });
+    route(); toast('اترجعت بياناتك من GitHub');
+  } catch (e) { cloudSet({ status: 'error', err: e.message || String(e) }); toast('ماقدرتش أسترجع: ' + (e.message || e)); }
+}
+async function cloudConnect() {
+  const inp = $('#cloudToken'), token = (inp && inp.value || '').trim();
+  if (!token) { toast('الصق الكود الأول'); return; }
+  try {
+    toast('بتأكد من الكود…');
+    const id = await ghFindGist(token);
+    cloudSet({ token, gistId: id, status: id ? 'ok' : '', err: '', hash: '' });
+    if (inp) inp.value = '';
+    if (id) {
+      if (!cloudHasRealData()) { await cloudRestore(); return; }
+      const pack = await ghReadGist(token, id).catch(() => null);
+      const info = pack && pack.data ? ` (${cloudCounts(pack.data)})` : '';
+      if (await askConfirm(`لقيت نسخة قديمة في السحابة${info}. تسترجعها بدل بيانات الجهاز ده؟ لو اخترت "رجوع" بيانات الجهاز هي اللي هتترفع فوقها.`, 'استرجع من السحابة', true)) { await cloudRestore(); return; }
+    }
+    renderView(); await cloudUpload(true);
+  } catch (e) { toast('الكود ماشتغلش: ' + (e.message || e)); }
+}
+function cloudCard() {
+  const c = cloudCfg();
+  const st = !c.token ? ['off', 'مش متفعّل'] : c.status === 'ok' ? ['ok', 'متزامن'] : c.status === 'syncing' ? ['sync', 'بيرفع…'] : c.status === 'error' ? ['err', 'فيه مشكلة'] : c.status === 'pending' ? ['sync', 'مستني النت'] : ['sync', 'متفعّل'];
+  const last = c.last ? `آخر رفع: ${fmtDate(c.last.slice(0, 10), true)} ${new Date(c.last).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}` : 'لسه مارفعش';
+  return `<section class="card mt" id="cloudCard"><div class="card-h"><h2>${ico('refresh', 18)} النسخ الاحتياطي السحابي (GitHub)</h2><span class="badge cloud-${st[0]}" id="cloudBadge">${st[1]}</span></div>
+    ${c.token ? `<p class="sub" id="cloudLast">${last}${c.err ? ` · <span class="neg">${esc(c.err)}</span>` : ''}</p>
+      <p class="hint mt-s">كل تعديل بتعمله بيترفع لوحده على GitHub بعد كام ثانية. لو الموبايل اتمسح أو غيرته، افتح السيستم وحط نفس الكود هنا وبياناتك هترجع.</p>
+      <div class="btn-row mt"><button type="button" class="btn btn-primary btn-sm" data-act="cloud-up">${ico('refresh', 16)} ارفع دلوقتي</button><button type="button" class="btn btn-ghost btn-sm" data-act="cloud-restore">${ico('download', 16)} استرجع من السحابة</button><button type="button" class="btn btn-ghost btn-sm" data-act="cloud-off">${ico('x', 16)} فصل الربط</button></div>`
+    : `<ol class="cloud-steps">
+        <li>افتح <a href="${CLOUD_TOKEN_URL}" target="_blank" rel="noopener">صفحة إنشاء الكود على GitHub</a> (وإنت مسجّل دخول).</li>
+        <li>اختار مدة الكود <b>No expiration</b>، وسيب صلاحية <b>gist</b> متعلّم عليها، ودوس <b>Generate token</b>.</li>
+        <li>انسخ الكود اللي بيبدأ بـ <span class="num">ghp_</span> والصقه هنا ودوس «ربط».</li></ol>
+      <div class="cloud-in mt"><input class="inp" id="cloudToken" type="password" autocomplete="off" dir="ltr" placeholder="ghp_xxxxxxxxxxxx" aria-label="كود GitHub"><button type="button" class="btn btn-primary" data-act="cloud-connect">${ico('check', 18)} ربط</button></div>
+      <p class="hint mt-s">احتفظ بالكود في مكان آمن (زي الملاحظات). هو اللي هيرجّعلك بياناتك لو الموبايل اتمسح. الكود بيتحفظ على الموبايل بس، والنسخة بتترفع في Gist خاص محدش يشوفه غيرك.</p>`}
+    <p class="hint mt-s">صور ملاحظات الأسعار مش داخلة في النسخة السحابية، وبتفضل على الموبايل بس.</p></section>`;
+}
+function cloudPaint() {
+  const card = $('#cloudCard'); if (!card || VIEW !== 'settings') return;
+  const fresh = document.createElement('div'); fresh.innerHTML = cloudCard();
+  const tok = $('#cloudToken'); if (tok && tok.value) return; // ماتمسحش اللي بيكتبه
+  card.replaceWith(fresh.firstElementChild);
+}
+window.addEventListener('online', () => { const c = cloudCfg(); if (c.token && (c.pending || c.status !== 'ok')) cloudUpload(false); });
 
 /* =====================================================================
    ملاحظات ومقارنة الأسعار — الصور بتتحفظ في IndexedDB علشان مساحة التخزين
@@ -2546,6 +2677,7 @@ RENDER.settings = function () {
   <section class="card mt"><div class="card-h"><h2>${ico('wallet2', 18)} السيولة اللي مع ${esc(N.A)}</h2><span class="badge${s.showCash !== false ? ' ok' : ''}">${s.showCash !== false ? 'ظاهرة' : 'مخفية'}</span></div>
     <button type="button" class="btn btn-ghost" data-act="cash-toggle">${s.showCash !== false ? 'إخفاء من الرئيسية' : 'إظهار في الرئيسية'}</button>
     <p class="hint mt-s">الإخفاء مش بيمسح حاجة — الحركات بتفضل محفوظة وترجع تظهر لما تفعّلها تاني.</p></section>
+  ${cloudCard()}
   <section class="card mt"><div class="card-h"><h2>المظهر</h2></div><button type="button" class="btn btn-ghost" data-act="theme">${ico(s.theme === 'light' ? 'moon' : 'sun', 18)} ${s.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</button></section>
   <section class="card mt"><div class="card-h"><h2>البيانات</h2></div>
     <div class="btn-row">
@@ -3152,6 +3284,10 @@ const ACT = {
   'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
   'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
   'land-pay-new': () => openLandPayForm(),
+  'cloud-connect': () => cloudConnect(),
+  'cloud-up': () => cloudUpload(true),
+  'cloud-restore': () => cloudRestore(),
+  'cloud-off': async () => { if (await askConfirm('هتفصل الربط مع GitHub على الجهاز ده. النسخة اللي في السحابة هتفضل زي ما هي، وتقدر تربط تاني بنفس الكود. تكمّل؟', 'افصل')) { localStorage.removeItem(CLOUD_KEY); renderView(); toast('اتفصل الربط'); } },
   'q-new': el => openQuoteForm(null, el && el.dataset.item ? { item: el.dataset.item, cat: el.dataset.cat } : null),
   'q-edit': el => openQuoteForm(el.dataset.id),
   'q-photo': el => openPhoto(el.dataset.id),
