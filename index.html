@@ -881,7 +881,7 @@ function baseState() {
     ledger: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
     takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
     bookings: [], closings: [],
-    land: { total: L_DEFAULT_PRICE, deposit: 0, payments: [] },
+    land: { total: L_DEFAULT_PRICE, deposit: 0, payments: [], draws: [] },
   };
 }
 /* بيانات المثال اللي في البرومبت (قسم 3-أ): مصطفى دفع 150,000 والمطلوب منه 100,000 */
@@ -928,6 +928,7 @@ function normalize(d) {
     const dep = Math.max(0, Math.round(num(out.land.deposit, 0)));
     out.land.payments = dep > 0 ? [{ id: 'LP-01', date: todayISO(), amount: dep, note: 'عربون' }] : [];
   }
+  if (!Array.isArray(out.land.draws)) out.land.draws = [];
   if (!Array.isArray(out.migs)) out.migs = [];
   if (!out.migs.includes('land-total-2548000')) { out.land.total = L_DEFAULT_PRICE; out.migs.push('land-total-2548000'); }
   out.v = 1;
@@ -2352,6 +2353,12 @@ function landReceived() {
   (DB.land.payments || []).forEach(p => { const x = landSplit(p.amount); L_KEYS.forEach(k => { r[k] += x[k]; }); });
   return r;
 }
+/* اللي كل أخ سحبه (مصاريف) من نصيبه */
+function landTaken() {
+  const r = { mostafa: 0, saber: 0, moez: 0 };
+  (DB.land.draws || []).forEach(d => { if (r[d.who] !== undefined) r[d.who] += Math.round(num(d.amount, 0)); });
+  return r;
+}
 function landShares() {
   const p = LAND_TOTAL(), tr = Math.round(p), t = { mostafa: Math.round(p * 16 / 33), saber: Math.round(p * 10 / 33) };
   t.moez = tr - t.mostafa - t.saber; return t;
@@ -2360,14 +2367,18 @@ function landRenderPays() {
   const box = document.getElementById('lPays'); if (!box) return;
   const tot = landShares(), rec = landReceived(), tr = Math.round(LAND_TOTAL()), recAll = Math.round(LAND_DEP());
   const pays = (DB.land.payments || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+  const tk = landTaken(), tkAll = tk.mostafa + tk.saber + tk.moez, avail = recAll - tkAll;
+  const draws = (DB.land.draws || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
   const cards = L_KEYS.map(k => {
-    const o = L_OWNERS[k], got = rec[k], left = tot[k] - got, w = tot[k] > 0 ? Math.max(0, Math.min(100, got / tot[k] * 100)) : 0;
+    const o = L_OWNERS[k], got = rec[k], took = tk[k], now = got - took, left = tot[k] - took, w = tot[k] > 0 ? Math.max(0, Math.min(100, took / tot[k] * 100)) : 0;
     return `<div class="well" style="border-color:${o.border}">
       <div class="bal-row"><b style="color:${o.ink}">${o.name}</b><span class="muted sm num">${o.fraction} · ${fmt2(o.pct)}%</span></div>
       <div class="bal-row mt-s"><span class="muted">نصيبه الكلي</span><b class="num">${fmt(tot[k])} ج.م</b></div>
-      <div class="bal-row"><span class="muted">استلم من الدفعات</span><b class="num pos">${fmt(got)} ج.م</b></div>
-      <div class="bal-row"><span class="muted">باقي له</span><b class="num" style="color:${o.ink}">${fmt(left)} ج.م</b></div>
-      <div class="track mt-s"><div class="fill" style="width:${w.toFixed(2)}%;background:${o.color}"></div></div></div>`;
+      <div class="bal-row"><span class="muted">نصيبه من المستلم</span><b class="num">${fmt(got)} ج.م</b></div>
+      <div class="bal-row"><span class="muted">أخد (مصاريف)</span><b class="num neg">${fmt(took)} ج.م</b></div>
+      <div class="bal-row"><span class="muted">متاح له دلوقتي</span><b class="num ${now < -0.5 ? 'neg' : 'pos'}">${now < -0.5 ? MINUS : ''}${fmt(Math.abs(now))} ج.م</b></div>
+      <div class="bal-row"><span class="muted">باقي له من نصيبه</span><b class="num" style="color:${o.ink}">${fmt(left)} ج.م</b></div>
+      <div class="track mt-s" title="اللي أخده من نصيبه"><div class="fill" style="width:${w.toFixed(2)}%;background:${o.color}"></div></div></div>`;
   }).join('');
   let run = 0;
   const rows = pays.map((p, i) => {
@@ -2377,11 +2388,72 @@ function landRenderPays() {
       <td class="nw num muted">${fmt(tr - run)}</td><td>${esc(p.note || '')}</td>
       <td class="nw no-print"><div class="btn-row" style="flex-wrap:nowrap"><button type="button" class="icon-btn sm" data-act="land-pay-edit" data-id="${esc(p.id)}" aria-label="تعديل الدفعة">${ico('edit', 18)}</button><button type="button" class="icon-btn sm" data-act="land-pay-del" data-id="${esc(p.id)}" aria-label="حذف الدفعة">${ico('trash', 18)}</button></div></td></tr>`;
   }).join('');
+  const drows = draws.map((d, i) => { const o = L_OWNERS[d.who] || {};
+    return `<tr><td class="num">${i + 1}</td><td class="nw">${fmtDate(d.date, true)}</td><td class="nw b" style="color:${o.ink || 'inherit'}">${esc(o.name || '')}</td><td class="nw b num neg">${fmt(d.amount)}</td><td>${esc(d.note || '')}</td>
+      <td class="nw no-print"><div class="btn-row" style="flex-wrap:nowrap"><button type="button" class="icon-btn sm" data-act="land-draw-edit" data-id="${esc(d.id)}" aria-label="تعديل">${ico('edit', 18)}</button><button type="button" class="icon-btn sm" data-act="land-draw-del" data-id="${esc(d.id)}" aria-label="حذف">${ico('trash', 18)}</button></div></td></tr>`; }).join('');
   box.innerHTML = `<div class="grid g3 tight">${cards}</div>
-    <div class="sum-strip mt"><div><span class="lab">الإجمالي</span><b><span class="num">${fmt(tr)}</span> ج.م</b></div><div><span class="lab pos">المستلم (${pays.length} دفعة)</span><b class="pos"><span class="num">${fmt(recAll)}</span> ج.م</b></div><div><span class="lab">الباقي</span><b><span class="num">${fmt(tr - recAll)}</span> ج.م</b></div></div>
-    ${pays.length ? `<div class="scroll-x mt"><table class="tbl" style="min-width:720px"><thead><tr><th>#</th><th>التاريخ</th><th>الدفعة</th><th>مصطفى</th><th>صابر</th><th>معز</th><th>الباقي بعدها</th><th>ملاحظة</th><th class="no-print"></th></tr></thead>
+    <span class="eyebrow mt" style="display:block">فلوس الزرعة</span>
+    <div class="sum-strip mt-s"><div><span class="lab">سعر الزرعة</span><b><span class="num">${fmt(tr)}</span> ج.م</b></div><div><span class="lab pos">استلمنا من المشتري (${pays.length} دفعة)</span><b class="pos"><span class="num">${fmt(recAll)}</span> ج.م</b></div><div><span class="lab">لسه عند المشتري</span><b><span class="num">${fmt(tr - recAll)}</span> ج.م</b></div></div>
+    <div class="sum-strip mt-s"><div><span class="lab neg">اتسحب مصاريف</span><b class="neg"><span class="num">${fmt(tkAll)}</span> ج.م</b></div><div><span class="lab pos">المتوفر دلوقتي</span><b class="${avail < -0.5 ? 'neg' : 'pos'}"><span class="num">${avail < -0.5 ? MINUS : ''}${fmt(Math.abs(avail))}</span> ج.م</b></div><div><span class="lab gold">باقي من سيولة الزرعة</span><b class="gold"><span class="num">${fmt(tr - tkAll)}</span> ج.م</b></div></div>
+    <p class="hint mt-s">المتوفر دلوقتي = اللي استلمناه − اللي اتسحب. باقي من سيولة الزرعة = سعر الزرعة − اللي اتسحب (المتوفر + اللي لسه عند المشتري).</p>
+    <div class="card-h mt"><h3 class="b">سجل المصاريف من نصيب كل واحد</h3><button type="button" class="btn btn-gold btn-sm no-print" data-act="land-draw-new">${ico('plus', 16)} سحب من نصيب</button></div>
+    ${draws.length ? `<div class="scroll-x"><table class="tbl" style="min-width:520px"><thead><tr><th>#</th><th>التاريخ</th><th>مين</th><th>المبلغ</th><th>المصاريف دي لإيه</th><th class="no-print"></th></tr></thead>
+      <tbody>${drows}</tbody><tfoot><tr><td></td><td>الإجمالي</td><td></td><td class="num">${fmt(tkAll)}</td><td>${L_KEYS.map(k => `${L_OWNERS[k].name} ${fmt(tk[k])}`).join(' · ')}</td><td class="no-print"></td></tr></tfoot></table></div>`
+      : '<p class="sub">لسه محدش سحب حاجة. لما حد ياخد فلوس من نصيبه سجّلها من زرار "سحب من نصيب".</p>'}
+    <div class="card-h mt"><h3 class="b">سجل الدفعات المستلمة</h3></div>
+    ${pays.length ? `<div class="scroll-x"><table class="tbl" style="min-width:720px"><thead><tr><th>#</th><th>التاريخ</th><th>الدفعة</th><th>مصطفى</th><th>صابر</th><th>معز</th><th>الباقي بعدها</th><th>ملاحظة</th><th class="no-print"></th></tr></thead>
       <tbody>${rows}</tbody><tfoot><tr><td></td><td>الإجمالي</td><td class="num">${fmt(recAll)}</td><td class="num">${fmt(rec.mostafa)}</td><td class="num">${fmt(rec.saber)}</td><td class="num">${fmt(rec.moez)}</td><td class="num">${fmt(tr - recAll)}</td><td></td><td class="no-print"></td></tr></tfoot></table></div>`
-      : '<p class="sub mt">لسه مفيش دفعات متسجلة. سجّل العربون أو أول دفعة من الزرار اللي فوق.</p>'}`;
+      : '<p class="sub">لسه مفيش دفعات متسجلة. سجّل العربون أو أول دفعة من الزرار اللي فوق.</p>'}`;
+}
+/* سحب / مصاريف من نصيب أخ */
+function openLandDrawForm(id) {
+  const d = id ? (DB.land.draws || []).find(x => x.id === id) : null;
+  if (id && !d) return;
+  const title = d ? 'تعديل سحب من نصيب' : 'سحب من نصيب';
+  const who = d ? d.who : 'saber';
+  openDialog(`<form id="ldForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">${title}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b">
+     <span class="lab">مين اللي أخد؟</span>
+     <div class="pl-row mt-s" role="radiogroup" aria-label="مين اللي أخد">${L_KEYS.map(k => txPill('who', k, L_OWNERS[k].name, L_OWNERS[k].color, who === k)).join('')}</div>
+     <div class="form-grid mt">
+       <label class="field"><span class="lab">المبلغ (ج.م)</span><input class="inp n" name="amount" data-money inputmode="decimal" autocomplete="off" placeholder="0" value="${d ? esc(moneyText(d.amount)) : ''}"></label>
+       <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="date" value="${esc(d ? d.date : todayISO())}"></label>
+       <label class="field full"><span class="lab">المصاريف دي لإيه؟</span><input class="inp" name="note" value="${esc(d ? d.note || '' : '')}" placeholder="مثلًا: مصاريف شخصية، دفعة شقة…"></label>
+     </div><div id="ldPrev" class="mt"></div><p class="err" id="ldErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} حفظ</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div></form>`, title);
+  const f = $('#ldForm');
+  const calc = () => {
+    const k = (f.elements.namedItem('who') || {}).value, a = Math.round(parseNum(f.elements.namedItem('amount').value));
+    const tot = landShares(), rec = landReceived(), tk = landTaken();
+    if (d && tk[d.who] !== undefined) tk[d.who] -= Math.round(num(d.amount, 0));
+    return { k, a, tot, rec, tk };
+  };
+  const sync = () => {
+    $$('input[type="radio"]', f).forEach(x => x.closest('.pl').classList.toggle('on', x.checked));
+    const { k, a, tot, rec, tk } = calc(), o = L_OWNERS[k];
+    if (!o || !(a > 0)) { $('#ldPrev', f).innerHTML = ''; $('#ldErr', f).textContent = ''; return; }
+    const nowB = rec[k] - tk[k], nowA = nowB - a, leftA = tot[k] - tk[k] - a;
+    $('#ldPrev', f).innerHTML = `<div class="well"><span class="eyebrow">${o.name} بعد السحب</span>
+      <div class="bal-row mt-s"><span class="muted">متاح له دلوقتي</span><b class="num"><span class="muted">${fmt(nowB)}</span> ← ${nowA < -0.5 ? MINUS : ''}${fmt(Math.abs(nowA))} ج.م</b></div>
+      <div class="bal-row"><span class="muted">باقي له من نصيبه</span><b class="num">${fmt(leftA)} ج.م</b></div>
+      ${nowA < -0.5 ? `<p class="hint gold b mt-s">المبلغ أكبر من نصيبه في اللي استلمناه — كده بياخد ${fmt(-nowA)} ج.م مقدّم من نصيبه.</p>` : ''}</div>`;
+    $('#ldErr', f).textContent = leftA < -0.5 ? `المبلغ أكبر من باقي نصيب ${o.name} (${fmt(tot[k] - tk[k])} ج.م).` : '';
+  };
+  sync(); f.addEventListener('input', sync); f.addEventListener('change', sync);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const { k, a, tot, tk } = calc();
+    if (!L_OWNERS[k]) { $('#ldErr', f).textContent = 'اختار مين اللي أخد.'; return; }
+    if (!(a > 0)) { $('#ldErr', f).textContent = 'اكتب مبلغ أكبر من صفر.'; return; }
+    if (tot[k] - tk[k] - a < -0.5) { sync(); return; }
+    const date = f.elements.namedItem('date').value || todayISO(), note = f.elements.namedItem('note').value.trim();
+    if (d) Object.assign(d, { who: k, amount: a, date, note });
+    else DB.land.draws.push({ id: nextId(DB.land.draws, 'LD-', 2), who: k, date, amount: a, note });
+    save(); closeDialog(); if (VIEW === 'land') landUpdate(LAND_TOTAL(), 'pay', 0); else refresh();
+    toast(d ? 'اتعدل السحب' : `اتسجل سحب ${fmt(a)} ج.م لـ${L_OWNERS[k].name}`);
+  });
+  setTimeout(() => { const x = f.elements.namedItem('amount'); if (x) x.focus(); }, 60);
 }
 function openLandPayForm(id) {
   const p = id ? (DB.land.payments || []).find(x => x.id === id) : null;
@@ -2484,7 +2556,7 @@ function landMarkup() {
   </section>
 
   <section class="card mt" id="lPaysCard" style="border-color:rgba(16,185,129,.32)">
-    <div class="card-h"><div><span class="eyebrow pos">الدفعات المستلمة</span><h2 class="h-lg">اللي اتاخد واللي باقي لكل واحد</h2><p class="sub">كل دفعة بتتقسم على مصطفى (16/33) وصابر (10/33) ومعز (7/33)، وتقدر تعدّل أو تمسح أي دفعة</p></div>
+    <div class="card-h"><div><span class="eyebrow pos">الدفعات المستلمة</span><h2 class="h-lg">الدفعات والمصاريف — اللي أخده كل واحد واللي باقي له</h2><p class="sub">كل دفعة من المشتري بتتقسم على مصطفى (16/33) وصابر (10/33) ومعز (7/33)، وأي فلوس حد بياخدها بتتخصم من نصيبه</p></div>
       <button type="button" class="btn btn-primary btn-sm no-print" data-act="land-pay-new">${ico('plus', 16)} دفعة جديدة</button></div>
     <div id="lPays"></div>
   </section>
@@ -2734,8 +2806,10 @@ function landSummary() {
   const netRemaining = Math.max(0, p - Math.min(p, LAND_DEP()));
   const mVal = Math.round(p * 16 / 33), sVal = Math.round(p * 10 / 33), zVal = totalRound - mVal - sVal;
   const rec = landReceived(), mNet = mVal - rec.mostafa, sNet = sVal - rec.saber, zNet = zVal - rec.moez;
-  const depSection = depRound > 0 ? `\n💵 *إجمالي الدفعات المستلمة:* ${fmt(depRound)} ج.م (${(DB.land.payments || []).length} دفعة)\n✅ *الباقي:* ${fmt(netRound)} ج.م` : '';
-  const nl = (v, g) => depRound > 0 ? `\n• استلم من الدفعات: ${fmt(g)} ج.م\n• الباقي له: *${fmt(v)} ج.م*` : '';
+  const tk = landTaken(), tkAll = tk.mostafa + tk.saber + tk.moez;
+  const depSection = (depRound > 0 ? `\n💵 *استلمنا من المشتري:* ${fmt(depRound)} ج.م (${(DB.land.payments || []).length} دفعة)\n⏳ *لسه عند المشتري:* ${fmt(netRound)} ج.م` : '')
+    + (tkAll > 0 ? `\n💸 *اتسحب مصاريف:* ${fmt(tkAll)} ج.م\n💼 *المتوفر دلوقتي:* ${fmt(depRound - tkAll)} ج.م\n✅ *باقي من سيولة الزرعة:* ${fmt(totalRound - tkAll)} ج.م` : '');
+  const nlK = {}; ['mostafa', 'saber', 'moez'].forEach(k => { nlK[k] = (depRound > 0 || tkAll > 0) ? `\n• نصيبه من المستلم: ${fmt(rec[k])} ج.م\n• أخد: ${fmt(tk[k])} ج.م\n• متاح له دلوقتي: ${fmt(rec[k] - tk[k])} ج.م\n• باقي له من نصيبه: *${fmt((k === 'mostafa' ? mVal : k === 'saber' ? sVal : zVal) - tk[k])} ج.م*` : ''; });
   return `🌾 *ملخص تقسيم الميراث والملكية الزراعية (11 قيراطاً و 14 سهماً)* ⚖️
 ━━━━━━━━━━━━━━━━━━
 📏 *إجمالي المساحة:* 11 قيراطاً و 14 سهماً (278 سهماً • 2,027.08 م²)
@@ -2746,17 +2820,17 @@ function landSummary() {
 
 1️⃣ *مصطفى (48.48% — 16/33):*
 • المساحة: 5 قراريط و 14.79 سهم (~982.83 م²)
-• القيمة الإجمالية: *${fmt(mVal)} ج.م*${nl(mNet, rec.mostafa)}
+• القيمة الإجمالية: *${fmt(mVal)} ج.م*${nlK.mostafa}
 • المصدر: نصيبه الأصلي + شراء 3 بنات + ثلث البنت الأخيرة
 
 2️⃣ *صابر (30.30% — 10/33):*
 • المساحة: 3 قراريط و 12.24 سهم (~614.27 م²)
-• القيمة الإجمالية: *${fmt(sVal)} ج.م*${nl(sNet, rec.saber)}
+• القيمة الإجمالية: *${fmt(sVal)} ج.م*${nlK.saber}
 • المصدر: نصيبه الأصلي + شراء بنت واحدة + ثلث البنت الأخيرة
 
 3️⃣ *معز (21.21% — 7/33):*
 • المساحة: 2 قيراط و 10.97 سهم (~429.99 م²)
-• القيمة الإجمالية: *${fmt(zVal)} ج.م*${nl(zNet, rec.moez)}
+• القيمة الإجمالية: *${fmt(zVal)} ج.م*${nlK.moez}
 • المصدر: نصيبه الأصلي + ثلث البنت الأخيرة
 
 ━━━━━━━━━━━━━━━━━━
@@ -2784,6 +2858,13 @@ const ACT = {
   'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
   'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
   'land-pay-new': () => openLandPayForm(),
+  'land-draw-new': () => openLandDrawForm(),
+  'land-draw-edit': el => openLandDrawForm(el.dataset.id),
+  'land-draw-del': async el => {
+    const d = (DB.land.draws || []).find(x => x.id === el.dataset.id); if (!d) return;
+    if (!(await askConfirm(`تمسح سحب ${fmt(d.amount)} ج.م لـ${(L_OWNERS[d.who] || {}).name || ''} (${fmtDate(d.date, true)})؟`, 'امسح', true))) return;
+    DB.land.draws = DB.land.draws.filter(x => x !== d); save(); landUpdate(LAND_TOTAL(), 'pay', 0); toast('اتمسح السحب');
+  },
   'land-pay-edit': el => openLandPayForm(el.dataset.id),
   'land-pay-del': async el => {
     const p = (DB.land.payments || []).find(x => x.id === el.dataset.id); if (!p) return;
