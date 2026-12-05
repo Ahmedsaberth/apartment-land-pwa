@@ -337,9 +337,14 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .dlg-b{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .dlg-f{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--dialog);z-index:2}
 .confirm-msg{font-size:15px;line-height:1.8}
-.more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.more-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;border:1px solid var(--border);background:var(--surface-3);color:var(--text);text-decoration:none;font-weight:800;font-size:13px;text-align:center;min-height:76px;justify-content:center}
-.more-it.on{border-color:var(--accent);color:var(--pos)}
+.more-gt{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:14px 2px 8px}.more-gt:first-child{margin-top:0}
+.more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.more-it{--c:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:18px;color:var(--text);text-decoration:none;text-align:center;min-height:96px;justify-content:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 15%,transparent),color-mix(in srgb,var(--c) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.more-it b{font-size:13px;line-height:1.35}.more-d{font-size:11px;color:var(--muted);line-height:1.35}
+.more-ic{display:grid;place-items:center;width:40px;height:34px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.more-it.on{box-shadow:inset 0 0 0 2px var(--c)}.more-it.on b{color:var(--c)}
+.more-theme{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;padding:13px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;padding:12px 18px;border-radius:16px;background:#0f172a;color:#fff;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 40px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px)}
 [data-theme="dark"] .toast{background:#065f46}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -431,6 +436,39 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 #v-land .gt.nv{--c:var(--muted);border-color:var(--border-soft)}#v-land .gt.nv .gt-v{color:var(--text)}
 #v-land .lx-now{background:rgba(16,185,129,.12);color:var(--pos)}#v-land .lx-now.neg{background:rgba(244,63,94,.12);color:var(--neg)}
 #v-land .lx-bros .pt-rows>div{background:var(--surface)}
+.set-gt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--muted);margin:18px 2px 8px}
+.card.st{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+.card.st .card-h h2{display:flex;align-items:center;gap:8px;font-size:16px}
+.sw-list{display:flex;flex-direction:column}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);text-align:start;cursor:pointer}
+.sw-row:last-child{border-bottom:0}
+.sw-t{display:flex;flex-direction:column;gap:2px}.sw-t b{font-size:14.5px}.sw-t span{font-size:12px;color:var(--muted)}
+.sw{position:relative;flex:none;width:50px;height:30px;border-radius:99px;background:var(--track);transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.sw.on{background:var(--c,#34d399)}.sw.on::after{transform:translateX(-20px)}
+.st-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st-act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:16px;text-align:start;cursor:pointer;color:var(--text);
+  background:color-mix(in srgb,var(--c) 8%,var(--surface-2));border:1px solid color-mix(in srgb,var(--c) 26%,transparent)}
+.st-act svg{color:var(--c)}.st-act b{font-size:14px}.st-act span{font-size:12px;color:var(--muted);line-height:1.6}
+.st-danger .st-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.st-acts,.st-danger .st-acts{grid-template-columns:minmax(0,1fr)}.st-act{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}.st-act span{flex-basis:100%}}
+.tk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:767px){.tk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qk{--c:#94a3b8;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;color:var(--text);
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.qk svg{color:var(--c)}
+.card.space{background:linear-gradient(170deg,color-mix(in srgb,var(--sp) 11%,var(--surface)),var(--surface) 55%);border-color:color-mix(in srgb,var(--sp) 32%,transparent)}
+.sp-gt{font-size:12px;font-weight:800;color:var(--sp);margin-bottom:-6px}
+.space .out{display:inline-flex;flex-direction:column;gap:0;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--sp) 10%,var(--surface-2));border-color:color-mix(in srgb,var(--sp) 25%,transparent)}
+.space .out span{font-size:11px;color:var(--muted)}.space .out b{font-size:13px}
+.tq-list{display:flex;flex-direction:column;gap:8px}
+.tq{padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.tq-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.tq-h b{font-size:14px}.tq-q{font-weight:900;color:var(--pos)}
+.tq-r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.tq-p{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.tq-p .inp{width:120px;padding:8px 10px}
+.tq-c{font-size:15px;color:var(--gold-ink)}
+.tq-total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);font-weight:900}
+.tq-total b{font-size:18px;color:var(--gold-ink)}
 .ld-list{display:flex;flex-direction:column;gap:8px}
 .ld-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);border-inline-start-width:4px}
 .ld-main{flex:1;min-width:0}.ld-main .hint{margin-top:2px;overflow-wrap:anywhere}
@@ -1260,7 +1298,12 @@ const VIEWS = [
 ];
 const BNAV = ['home', 'prices', 'ledger', 'takeoff', 'land'];
 /* لون كل قسم في الشريط السفلي */
-const BCOL = { home: '#34d399', prices: '#f472b6', ledger: '#60a5fa', takeoff: '#a78bfa', land: '#fbbf24', more: '#94a3b8' };
+const BCOL = { home: '#34d399', prices: '#f472b6', ledger: '#60a5fa', takeoff: '#a78bfa', land: '#fbbf24', more: '#94a3b8',
+  phases: '#fb923c', boq: '#2dd4bf', airbnb: '#f43f5e', reports: '#22d3ee', settings: '#94a3b8' };
+/* وصف قصير لكل قسم في قائمة كل الأقسام */
+const VDESC = { home: 'الملخص والشركاء', prices: 'قارن أسعار المحلات', ledger: 'كل مبلغ اتدفع', phases: 'خطوات الشقة من 0 لـ 10', takeoff: 'مقاسات وكميات الشقة',
+  boq: 'بنود التشطيب وأسعارها', airbnb: 'الحجوزات والإيراد', reports: 'كشف حساب ونسخ', settings: 'الربط والإظهار والبيانات', land: 'فلوس الزرعة والأنصبة' };
+const MORE_GROUPS = [['الشقة', ['home', 'ledger', 'prices', 'phases', 'takeoff', 'boq']], ['التشغيل والتقارير', ['airbnb', 'reports']], ['الأرض والإعدادات', ['land', 'settings']]];
 let VIEW = 'home';
 const RENDER = {};
 
@@ -1270,10 +1313,11 @@ function renderNav() {
   ).join('');
   const moreOn = !BNAV.includes(VIEW);
   const moreLabel = moreOn ? ((VIEWS.find(x => x.k === VIEW) || {}).b || (VIEWS.find(x => x.k === VIEW) || {}).t || 'المزيد') : 'المزيد';
+  const moreCol = moreOn ? (BCOL[VIEW] || BCOL.more) : BCOL.more;
   $('#bnavIn').innerHTML = BNAV.map(k => {
     const v = VIEWS.find(x => x.k === k);
     return `<a class="bn${k === VIEW ? ' on' : ''}" style="--c:${BCOL[k]}" href="#${k}"${k === VIEW ? ' aria-current="page"' : ''} aria-label="${esc(v.t)}"><span class="bn-ic">${ico(v.i, 21)}</span><span>${v.b || v.t}</span></a>`;
-  }).join('') + `<button type="button" class="bn${moreOn ? ' on' : ''}" style="--c:${BCOL.more}" data-act="more" aria-label="كل الأقسام"${moreOn ? ' aria-current="page"' : ''}><span class="bn-ic">${ico(moreOn ? (VIEWS.find(x => x.k === VIEW) || {}).i || 'more' : 'more', 21)}</span><span>${esc(moreLabel)}</span></button>`;
+  }).join('') + `<button type="button" class="bn${moreOn ? ' on' : ''}" style="--c:${moreCol}" data-act="more" aria-label="كل الأقسام"${moreOn ? ' aria-current="page"' : ''}><span class="bn-ic">${ico(moreOn ? (VIEWS.find(x => x.k === VIEW) || {}).i || 'more' : 'more', 21)}</span><span>${esc(moreLabel)}</span></button>`;
 }
 function renderHeader() {
   const N = DB.settings.names;
@@ -1303,9 +1347,12 @@ function route() {
 }
 function refresh() { renderHeader(); renderView(); }
 function openMore() {
+  const tile = k => { const v = VIEWS.find(x => x.k === k); if (!v) return '';
+    return `<a class="more-it${k === VIEW ? ' on' : ''}" style="--c:${BCOL[k] || '#94a3b8'}" href="#${k}" data-act="nav-close"><span class="more-ic">${ico(v.i, 22)}</span><b>${esc(v.b && k !== 'ledger' ? v.t : v.t)}</b><span class="more-d">${VDESC[k] || ''}</span></a>`; };
+  const light = DB.settings.theme === 'light';
   openDialog(`<div class="dlg-h"><h2 id="dlgTitle">كل الأقسام</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
-  <div class="dlg-b"><div class="more-grid">${VIEWS.map(v => `<a class="more-it${v.k === VIEW ? ' on' : ''}" href="#${v.k}" data-act="nav-close">${ico(v.i, 24)}<span>${v.t}</span></a>`).join('')}</div>
-  <button type="button" class="btn btn-ghost" data-act="theme">${ico('sun', 18)} تبديل المظهر (ليلي / نهاري)</button></div>`, 'كل الأقسام');
+  <div class="dlg-b">${MORE_GROUPS.map(([t, ks]) => `<span class="more-gt">${t}</span><div class="more-grid">${ks.map(tile).join('')}</div>`).join('')}
+  <button type="button" class="more-theme" data-act="theme">${ico(light ? 'moon' : 'sun', 18)} ${light ? 'الوضع الليلي' : 'الوضع النهاري'}</button></div>`, 'كل الأقسام');
 }
 
 /* =====================================================================
@@ -1412,7 +1459,7 @@ function cloudCard() {
   const c = cloudCfg();
   const st = !c.token ? ['off', 'مش متفعّل'] : c.status === 'ok' ? ['ok', 'متزامن'] : c.status === 'syncing' ? ['sync', 'بيرفع…'] : c.status === 'error' ? ['err', 'فيه مشكلة'] : c.status === 'pending' ? ['sync', 'مستني النت'] : ['sync', 'متفعّل'];
   const last = c.last ? `آخر رفع: ${fmtDate(c.last.slice(0, 10), true)} ${new Date(c.last).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}` : 'لسه مارفعش';
-  return `<section class="card mt" id="cloudCard"><div class="card-h"><h2>${ico('refresh', 18)} النسخ الاحتياطي السحابي (GitHub)</h2><span class="badge cloud-${st[0]}" id="cloudBadge">${st[1]}</span></div>
+  return `<section class="card st" id="cloudCard" style="--c:#22d3ee"><div class="card-h"><h2>${ico('refresh', 18)} النسخ الاحتياطي السحابي (GitHub)</h2><span class="badge cloud-${st[0]}" id="cloudBadge">${st[1]}</span></div>
     ${c.token ? `<p class="sub" id="cloudLast">${last}${c.err ? ` · <span class="neg">${esc(c.err)}</span>` : ''}</p>
       <p class="hint mt-s">كل تعديل بتعمله بيترفع لوحده على GitHub بعد كام ثانية. لو الموبايل اتمسح أو غيرته، افتح السيستم وحط نفس الكود هنا وبياناتك هترجع.</p>
       <div class="btn-row mt"><button type="button" class="btn btn-primary btn-sm" data-act="cloud-up">${ico('refresh', 16)} ارفع دلوقتي</button><button type="button" class="btn btn-ghost btn-sm" data-act="cloud-restore">${ico('download', 16)} استرجع من السحابة</button><button type="button" class="btn btn-ghost btn-sm" data-act="cloud-off">${ico('x', 16)} فصل الربط</button></div>`
@@ -2244,12 +2291,12 @@ async function onPhaseStatus(el) {
    ===================================================================== */
 function tkKpis(tt) {
   const over = tt.net > tt.gross + 0.01;
+  const t = (c, ic, l, v, h) => `<div class="gt" style="--c:${c}"><span class="gt-l">${ico(ic, 15)} ${l}</span><b class="gt-v num">${v}</b><span class="gt-h">${h}</span></div>`;
   return [
-    kpi('صافي المساحة', qty(tt.net, 'م²'), over ? '<span class="neg">أكبر من الإجمالي — راجع الأبعاد</span>' : `من ${fmtQ(tt.gross)} م² · الحوائط والمشترك ${pct(Math.max(0, tt.ratio), 1)}`),
-    kpi('الدهانات', qty(tt.paint, 'م²'), 'حوائط + أسقف'),
-    kpi('الأرضيات', qty(tt.floorAll, 'م²'), `شامل هالك ${pct((tt.waste - 1) * 100, 1)}`),
-    kpi('سيراميك الحوائط', qty(tt.wallTile, 'م²'), 'حمامات ومطبخ + الهالك'),
-    kpi('الحجم الكلي', qty(tt.volume, 'م³'), `${tt.filled} من ${tt.rows.length} جزء متقاس`),
+    t('#34d399', 'grid', 'صافي المساحة', qty(tt.net, 'م²'), over ? '<span class="neg">أكبر من مساحة الشقة — راجع الأبعاد</span>' : `من ${fmtQ(tt.gross)} م² · ${tt.filled} من ${tt.rows.length} جزء متقاس`),
+    t('#f59e0b', 'grid', 'الأرضيات', qty(tt.floorAll, 'م²'), `شامل هالك ${pct((tt.waste - 1) * 100, 0)}`),
+    t('#60a5fa', 'brush', 'الدهانات', qty(tt.paint, 'م²'), 'حوائط وأسقف'),
+    t('#22d3ee', 'cube', 'سيراميك الحوائط', qty(tt.wallTile, 'م²'), 'حمامات ومطبخ · شامل الهالك'),
   ].join('');
 }
 function tkNetLine(tt) {
@@ -2275,16 +2322,17 @@ function tkCost(tt) {
 function tkQtyRows(tt) {
   return TK_QTY.map(([k, l, u]) => {
     const b = DB.boq.find(x => x.link === k), q = tt[k] || 0, price = b ? num(b.price, 0) : 0;
-    return `<tr><td>${l}</td><td class="nw">${qty(q, u, k === 'doors' ? 0 : 2)}</td>
-      <td>${b ? `<input class="inp n" style="max-width:150px" data-boqp="${esc(b.id)}" data-k="${k}" inputmode="decimal" value="${esc(b.price)}" placeholder="0" aria-label="سعر ${l}">` : '<span class="muted">—</span>'}</td>
-      <td class="nw" id="tkc-${k}">${price ? money(q * price) : '<span class="muted">—</span>'}</td></tr>`;
+    return `<div class="tq">
+      <div class="tq-h"><b>${l}</b><span class="tq-q num">${qty(q, u, k === 'doors' ? 0 : 2)}</span></div>
+      <div class="tq-r">${b ? `<label class="tq-p"><span>سعر ${u === 'عدد' ? 'الواحد' : u === 'م.ط' ? 'المتر الطولي' : 'المتر'}</span><input class="inp n" data-boqp="${esc(b.id)}" data-k="${k}" inputmode="decimal" value="${esc(b.price)}" placeholder="0" aria-label="سعر ${l}"></label>` : '<span class="muted sm">مش مربوط ببند تشطيب</span>'}
+        <b class="tq-c num" id="tkc-${k}">${price ? money(q * price) : '<span class="muted">—</span>'}</b></div></div>`;
   }).join('');
 }
 function spaceOuts(sp, c) {
   if (!c.filled) return '<span class="hint">ادخل الطول والعرض عشان الحسابات تظهر.</span>';
-  const o = (l, v, u) => `<span class="out">${l} <b class="num">${fmtQ(v)}</b> ${u}</span>`;
+  const o = (l, v, u) => `<span class="out"><span>${l}</span><b class="num">${fmtQ(v)} ${u}</b></span>`;
   return [
-    o('الأرضية', c.floor, 'م²'), o('المحيط', c.perim, 'م'), o('الحجم', c.volume, 'م³'),
+    o('الأرضية', c.floor, 'م²'), o('المحيط', c.perim, 'م'),
     c.hasWalls ? o('حوائط صافي', c.wallsNet, 'م²') : '',
     c.wallTile > 0 ? o('سيراميك حوائط', c.wallTile, 'م²') : '',
     o('دهان', c.paint, 'م²'),
@@ -2296,16 +2344,16 @@ function spaceOuts(sp, c) {
 function spaceCard(sp) {
   const t = SP[sp.type] || SP.other, T = DB.takeoff, c = spaceCalc(sp), id = esc(sp.id);
   const f = (key, label, val, ph) => `<label class="field"><span class="lab">${label}</span><input class="inp n" data-sp="${id}" data-f="${key}" inputmode="decimal" autocomplete="off" value="${esc(val ?? '')}" placeholder="${esc(ph)}"></label>`;
-  return `<article class="card space" style="--sp:${t.color}" data-space="${id}">
+  return `<article class="card space" style="--sp:${t.color};--c:${t.color}" data-space="${id}">
     <div class="space-h"><span class="sp-dot" aria-hidden="true"></span>
       <input class="inp sp-name" data-sp="${id}" data-f="name" value="${esc(sp.name)}" aria-label="اسم الجزء">
       <button type="button" class="icon-btn sm" data-act="sp-del" data-id="${id}" aria-label="حذف ${esc(sp.name)}">${ico('trash', 18)}</button></div>
     <label class="field"><span class="lab">النوع</span><select class="inp" data-sp="${id}" data-f="type">${Object.entries(SP).map(([k, v]) => opt(k, v.label, k === sp.type)).join('')}</select></label>
-    <div class="dims">
-      ${f('L', 'الطول (م)', sp.L, '0.00')}${f('W', 'العرض (م)', sp.W, '0.00')}${f('H', 'الارتفاع (م)', sp.H, fmtQ(num(T.H, 3)))}
-      ${f('doors', 'أبواب', sp.doors, '0')}${f('windows', 'شبابيك', sp.windows, '0')}${f('extra', 'فتحات أخرى م²', sp.extra, '0')}
-      ${t.wet ? f('tileH', 'ارتفاع السيراميك (م)', sp.tileH, fmtQ(t.tileH)) : ''}
-    </div>
+    <span class="sp-gt">المقاسات بالمتر</span>
+    <div class="dims">${f('L', 'الطول', sp.L, '0.00')}${f('W', 'العرض', sp.W, '0.00')}${f('H', 'الارتفاع', sp.H, fmtQ(num(T.H, 3)))}</div>
+    <span class="sp-gt">الفتحات</span>
+    <div class="dims">${f('doors', 'أبواب', sp.doors, '0')}${f('windows', 'شبابيك', sp.windows, '0')}${f('extra', 'فتحات تانية م²', sp.extra, '0')}</div>
+    ${t.wet ? `<div class="dims">${f('tileH', 'ارتفاع السيراميك (م)', sp.tileH, fmtQ(t.tileH))}</div>` : ''}
     <div class="btn-row">
       <label class="chk"><input type="checkbox" data-sp="${id}" data-f="gypsum"${sp.gypsum ? ' checked' : ''}> سقف جبس بورد</label>
       <label class="chk"><input type="checkbox" data-sp="${id}" data-f="walls"${c.hasWalls ? ' checked' : ''}> احسب الحوائط</label>
@@ -2318,29 +2366,30 @@ const tkSetPair = (key, label) => `<div class="field"><span class="lab">${label}
 RENDER.takeoff = function () {
   const T = DB.takeoff, tt = takeoffTotals();
   $('#v-takeoff').innerHTML = `
-  <div class="page-h"><div><h1>تكعيب الشقة</h1><p class="sub">ادخل أبعاد كل جزء بالمتر، والسيستم بيحسب الأرضيات والحوائط والسيراميك والدهانات والوزرة لوحده.</p></div>
-    <div class="btn-row"><button type="button" class="btn btn-primary" data-act="tk-to-boq">${ico('brush', 18)} نقل الكميات لجدول التشطيب</button></div></div>
-  <div class="grid g3 kpis" id="tkKpis">${tkKpis(tt)}</div>
-  <section class="card mt"><div class="card-h"><h2>توزيع المساحة على الأجزاء</h2><span class="sub" id="tkNetLine">${tkNetLine(tt)}</span></div>
+  <div class="page-h"><div><h1>تكعيب الشقة</h1><p class="sub">اكتب طول وعرض كل أوضة وحمام بالمتر، والكميات بتتحسب لوحدها.</p></div></div>
+  <div class="tk-kpis" id="tkKpis">${tkKpis(tt)}</div>
+  <section class="card hx-card mt"><div class="card-h"><h2>${ico('grid', 18)} توزيع المساحة</h2><span class="hint" id="tkNetLine">${tkNetLine(tt)}</span></div>
     <div class="mosaic" id="tkMosaic" role="img" aria-label="توزيع صافي المساحة على أجزاء الشقة">${tkMosaic(tt)}</div>
     <div class="legend" id="tkLegend">${tkLegend(tt)}</div></section>
-  <details class="card mt tk-set"><summary>${ico('ruler', 18)} المقاسات الافتراضية: السقف والأبواب والشبابيك والهالك<span class="chev" style="margin-inline-start:auto">${ico('chev', 18)}</span></summary>
+  <section class="card hx-card mt"><div class="card-h"><h2>${ico('home', 18)} أجزاء الشقة <span class="badge">${T.spaces.length}</span></h2></div>
+    <span class="hint">ضيف جزء:</span>
+    <div class="quick mt-s">${['bed', 'bath', 'living', 'kitchen', 'corridor', 'balcony', 'other'].map(k => `<button type="button" class="qk" style="--c:${SP[k].color}" data-act="sp-add" data-type="${k}">${ico('plus', 14)} ${SP[k].label}</button>`).join('')}</div>
+    <p class="hint mt-s">الباب اللي بين أوضتين اكتبه في أوضة واحدة بس علشان عدد الأبواب مايتحسبش مرتين. والأوضة لو مش مستطيلة قسّمها لجزئين.</p></section>
+  ${T.spaces.length ? `<div class="spaces mt">${T.spaces.map(spaceCard).join('')}</div>` : `<section class="card mt">${emptyState('مفيش أجزاء — ضيف أوض وحمامات من الزراير اللي فوق.')}</section>`}
+  <section class="card hx-card mt"><div class="card-h"><h2>${ico('coin', 18)} الكميات والتكلفة التقديرية</h2>
+      <button type="button" class="btn btn-primary btn-sm" data-act="tk-to-boq">${ico('brush', 16)} انقلها لجدول التشطيب</button></div>
+    <div class="tq-list" id="tkQty">${tkQtyRows(tt)}</div>
+    <div class="tq-total"><span>الإجمالي التقديري</span><b class="num" id="tkTotal">${money(tkCost(tt))}</b></div>
+    <p class="hint mt-s">اكتب سعر الوحدة جنب كل بند وهيتحفظ في جدول التشطيب. الكميات للتسعير والمقارنة — المقاول بيقيس على الطبيعة قبل التنفيذ.</p></section>
+  <details class="card mt tk-set"><summary>${ico('ruler', 18)} المقاسات الافتراضية (السقف، الأبواب، الشبابيك، الهالك)<span class="chev" style="margin-inline-start:auto">${ico('chev', 18)}</span></summary>
     <div class="set-grid">
       ${tkSet('H', 'ارتفاع السقف (م)', T.H)}${tkSet('waste', 'نسبة الهالك %', T.waste)}
-      <label class="field"><span class="lab">المساحة الإجمالية للشقة (م²)</span><input class="inp n" data-set="grossArea" inputmode="decimal" value="${esc(DB.settings.grossArea)}"></label>
+      <label class="field"><span class="lab">مساحة الشقة الإجمالية (م²)</span><input class="inp n" data-set="grossArea" inputmode="decimal" value="${esc(DB.settings.grossArea)}"></label>
       <div></div>
       ${tkSetPair('door', 'الباب')}${tkSetPair('bathDoor', 'باب الحمام')}${tkSetPair('win', 'الشباك')}${tkSetPair('bathWin', 'شباك الحمام')}
     </div>
     <p class="hint mt">الأبواب والشبابيك بتتخصم من الحوائط. سيراميك الحمام افتراضيًا لحد 2.40 م والمطبخ لحد 1.60 م، وتقدر تغيّره لكل جزء. الهالك بيتضاف على الأرضيات والسيراميك بس. العزل = الأرضية + 30 سم طلوع على الحيطة.</p>
-  </details>
-  <div class="card-h mt" style="margin-bottom:10px"><h2>أجزاء الشقة <span class="badge">${T.spaces.length}</span></h2>
-    <div class="quick">${['bed', 'bath', 'living', 'kitchen', 'corridor', 'balcony', 'other'].map(k => `<button type="button" class="btn btn-ghost btn-sm" data-act="sp-add" data-type="${k}">${ico('plus', 16)} ${SP[k].label}</button>`).join('')}</div></div>
-  ${T.spaces.length ? `<div class="spaces">${T.spaces.map(spaceCard).join('')}</div>` : `<section class="card">${emptyState('مفيش أجزاء — ضيف أوض وحمامات من الزراير اللي فوق.')}</section>`}
-  <section class="card mt"><div class="card-h"><h2>الكميات النهائية والتكلفة التقديرية</h2><span class="sub">سعر الوحدة بيتحفظ في جدول التشطيب</span></div>
-    <div class="scroll-x"><table class="tbl" style="min-width:560px"><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة (ج)</th><th>التكلفة</th></tr></thead>
-      <tbody id="tkQty">${tkQtyRows(tt)}</tbody>
-      <tfoot><tr><td colspan="3">الإجمالي التقديري للبنود دي</td><td class="nw" id="tkTotal">${money(tkCost(tt))}</td></tr></tfoot></table></div>
-    <p class="hint mt">الأوضة لو مش مستطيلة قسّمها لجزئين. الكميات دي للتسعير والمقارنة — المقاول بيقيس على الطبيعة قبل التنفيذ.</p></section>`;
+  </details>`;
 };
 function tkRefreshSpace(sp) { const box = document.getElementById('out-' + sp.id); if (box) box.innerHTML = spaceOuts(sp, spaceCalc(sp)); }
 function tkRefreshSummary() {
@@ -2716,34 +2765,36 @@ RENDER.reports = function () {
    ===================================================================== */
 RENDER.settings = function () {
   const s = DB.settings, N = s.names;
-  const f = (path, label, val, numeric, hint) => `<label class="field"><span class="lab">${label}</span><input class="inp${numeric ? ' n' : ''}" data-set="${path}" ${numeric ? 'inputmode="decimal"' : ''} value="${esc(val)}">${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
+  const f = (path, label, val, numeric, dot) => `<label class="field"><span class="lab">${dot ? `<span class="swatch" style="background:${dot}"></span>` : ''}${label}</span><input class="inp${numeric ? ' n' : ''}" data-set="${path}" ${numeric ? 'inputmode="decimal"' : ''} value="${esc(val)}"></label>`;
+  const sw = (act, k, on, title, desc) => `<button type="button" class="sw-row" data-act="${act}"${k ? ` data-k="${k}"` : ''} role="switch" aria-checked="${on}"><span class="sw-t"><b>${title}</b><span>${desc}</span></span><span class="sw${on ? ' on' : ''}" aria-hidden="true"></span></button>`;
   $('#v-settings').innerHTML = `
   <div class="page-h"><div><h1>الإعدادات</h1><p class="sub">أي تغيير بيتحفظ لوحده.</p></div></div>
-  <div class="grid g2">
-    <section class="card"><div class="card-h"><h2>${ico('users', 18)} الشركاء</h2></div><div class="stack">
-      ${f('names.M', 'الشريك الأول (50% ثابتة)', N.M)}${f('names.S', 'الشريك التاني', N.S)}${f('names.A', 'الشريك التالت', N.A)}
-      <p class="hint">${esc(N.M)} نسبته 50% ثابتة وملزم بنص كل تكلفة رأسمالية. ${esc(N.S)} و${esc(N.A)} بيتقسموا الـ50% التانية حسب مساهمة كل واحد.</p></div></section>
-    <section class="card"><div class="card-h"><h2>${ico('scale', 18)} المشروع</h2></div><div class="form-grid">
-      ${f('project', 'اسم المشروع', s.project)}${f('grossArea', 'المساحة الإجمالية (م²)', s.grossArea, true)}
-    </div></section>
-  </div>
-  <section class="card mt"><div class="card-h"><h2>${ico('wallet2', 18)} السيولة اللي مع ${esc(N.A)}</h2><span class="badge${s.showCash !== false ? ' ok' : ''}">${s.showCash !== false ? 'ظاهرة' : 'مخفية'}</span></div>
-    <button type="button" class="btn btn-ghost" data-act="cash-toggle">${s.showCash !== false ? 'إخفاء من الرئيسية' : 'إظهار في الرئيسية'}</button>
-    <p class="hint mt-s">الإخفاء مش بيمسح حاجة — الحركات بتفضل محفوظة وترجع تظهر لما تفعّلها تاني.</p></section>
+  <span class="set-gt">${ico('refresh', 15)} الحماية</span>
   ${cloudCard()}
-  <section class="card mt"><div class="card-h"><h2>${ico('leaf', 18)} أجزاء صفحة الأرض</h2></div>
-    <div class="stack">
-      <div class="bal-row"><span><b>الخريطة البصرية التفاعلية للأرض</b> <span class="badge${s.showLandMap ? ' ok' : ''}">${s.showLandMap ? 'ظاهرة' : 'مخفية'}</span></span><button type="button" class="btn btn-ghost btn-sm" data-act="land-sec" data-k="showLandMap">${s.showLandMap ? 'إخفاء' : 'إظهار'}</button></div>
-      <div class="bal-row"><span><b>بطاقات الأنصبة الفردية النهائية</b> <span class="badge${s.showLandCards ? ' ok' : ''}">${s.showLandCards ? 'ظاهرة' : 'مخفية'}</span></span><button type="button" class="btn btn-ghost btn-sm" data-act="land-sec" data-k="showLandCards">${s.showLandCards ? 'إخفاء' : 'إظهار'}</button></div>
+  <span class="set-gt">${ico('users', 15)} الشركاء والمشروع</span>
+  <section class="card st" style="--c:#34d399"><div class="form-grid">
+      ${f('names.M', 'الشريك الأول — نسبته 50% ثابتة', N.M, false, PCOL.M)}${f('names.S', 'الشريك التاني', N.S, false, PCOL.S)}${f('names.A', 'الشريك التالت (المتصرف)', N.A, false, PCOL.A)}
+      ${f('project', 'اسم المشروع', s.project)}${f('grossArea', 'مساحة الشقة الإجمالية (م²)', s.grossArea, true)}
     </div></section>
-  <section class="card mt"><div class="card-h"><h2>المظهر</h2></div><button type="button" class="btn btn-ghost" data-act="theme">${ico(s.theme === 'light' ? 'moon' : 'sun', 18)} ${s.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</button></section>
-  <section class="card mt"><div class="card-h"><h2>البيانات</h2></div>
-    <div class="btn-row">
-      <button type="button" class="btn btn-ghost" data-act="data-demo">${ico('refresh', 18)} تحميل البيانات التجريبية</button>
-      <button type="button" class="btn btn-gold" data-act="data-clean">${ico('refresh', 18)} مسح بيانات الشقة وابدأ على نضيف</button>
-      <button type="button" class="btn btn-danger" data-act="data-wipe">${ico('trash', 18)} مسح كل حاجة</button>
+  <span class="set-gt">${ico('grid', 15)} اللي يظهر في السيستم</span>
+  <section class="card st" style="--c:#a78bfa"><div class="sw-list">
+      ${sw('cash-toggle', '', s.showCash !== false, `السيولة اللي مع ${esc(N.A)}`, 'كارت في الرئيسية — الإخفاء مش بيمسح الحركات')}
+      ${sw('land-sec', 'showLandMap', !!s.showLandMap, 'الخريطة البصرية للأرض', 'في صفحة الأرض')}
+      ${sw('land-sec', 'showLandCards', !!s.showLandCards, 'بطاقات الأنصبة الفردية', 'في صفحة الأرض')}
+      ${sw('theme', '', s.theme === 'light', 'الوضع النهاري', 'خلفية فاتحة بدل الغامقة')}
+    </div></section>
+  <span class="set-gt">${ico('download', 15)} النسخ والبيانات</span>
+  <section class="card st" style="--c:#22d3ee"><div class="st-acts">
+      <button type="button" class="st-act" data-act="export-json">${ico('download', 20)}<b>نزّل نسخة على الموبايل</b><span>ملف JSON بكل البيانات</span></button>
+      <button type="button" class="st-act" data-act="import-json">${ico('upload', 20)}<b>رجّع من ملف</b><span>من نسخة JSON متحملة قبل كده</span></button>
+      <button type="button" class="st-act" data-act="data-demo">${ico('refresh', 20)}<b>بيانات تجريبية</b><span>للتجربة بس — بتستبدل بيانات الشقة</span></button>
+    </div></section>
+  <section class="card st st-danger mt" style="--c:#f43f5e"><div class="card-h"><h2>${ico('alert', 18)} منطقة المسح</h2></div>
+    <div class="st-acts">
+      <button type="button" class="st-act" data-act="data-clean">${ico('refresh', 20)}<b>ابدأ الشقة على نضيف</b><span>بيمسح الدفتر والسيولة والمراحل والتكعيب. الأرض والأسعار والإعدادات بتفضل.</span></button>
+      <button type="button" class="st-act" data-act="data-wipe">${ico('trash', 20)}<b>مسح كل حاجة</b><span>الشقة والأرض والأسعار والإعدادات من على الموبايل ده</span></button>
     </div>
-    <p class="hint mt">مسح بيانات الشقة بيسيب الإعدادات وأرقام الأرض زي ما هي. قبل أي مسح صدّر نسخة من التقارير.</p></section>`;
+    <p class="hint mt-s">المسح بيمسح من على الموبايل ده بس — النسخة اللي على GitHub بتفضل، وتقدر ترجّعها من «الحماية».</p></section>`;
 };
 function setPath(path, value) {
   const parts = path.split('.'); let o = DB.settings;
