@@ -422,6 +422,15 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .lx-more[open] .lx-sum .hint{display:none}
 @media (max-width:640px){.lx-money{grid-template-columns:repeat(2,minmax(0,1fr))}.lx-price{grid-template-columns:repeat(3,minmax(0,1fr))}.lx-price .gt:first-child{grid-column:1/-1}}
 @media print{.lx-more>*{display:block!important}}
+/* ألوان صفحة الأرض: نفس ألوان التصميم القديم (خلفيات هادية + حدود ملونة) مع الترتيب الجديد */
+#v-land .lx-hero{background:var(--surface);border-color:rgba(16,185,129,.32)}
+#v-land .lx-hero .eyebrow{color:var(--pos)}
+#v-land .lx-title{background:linear-gradient(to left,#10b981,#fbbf24,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+#v-land .lx-money .gt,#v-land .lx-price .gt,#v-land .lx-bros .gt{background:var(--surface-2);border-color:color-mix(in srgb,var(--c) 42%,transparent);box-shadow:none}
+#v-land .lx-money .gt-v,#v-land .lx-price .gt-v{color:var(--c)}
+#v-land .gt.nv{--c:var(--muted);border-color:var(--border-soft)}#v-land .gt.nv .gt-v{color:var(--text)}
+#v-land .lx-now{background:rgba(16,185,129,.12);color:var(--pos)}#v-land .lx-now.neg{background:rgba(244,63,94,.12);color:var(--neg)}
+#v-land .lx-bros .pt-rows>div{background:var(--surface)}
 .ld-list{display:flex;flex-direction:column;gap:8px}
 .ld-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);border-inline-start-width:4px}
 .ld-main{flex:1;min-width:0}.ld-main .hint{margin-top:2px;overflow-wrap:anywhere}
@@ -2869,16 +2878,16 @@ function landRenderPays() {
         <div class="hint">${fmtDate(d.date, true)}${d.note ? ' · ' + esc(d.note) : ''}</div></div>
       <div class="ld-act no-print"><button type="button" class="icon-btn sm" data-act="land-draw-edit" data-id="${esc(d.id)}" aria-label="تعديل">${ico('edit', 16)}</button><button type="button" class="icon-btn sm" data-act="land-draw-del" data-id="${esc(d.id)}" aria-label="حذف">${ico('trash', 16)}</button></div></div>`; }).join('');
   const pr = tr > 0 ? Math.max(0, Math.min(100, recAll / tr * 100)) : 0;
-  const tile = (c, l, v, h, big) => `<div class="gt" style="--c:${c}"><span class="gt-l">${l}</span><b class="gt-v${big ? '' : ' sm'} num">${v} <small>ج.م</small></b>${h ? `<span class="gt-h">${h}</span>` : ''}</div>`;
+  const tile = (c, l, v, h, big) => `<div class="gt${c ? '' : ' nv'}"${c ? ` style="--c:${c}"` : ''}><span class="gt-l">${l}</span><b class="gt-v${big ? '' : ' sm'} num">${v} <small>ج.م</small></b>${h ? `<span class="gt-h">${h}</span>` : ''}</div>`;
   box.innerHTML = `<div class="lx-money">
-      ${tile('#2dd4bf', 'المتوفر دلوقتي', `${avail < -0.5 ? MINUS : ''}${fmt(Math.abs(avail))}`, 'اللي استلمناه − اللي اتسحب', true)}
-      ${tile('#a78bfa', 'باقي من فلوس الزرعة', fmt(tr - tkAll), 'المتوفر + اللي عند المشتري', true)}
-      ${tile('#34d399', 'استلمنا من المشتري', fmt(recAll), `${pays.length} دفعة`)}
-      ${tile('#60a5fa', 'لسه عند المشتري', fmt(tr - recAll), '')}
-      ${tile('#fb7185', 'اتسحب من الإخوة', fmt(tkAll), `${draws.length} سحب`)}
-      ${tile('#e0b94a', 'سعر الزرعة', fmt(tr), '')}
+      ${tile('#10b981', 'المتوفر دلوقتي', `${avail < -0.5 ? MINUS : ''}${fmt(Math.abs(avail))}`, 'اللي استلمناه − اللي اتسحب', true)}
+      ${tile('#d4af37', 'باقي من فلوس الزرعة', fmt(tr - tkAll), 'المتوفر + اللي عند المشتري', true)}
+      ${tile('#10b981', 'استلمنا من المشتري', fmt(recAll), `${pays.length} دفعة`)}
+      ${tile('', 'لسه عند المشتري', fmt(tr - recAll), '')}
+      ${tile('#f43f5e', 'اتسحب من الإخوة', fmt(tkAll), `${draws.length} سحب`)}
+      ${tile('', 'سعر الزرعة', fmt(tr), '')}
     </div>
-    <div class="lx-prog mt"><div class="bal-row"><span class="hint">المشتري دفع</span><b class="num">${fmt2(pr)}%</b></div><div class="track mt-s"><div class="fill" style="width:${pr.toFixed(2)}%;background:linear-gradient(90deg,#34d399,#2dd4bf)"></div></div></div>
+    <div class="lx-prog mt"><div class="bal-row"><span class="hint">المشتري دفع</span><b class="num">${fmt2(pr)}%</b></div><div class="track mt-s"><div class="fill" style="width:${pr.toFixed(2)}%;background:#10b981"></div></div></div>
     <h3 class="lx-h">${ico('users', 16)} نصيب كل أخ</h3>
     <div class="grid g3 tight lx-bros">${cards}</div>
     <h3 class="lx-h">${ico('download', 16)} سجل السحب من نصيب كل أخ</h3>
@@ -3026,24 +3035,24 @@ function landMarkup() {
   const O = L_OWNERS;
   return `
   <section class="hx-hero lx-hero">
-    <div class="hx-top"><div><span class="eyebrow">أرض الميراث · 11 قيراط و14 سهم (2,027.08 م²)</span><h1>فلوس الزرعة ونصيب كل أخ</h1></div></div>
-    <div class="lx-shares">${L_KEYS.map(k => { const o = O[k]; return `<div class="gt" style="--c:${o.color}"><b style="color:${o.ink}">${o.name}</b><span class="gt-v sm num">${fmt2(o.pct)}%</span><span class="gt-h">${o.fraction} · ${fmt2(o.meters)} م²</span></div>`; }).join('')}</div>
+    <div class="hx-top"><div><span class="eyebrow">أرض الميراث · 11 قيراط و14 سهم (2,027.08 م²)</span><h1 class="lx-title">فلوس الزرعة ونصيب كل أخ</h1></div></div>
+    <div class="lx-shares">${L_KEYS.map(k => { const o = O[k]; return `<div class="gt" style="--c:${o.color};background:${o.soft};border-color:${o.border}"><b style="color:${o.ink}">${o.name}</b><span class="gt-v sm num">${fmt2(o.pct)}%</span><span class="gt-h">${o.fraction} · ${fmt2(o.meters)} م²</span></div>`; }).join('')}</div>
     <div class="btn-row mt no-print"><button type="button" class="btn btn-ghost btn-sm" data-act="land-wa">${ico('copy', 16)} ملخص واتساب</button><button type="button" class="btn btn-ghost btn-sm" data-act="print">${ico('print', 16)} طباعة / PDF</button></div>
   </section>
 
-  <section class="card hx-card mt" id="lPaysCard">
+  <section class="card hx-card mt" id="lPaysCard" style="border-color:rgba(16,185,129,.32)">
     <div class="card-h"><h2>${ico('wallet2', 18)} فلوس الزرعة</h2>
       <div class="btn-row no-print"><button type="button" class="btn btn-primary btn-sm" data-act="land-pay-new">${ico('plus', 16)} دفعة من المشتري</button><button type="button" class="btn btn-gold btn-sm" data-act="land-draw-new">${ico('download', 16)} سحب من نصيب</button></div></div>
     <div id="lPays"></div>
   </section>
 
-  <section class="card hx-card mt" id="lPriceCard">
+  <section class="card hx-card mt" id="lPriceCard" style="border-color:rgba(212,175,55,.35)">
     <div class="card-h"><h2>${ico('coin', 18)} السعر المعتمد</h2><button type="button" class="btn btn-ghost btn-sm no-print" data-act="land-price">${ico('edit', 16)} تعديل السعر</button></div>
     <div class="lx-price">
-      <div class="gt" style="--c:#e0b94a"><span class="gt-l">سعر الزرعة كلها</span><b class="gt-v num"><span id="lKpiTotal"></span> <small>ج.م</small></b><span class="gt-h" id="lPriceNote"></span></div>
-      <div class="gt" style="--c:#60a5fa"><span class="gt-l">القيراط</span><b class="gt-v sm num"><span id="lKpiQ"></span> <small>ج.م</small></b></div>
-      <div class="gt" style="--c:#a78bfa"><span class="gt-l">السهم</span><b class="gt-v sm num"><span id="lKpiSahm"></span> <small>ج.م</small></b></div>
-      <div class="gt" style="--c:#2dd4bf"><span class="gt-l">المتر</span><b class="gt-v sm num"><span id="lKpiMeter"></span> <small>ج.م</small></b></div>
+      <div class="gt" style="--c:#d4af37"><span class="gt-l">سعر الزرعة كلها</span><b class="gt-v num"><span id="lKpiTotal"></span> <small>ج.م</small></b><span class="gt-h" id="lPriceNote"></span></div>
+      <div class="gt" style="--c:#3b82f6"><span class="gt-l">القيراط</span><b class="gt-v sm num"><span id="lKpiQ"></span> <small>ج.م</small></b></div>
+      <div class="gt" style="--c:#3b82f6"><span class="gt-l">السهم</span><b class="gt-v sm num"><span id="lKpiSahm"></span> <small>ج.م</small></b></div>
+      <div class="gt" style="--c:#3b82f6"><span class="gt-l">المتر</span><b class="gt-v sm num"><span id="lKpiMeter"></span> <small>ج.م</small></b></div>
     </div>
   </section>
 
