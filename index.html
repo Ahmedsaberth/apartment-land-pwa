@@ -356,7 +356,7 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .ld-main{flex:1;min-width:0}.ld-main .hint{margin-top:2px;overflow-wrap:anywhere}
 .ld-act{display:flex;gap:6px;flex-shrink:0}
 .ld-total{margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--border-soft)}
-.ld-split{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--muted)}
+.ld-split{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:var(--muted)}
 .sum-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft)}
 .sum-strip>div{display:flex;flex-direction:column;gap:2px;padding:2px 8px}
 .sum-strip>div+div{border-inline-start:1px solid var(--line)}
@@ -2387,12 +2387,13 @@ function landRenderPays() {
       <div class="track mt-s" title="اللي أخده من نصيبه"><div class="fill" style="width:${w.toFixed(2)}%;background:${o.color}"></div></div></div>`;
   }).join('');
   let run = 0;
+  const split = x => `<div class="ld-split">${L_KEYS.map(k => `<span><span class="swatch" style="background:${L_OWNERS[k].color}"></span>${L_OWNERS[k].name} <b class="num">${fmt(x[k])}</b></span>`).join('')}</div>`;
   const rows = pays.map((p, i) => {
     const x = landSplit(p.amount); run += Math.round(num(p.amount, 0));
-    return `<tr><td class="num">${i + 1}</td><td class="nw">${fmtDate(p.date, true)}</td><td class="nw b num">${fmt(p.amount)}</td>
-      <td class="nw num">${fmt(x.mostafa)}</td><td class="nw num">${fmt(x.saber)}</td><td class="nw num">${fmt(x.moez)}</td>
-      <td class="nw num muted">${fmt(tr - run)}</td><td>${esc(p.note || '')}</td>
-      <td class="nw no-print"><div class="btn-row" style="flex-wrap:nowrap"><button type="button" class="icon-btn sm" data-act="land-pay-edit" data-id="${esc(p.id)}" aria-label="تعديل الدفعة">${ico('edit', 18)}</button><button type="button" class="icon-btn sm" data-act="land-pay-del" data-id="${esc(p.id)}" aria-label="حذف الدفعة">${ico('trash', 18)}</button></div></td></tr>`;
+    return `<div class="ld-row" style="border-inline-start-color:var(--pos)">
+      <div class="ld-main"><div class="bal-row"><b>دفعة ${i + 1}</b><b class="num pos">${fmt(p.amount)} ج.م</b></div>
+        <div class="hint">${fmtDate(p.date, true)}${p.note ? ' · ' + esc(p.note) : ''} · الباقي بعدها <span class="num">${fmt(tr - run)}</span> ج.م</div>${split(x)}</div>
+      <div class="ld-act no-print"><button type="button" class="icon-btn sm" data-act="land-pay-edit" data-id="${esc(p.id)}" aria-label="تعديل الدفعة">${ico('edit', 16)}</button><button type="button" class="icon-btn sm" data-act="land-pay-del" data-id="${esc(p.id)}" aria-label="حذف الدفعة">${ico('trash', 16)}</button></div></div>`;
   }).join('');
   const drows = draws.map(d => { const o = L_OWNERS[d.who] || {};
     return `<div class="ld-row" style="border-inline-start-color:${o.color || 'var(--line)'}">
@@ -2410,8 +2411,8 @@ function landRenderPays() {
         <div class="ld-split">${L_KEYS.map(k => `<span><span class="swatch" style="background:${L_OWNERS[k].color}"></span>${L_OWNERS[k].name} <b class="num">${fmt(tk[k])}</b></span>`).join('')}</div></div>`
       : '<p class="sub">لسه محدش سحب حاجة. لما حد ياخد فلوس من نصيبه سجّلها من زرار "سحب من نصيب".</p>'}
     <div class="card-h mt"><h3 class="b">سجل الدفعات المستلمة</h3></div>
-    ${pays.length ? `<div class="scroll-x"><table class="tbl" style="min-width:720px"><thead><tr><th>#</th><th>التاريخ</th><th>الدفعة</th><th>مصطفى</th><th>صابر</th><th>معز</th><th>الباقي بعدها</th><th>ملاحظة</th><th class="no-print"></th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td></td><td>الإجمالي</td><td class="num">${fmt(recAll)}</td><td class="num">${fmt(rec.mostafa)}</td><td class="num">${fmt(rec.saber)}</td><td class="num">${fmt(rec.moez)}</td><td class="num">${fmt(tr - recAll)}</td><td></td><td class="no-print"></td></tr></tfoot></table></div>`
+    ${pays.length ? `<div class="ld-list">${rows}</div>
+      <div class="ld-total"><div class="bal-row"><b>الإجمالي</b><b class="num pos">${fmt(recAll)} ج.م</b></div>${split(rec)}<div class="hint mt-s">لسه عند المشتري: <b class="num">${fmt(tr - recAll)}</b> ج.م</div></div>`
       : '<p class="sub">لسه مفيش دفعات متسجلة. سجّل العربون أو أول دفعة من الزرار اللي فوق.</p>'}`;
 }
 /* سحب / مصاريف من نصيب أخ */
