@@ -908,7 +908,7 @@ function baseState() {
     v: 1, demo: false,
     settings: {
       names: Object.assign({}, DEFAULT_NAMES), project: 'شقة 180 م²', grossArea: 180,
-      theme: 'dark', showCash: true,
+      theme: 'dark', showCash: true, showLandMap: false, showLandCards: false,
     },
     ledger: [], cash: [], quotes: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
     takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
@@ -2678,6 +2678,11 @@ RENDER.settings = function () {
     <button type="button" class="btn btn-ghost" data-act="cash-toggle">${s.showCash !== false ? 'إخفاء من الرئيسية' : 'إظهار في الرئيسية'}</button>
     <p class="hint mt-s">الإخفاء مش بيمسح حاجة — الحركات بتفضل محفوظة وترجع تظهر لما تفعّلها تاني.</p></section>
   ${cloudCard()}
+  <section class="card mt"><div class="card-h"><h2>${ico('leaf', 18)} أجزاء صفحة الأرض</h2></div>
+    <div class="stack">
+      <div class="bal-row"><span><b>الخريطة البصرية التفاعلية للأرض</b> <span class="badge${s.showLandMap ? ' ok' : ''}">${s.showLandMap ? 'ظاهرة' : 'مخفية'}</span></span><button type="button" class="btn btn-ghost btn-sm" data-act="land-sec" data-k="showLandMap">${s.showLandMap ? 'إخفاء' : 'إظهار'}</button></div>
+      <div class="bal-row"><span><b>بطاقات الأنصبة الفردية النهائية</b> <span class="badge${s.showLandCards ? ' ok' : ''}">${s.showLandCards ? 'ظاهرة' : 'مخفية'}</span></span><button type="button" class="btn btn-ghost btn-sm" data-act="land-sec" data-k="showLandCards">${s.showLandCards ? 'إخفاء' : 'إظهار'}</button></div>
+    </div></section>
   <section class="card mt"><div class="card-h"><h2>المظهر</h2></div><button type="button" class="btn btn-ghost" data-act="theme">${ico(s.theme === 'light' ? 'moon' : 'sun', 18)} ${s.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</button></section>
   <section class="card mt"><div class="card-h"><h2>البيانات</h2></div>
     <div class="btn-row">
@@ -2987,7 +2992,7 @@ function landMarkup() {
     <div id="lPays"></div>
   </section>
 
-  <section class="card mt">
+  <section class="card mt" id="lMapSec">
     <div class="card-h"><div><span class="eyebrow pos">● مخطط هندسي تفاعلي للمساحة</span><h2 class="h-lg">الخريطة البصرية التفاعلية للأرض (11 قيراطاً و 14 سهماً)</h2><p class="sub" id="lMapSub"></p></div>
       <div class="seg no-print" role="group" aria-label="وضع الخريطة"><button type="button" class="seg-b" id="lModeFinal" data-act="land-mode" data-v="final">الوضع النهائي (3 أخوة)</button><button type="button" class="seg-b" id="lModeOrig" data-act="land-mode" data-v="original">الوضع الأصلي (قبل الشراء - 8 ورثة)</button></div></div>
     <div class="filterbar no-print"><div class="btn-row" id="lLegendBtns"></div><div class="inspector" id="lInspector" aria-live="polite"></div></div>
@@ -3000,7 +3005,7 @@ function landMarkup() {
     </div>
   </section>
 
-  <section class="mt">
+  <section class="mt" id="lCardsSec">
     <div class="card-h"><div><span class="eyebrow">تفصيل كل مالك على حدة</span><h2 class="h-lg">بطاقات الأنصبة الفردية النهائية</h2></div><span class="badge ok d-only">كل رقم محسوب بدقة شرعية ومساحية كاملة</span></div>
     <div class="grid g3">${L_KEYS.map(k => landOwnerCard(O[k])).join('')}</div>
   </section>
@@ -3272,6 +3277,8 @@ RENDER.land = function () {
     landBind(); landRenderMap();
   }
   landUpdate(LAND_TOTAL(), 'init', LAND_DEP());
+  $('#lMapSec')?.classList.toggle('hidden', !DB.settings.showLandMap);
+  $('#lCardsSec')?.classList.toggle('hidden', !DB.settings.showLandCards);
 };
 
 /* =====================================================================
@@ -3285,6 +3292,7 @@ const ACT = {
   'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
   'land-pay-new': () => openLandPayForm(),
   'cloud-connect': () => cloudConnect(),
+  'land-sec': el => { const k = el.dataset.k; DB.settings[k] = !DB.settings[k]; save(); renderView(); toast(DB.settings[k] ? 'هيظهر في صفحة الأرض' : 'اتخفى من صفحة الأرض'); },
   'cloud-up': () => cloudUpload(true),
   'cloud-restore': () => cloudRestore(),
   'cloud-off': async () => { if (await askConfirm('هتفصل الربط مع GitHub على الجهاز ده. النسخة اللي في السحابة هتفضل زي ما هي، وتقدر تربط تاني بنفس الكود. تكمّل؟', 'افصل')) { localStorage.removeItem(CLOUD_KEY); renderView(); toast('اتفصل الربط'); } },
