@@ -717,6 +717,7 @@ const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date ||
    2) الأيقونات (SVG خطّي)
    ===================================================================== */
 const ICONS = {
+  camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9 8h6M9 11h4"/>',
@@ -1367,7 +1368,8 @@ function openQuoteForm(id, preset) {
      <div class="amt-read mt-s" id="qTot"></div>
      <span class="lab mt" style="display:block">الصور</span>
      <div class="q-phs mt-s" id="qPhs"></div>
-     <label class="btn btn-ghost btn-sm mt-s q-pick">${ico('plus', 16)} ضيف صور<input type="file" accept="image/*" multiple hidden id="qFile"></label>
+     <div class="btn-row mt-s"><label class="btn btn-primary btn-sm q-pick">${ico('camera', 16)} صوّر بالكاميرا<input type="file" accept="image/*" capture="environment" hidden id="qCam"></label>
+       <label class="btn btn-ghost btn-sm q-pick">${ico('plus', 16)} من الألبوم<input type="file" accept="image/*" multiple hidden id="qFile"></label></div>
      <label class="field mt"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="3" placeholder="الماركة، الموديل، الجودة، الضمان، العروض…">${esc(p.note || '')}</textarea></label>
      <p class="err" id="qErr" role="alert"></p></div>
    <div class="dlg-f"><button type="submit" class="btn btn-primary" id="qSave">${ico('check', 18)} حفظ</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div></form>`, title);
@@ -1387,11 +1389,13 @@ function openQuoteForm(id, preset) {
     const it = e.target.closest('[data-q-item]'); if (it) { E('item').value = it.dataset.qItem; const g = qGroups().find(x => x.item === it.dataset.qItem); if (g && g.cat && !E('cat').value) E('cat').value = g.cat; return; }
     const rm = e.target.closest('[data-q-rm]'); if (rm) { const [k, v] = rm.dataset.qRm.split(':'); if (k === 's') photos = photos.filter(x => x !== v); else { URL.revokeObjectURL(added[+v].url); added.splice(+v, 1); } drawPhotos(); }
   });
-  $('#qFile', f).addEventListener('change', async e => {
+  const onPick = async e => {
     const files = [...e.target.files]; e.target.value = '';
     for (const file of files) { const b = await shrinkImage(file); if (b) added.push({ blob: b, url: URL.createObjectURL(b) }); }
     drawPhotos();
-  });
+  };
+  $('#qFile', f).addEventListener('change', onPick);
+  $('#qCam', f).addEventListener('change', onPick);
   drawPhotos(); sync(); f.addEventListener('input', sync);
   f.addEventListener('submit', async e => {
     e.preventDefault();
