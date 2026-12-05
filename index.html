@@ -882,9 +882,9 @@ function baseState() {
     v: 1, demo: false,
     settings: {
       names: Object.assign({}, DEFAULT_NAMES), project: 'شقة 180 م²', grossArea: 180,
-      theme: 'dark',
+      theme: 'dark', showCash: true,
     },
-    ledger: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
+    ledger: [], cash: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
     takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
     bookings: [], closings: [],
     land: { total: L_DEFAULT_PRICE, deposit: 0, payments: [], draws: [] },
@@ -909,7 +909,7 @@ function normalize(d) {
   const out = Object.assign({}, b, d);
   out.settings = Object.assign({}, b.settings, d.settings || {});
   out.settings.names = Object.assign({}, b.settings.names, (d.settings || {}).names || {});
-  ['ledger', 'calls', 'bookings', 'closings'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  ['ledger', 'calls', 'bookings', 'closings', 'cash'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!Array.isArray(out.phases) || out.phases.length !== PHASES.length) out.phases = b.phases;
   out.phases.forEach((p, i) => { p.id = i; if (!Array.isArray(p.docs)) p.docs = b.phases[i].docs; if (!PH_STATUS[p.status]) p.status = 'todo'; });
   const DOC_RENAMES = {'عقد شراكة مكتوب وموقّع': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'عقد شراكة مكتوب وموقّع: الورق والملكية باسم أحمد وهو المتصرف': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'التحويل باسم المالك المسجل': 'التحويل باسم المالك المسجل (العربون باسم أحمد)', 'عقد ابتدائي مراجَع من محامي': 'عقد ابتدائي باسم أحمد مراجَع من محامي', 'مستند التسجيل أو صحة التوقيع': 'مستند التسجيل أو صحة التوقيع باسم أحمد', 'نقل العدادات': 'نقل العدادات باسم أحمد'};
@@ -1272,6 +1272,80 @@ function settlePlan(R) {
   if (a1 > 0) out.push({ p: 'A', dir, amount: a1 });
   return out;
 }
+/* السيولة اللي مع أحمد: كاش للمتابعة بس — مابتغيّرش النسب ولا الأرصدة */
+function cashTotals() {
+  let inn = 0, out = 0;
+  (DB.cash || []).forEach(c => { const a = Math.round(num(c.amount, 0)); if (c.dir === 'out') out += a; else inn += a; });
+  return { inn, out, bal: inn - out };
+}
+const cashWho = k => k === 'all' ? 'الكل' : (DB.settings.names[k] || '');
+function cashRow(c) {
+  const o = c.dir === 'out';
+  return `<div class="ld-row" style="border-inline-start-color:${o ? 'var(--neg)' : 'var(--pos)'}">
+    <div class="ld-main"><div class="bal-row"><b>${o ? 'اتصرف' : 'دخل'}${!o && c.source ? ' من ' + esc(c.source) : ''}</b><b class="num ${o ? 'neg' : 'pos'}">${o ? MINUS : '+'}${fmt(c.amount)} ج</b></div>
+      <div class="hint">${fmtDate(c.date, true)}${!o && c.who ? ' · حطّها: ' + esc(cashWho(c.who)) : ''}${c.note ? ' · ' + esc(c.note) : ''}</div></div>
+    <div class="ld-act no-print"><button type="button" class="icon-btn sm" data-act="cash-edit" data-id="${esc(c.id)}" aria-label="تعديل">${ico('edit', 16)}</button><button type="button" class="icon-btn sm" data-act="cash-del" data-id="${esc(c.id)}" aria-label="حذف">${ico('trash', 16)}</button></div></div>`;
+}
+function cashCard() {
+  const N = DB.settings.names, T = cashTotals();
+  const list = (DB.cash || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
+  const first = list.slice(0, 5), rest = list.slice(5);
+  return `<section class="card"><div class="card-h"><h2>${ico('wallet2', 18)} السيولة اللي مع ${esc(N.A)}</h2>
+      <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="cash-new" data-dir="in">${ico('plus', 16)} دخل</button><button type="button" class="btn btn-ghost btn-sm" data-act="cash-new" data-dir="out">${ico('download', 16)} صرف</button></div></div>
+    <div class="sum-strip"><div><span class="lab pos">دخل</span><b class="pos"><span class="num">${fmt(T.inn)}</span> ج</b></div><div><span class="lab neg">اتصرف</span><b class="neg"><span class="num">${fmt(T.out)}</span> ج</b></div><div><span class="lab gold">موجود دلوقتي</span><b class="${T.bal < -0.5 ? 'neg' : 'gold'}"><span class="num">${T.bal < -0.5 ? MINUS : ''}${fmt(Math.abs(T.bal))}</span> ج</b></div></div>
+    ${list.length ? `<div class="ld-list mt">${first.map(cashRow).join('')}</div>${rest.length ? `<details class="mt-s"><summary class="hint b">عرض الباقي (${rest.length})</summary><div class="ld-list mt-s">${rest.map(cashRow).join('')}</div></details>` : ''}`
+      : `<p class="sub mt">لسه مفيش حاجة متسجلة. سجّل أي فلوس كاش مع ${esc(N.A)}: مصدرها إيه ومين حطها.</p>`}
+    <p class="hint mt-s">للمتابعة بس — مابتغيّرش النسب ولا الأرصدة. لو اتصرف منها على الشقة، سجّل كمان «مصروف على الشقة» باسم صاحب الفلوس.</p></section>`;
+}
+function openCashForm(id, dir) {
+  const c = id ? (DB.cash || []).find(x => x.id === id) : null;
+  if (id && !c) return;
+  const N = DB.settings.names, d0 = c ? c.dir : (dir === 'out' ? 'out' : 'in'), who = c ? c.who || 'all' : 'all';
+  const srcs = [...new Set(['الزرعة'].concat((DB.cash || []).map(x => x.source).filter(Boolean)))];
+  const title = c ? 'تعديل حركة السيولة' : `السيولة اللي مع ${N.A}`;
+  openDialog(`<form id="csForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">${esc(title)}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b">
+     <div class="pl-row" role="radiogroup" aria-label="دخل ولا صرف">${txPill('cdir', 'in', 'دخل فلوس', '#10b981', d0 === 'in')}${txPill('cdir', 'out', 'اتصرف منها', '#fb7185', d0 === 'out')}</div>
+     <div class="form-grid mt">
+       <label class="field"><span class="lab">المبلغ (ج)</span><input class="inp n" name="amount" data-money inputmode="decimal" autocomplete="off" placeholder="0" value="${c ? esc(moneyText(c.amount)) : ''}"></label>
+       <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="date" value="${esc(c ? c.date : todayISO())}"></label>
+     </div>
+     <div id="csIn">
+       <label class="field mt"><span class="lab">مصدرها إيه؟</span><input class="inp" name="source" list="csSrc" value="${esc(c ? c.source || '' : '')}" placeholder="مثلًا: الزرعة، تحويل، فلوس جمعية…"><datalist id="csSrc">${srcs.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+       <div class="btn-row mt-s">${srcs.map(x => `<button type="button" class="chip-btn" data-cs-src="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+       <span class="lab mt" style="display:block">مين حطها؟</span>
+       <div class="pl-row mt-s" role="radiogroup" aria-label="مين حطها">${txPill('cwho', 'all', 'الكل', '#e0b94a', who === 'all')}${['M', 'S', 'A'].map(k => txPill('cwho', k, N[k], PCOL[k], who === k)).join('')}</div>
+     </div>
+     <label class="field mt"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="2" placeholder="أي تفاصيل…">${esc(c ? c.note || '' : '')}</textarea></label>
+     <p class="hint mt-s" id="csHint"></p><p class="err" id="csErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary">${ico('check', 18)} حفظ</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div></form>`, title);
+  const f = $('#csForm');
+  const sync = () => {
+    $$('input[type="radio"]', f).forEach(x => x.closest('.pl').classList.toggle('on', x.checked));
+    const out = f.elements.namedItem('cdir').value === 'out', a = Math.round(parseNum(f.elements.namedItem('amount').value));
+    $('#csIn', f).classList.toggle('hidden', out);
+    const bal = cashTotals().bal + (c ? (c.dir === 'out' ? 1 : -1) * Math.round(num(c.amount, 0)) : 0);
+    const after = a > 0 ? bal + (out ? -a : a) : bal;
+    $('#csHint', f).textContent = `الموجود مع ${N.A} دلوقتي ${fmt(bal)} ج${a > 0 ? ` — بعد الحفظ ${after < 0 ? MINUS : ''}${fmt(Math.abs(after))} ج` : ''}`;
+    $('#csErr', f).textContent = out && a > 0 && after < -0.5 ? 'المبلغ أكبر من الموجود.' : '';
+  };
+  f.addEventListener('click', e => { const b = e.target.closest('[data-cs-src]'); if (b) { f.elements.namedItem('source').value = b.dataset.csSrc; } });
+  sync(); f.addEventListener('input', sync); f.addEventListener('change', sync);
+  f.addEventListener('submit', e => {
+    e.preventDefault(); sync();
+    const out = f.elements.namedItem('cdir').value === 'out', a = Math.round(parseNum(f.elements.namedItem('amount').value));
+    if (!(a > 0)) { $('#csErr', f).textContent = 'اكتب مبلغ أكبر من صفر.'; return; }
+    if ($('#csErr', f).textContent) return;
+    const o = { dir: out ? 'out' : 'in', amount: a, date: f.elements.namedItem('date').value || todayISO(), note: f.elements.namedItem('note').value.trim() };
+    if (!out) { o.source = f.elements.namedItem('source').value.trim(); o.who = f.elements.namedItem('cwho').value || 'all'; }
+    if (c) { delete c.source; delete c.who; Object.assign(c, o); }
+    else DB.cash.push(Object.assign({ id: nextId(DB.cash, 'CS-', 3) }, o));
+    save(); closeDialog(); refresh();
+    toast(c ? 'اتعدلت الحركة' : out ? `اتسجل صرف ${fmt(a)} ج` : `اتسجل دخل ${fmt(a)} ج`);
+  });
+  setTimeout(() => { const x = f.elements.namedItem('amount'); if (x && !x.value) x.focus({ preventScroll: true }); }, 60);
+}
 function settleCard(R) {
   const N = DB.settings.names, { cost, bal } = partnerBalances(R), plan = settlePlan(R);
   const balTxt = v => v > 0.5 ? `<b class="pos">له ${money(v)}</b>` : v < -0.5 ? `<b class="neg">عليه ${money(-v)}</b>` : '<span class="muted">متوازن</span>';
@@ -1366,6 +1440,7 @@ RENDER.home = function () {
       <div class="dots">${phaseDots(cur)}</div>
       <p class="sub mt" style="line-height:1.9">${nextLine(R, cur)}</p></section>
   </div>
+  ${DB.settings.showCash !== false ? `<div class="mt">${cashCard()}</div>` : ''}
   <div class="mt">${settleCard(R)}</div>
   <div class="grid g-home mt">
     <section class="card"><div class="card-h"><h2>آخر الحركات</h2><a class="btn btn-ghost btn-sm" href="#ledger">الدفتر كله</a></div>
@@ -2186,7 +2261,7 @@ function aptSummary() {
 ━━━━━━━━━━━━━━━━━━
 📍 *المرحلة الحالية:* ${cur.id} — ${PHASES[cur.id].n}
 💰 *إجمالي التكلفة (C):* ${fmt(R.C)} ج
-
+${DB.settings.showCash !== false && (DB.cash || []).length ? `💵 *السيولة اللي مع ${N.A}:* ${fmt(cashTotals().bal)} ج\n` : ''}
 *📊 نسب الملكية:*
 • ${N.M}: 50% ثابتة (دفع ${fmt(R.contrib.M)} ج)
 • ${N.S}: ${pctTxt(R.shares.S)} (دفع ${fmt(R.contrib.S)} ج)
@@ -2262,6 +2337,9 @@ RENDER.settings = function () {
       ${f('project', 'اسم المشروع', s.project)}${f('grossArea', 'المساحة الإجمالية (م²)', s.grossArea, true)}
     </div></section>
   </div>
+  <section class="card mt"><div class="card-h"><h2>${ico('wallet2', 18)} السيولة اللي مع ${esc(N.A)}</h2><span class="badge${s.showCash !== false ? ' ok' : ''}">${s.showCash !== false ? 'ظاهرة' : 'مخفية'}</span></div>
+    <button type="button" class="btn btn-ghost" data-act="cash-toggle">${s.showCash !== false ? 'إخفاء من الرئيسية' : 'إظهار في الرئيسية'}</button>
+    <p class="hint mt-s">الإخفاء مش بيمسح حاجة — الحركات بتفضل محفوظة وترجع تظهر لما تفعّلها تاني.</p></section>
   <section class="card mt"><div class="card-h"><h2>المظهر</h2></div><button type="button" class="btn btn-ghost" data-act="theme">${ico(s.theme === 'light' ? 'moon' : 'sun', 18)} ${s.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</button></section>
   <section class="card mt"><div class="card-h"><h2>البيانات</h2></div>
     <div class="btn-row">
@@ -2278,10 +2356,10 @@ function setPath(path, value) {
 }
 function resetUiState() { LF.type = ''; LF.partner = ''; LF.phase = ''; LF.q = ''; PH_OPEN.clear(); AB_MONTH = ''; CL.loan = ''; REP_P = 'M'; }
 async function dataClean() {
-  if (!(await askConfirm('هيتمسح الدفتر والمراحل وطلبات التمويل والتكعيب والتشطيب والحجوزات. الإعدادات وأرقام الأرض هتفضل. تكمّل؟', 'امسح وابدأ', true))) return;
+  if (!(await askConfirm('هيتمسح الدفتر والسيولة اللي مع أحمد والمراحل والتكعيب والتشطيب والحجوزات. الإعدادات وأرقام الأرض هتفضل. تكمّل؟', 'امسح وابدأ', true))) return;
   const keep = { settings: DB.settings, land: DB.land };
   DB = baseState(); DB.settings = keep.settings; DB.land = keep.land;
-  resetUiState(); save(); route(); toast('اتمسحت بيانات الشقة — ابدأ بأول إيداع');
+  resetUiState(); save(); route(); toast('اتمسحت بيانات الشقة — ابدأ من جديد');
 }
 async function dataDemo() {
   if (!(await askConfirm('البيانات التجريبية هتستبدل بيانات الشقة الحالية. تكمّل؟', 'حمّل التجريبي', true))) return;
@@ -2868,6 +2946,14 @@ const ACT = {
   'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
   'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
   'land-pay-new': () => openLandPayForm(),
+  'cash-new': el => openCashForm(null, el.dataset.dir),
+  'cash-edit': el => openCashForm(el.dataset.id),
+  'cash-del': async el => {
+    const c = (DB.cash || []).find(x => x.id === el.dataset.id); if (!c) return;
+    if (!(await askConfirm(`تمسح ${c.dir === 'out' ? 'صرف' : 'دخل'} ${fmt(c.amount)} ج (${fmtDate(c.date, true)})؟`, 'امسح', true))) return;
+    DB.cash = DB.cash.filter(x => x !== c); save(); refresh(); toast('اتمسحت');
+  },
+  'cash-toggle': () => { DB.settings.showCash = DB.settings.showCash === false; save(); renderView(); toast(DB.settings.showCash ? 'السيولة هتظهر في الرئيسية' : 'السيولة اتخفت من الرئيسية'); },
   'land-draw-new': () => openLandDrawForm(),
   'land-draw-edit': el => openLandDrawForm(el.dataset.id),
   'land-draw-del': async el => {
