@@ -141,7 +141,7 @@ small.cur{font-size:.62em;font-weight:700;color:var(--muted);margin-inline-start
 .tab[aria-current="page"]{background:var(--tab-on);color:var(--text);border-color:var(--border)}
 .tab-sep{width:1px;background:var(--border);margin:6px 4px}
 .bnav{display:none;position:fixed;inset:auto 0 0 0;z-index:45;background:var(--header);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
-.bnav-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:560px;margin:0 auto}
+.bnav-in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:560px;margin:0 auto}
 .bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:800;background:none;border:0;cursor:pointer;text-decoration:none}
 .bn.on{color:var(--pos);background:var(--accent-soft)}
 
@@ -351,6 +351,23 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px
 .sim-ico{width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,#fbbf24,#b48a1e);color:#050a09;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 20px rgba(212,175,55,.25)}
 .dep{background:var(--neg-soft);border:2px solid rgba(244,63,94,.35)}
 .dep-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.q-card .card-h h2{font-size:17px}
+.q-sum{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;margin-bottom:10px}
+.q-list{display:flex;flex-direction:column;gap:10px}
+.q-off{padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft)}
+.q-off.best{border-color:rgba(16,185,129,.55);box-shadow:inset 0 0 0 1px rgba(16,185,129,.25)}
+.q-off.chosen{border-color:rgba(212,175,55,.6)}
+.q-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.q-badges:empty{display:none}
+.q-note{margin:8px 0 0;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.q-phs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.q-ph{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--border-soft);background:var(--surface);padding:0;cursor:pointer}
+.q-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.q-ph.miss::after{content:'—';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.q-x{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}
+.q-act{margin-top:10px;gap:6px}
+.q-pick{cursor:pointer;width:max-content}
+.q-filters{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+@media (max-width:420px){.q-filters{grid-template-columns:1fr}}
 .ld-list{display:flex;flex-direction:column;gap:8px}
 .ld-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);border-inline-start-width:4px}
 .ld-main{flex:1;min-width:0}.ld-main .hint{margin-top:2px;overflow-wrap:anywhere}
@@ -598,6 +615,7 @@ a,button,input,select,textarea,label,[role="button"]{touch-action:manipulation}
 <main id="main">
   <div class="wrap">
     <section class="view" data-view="home" id="v-home" aria-label="الرئيسية"></section>
+    <section class="view" data-view="prices" id="v-prices" aria-label="ملاحظات ومقارنة الأسعار"></section>
     <section class="view" data-view="ledger" id="v-ledger" aria-label="دفتر الحركات"></section>
     <section class="view" data-view="phases" id="v-phases" aria-label="المراحل"></section>
     <section class="view" data-view="takeoff" id="v-takeoff" aria-label="التكعيب"></section>
@@ -699,6 +717,7 @@ const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date ||
    2) الأيقونات (SVG خطّي)
    ===================================================================== */
 const ICONS = {
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M9 8h6M9 11h4"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -884,7 +903,7 @@ function baseState() {
       names: Object.assign({}, DEFAULT_NAMES), project: 'شقة 180 م²', grossArea: 180,
       theme: 'dark', showCash: true,
     },
-    ledger: [], cash: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
+    ledger: [], cash: [], quotes: [], calls: [], phases: makePhases(-1, 0), boq: makeBoq(),
     takeoff: { H: 3, door: [0.9, 2.1], bathDoor: [0.8, 2.1], win: [1.2, 1.4], bathWin: [0.6, 0.6], waste: 10, spaces: makeSpaces(false) },
     bookings: [], closings: [],
     land: { total: L_DEFAULT_PRICE, deposit: 0, payments: [], draws: [] },
@@ -909,7 +928,7 @@ function normalize(d) {
   const out = Object.assign({}, b, d);
   out.settings = Object.assign({}, b.settings, d.settings || {});
   out.settings.names = Object.assign({}, b.settings.names, (d.settings || {}).names || {});
-  ['ledger', 'calls', 'bookings', 'closings', 'cash'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  ['ledger', 'calls', 'bookings', 'closings', 'cash', 'quotes'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!Array.isArray(out.phases) || out.phases.length !== PHASES.length) out.phases = b.phases;
   out.phases.forEach((p, i) => { p.id = i; if (!Array.isArray(p.docs)) p.docs = b.phases[i].docs; if (!PH_STATUS[p.status]) p.status = 'todo'; });
   const DOC_RENAMES = {'عقد شراكة مكتوب وموقّع': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'عقد شراكة مكتوب وموقّع: الورق والملكية باسم أحمد وهو المتصرف': 'اتفاق الإخوة: الورق والملكية باسم أحمد وهو المتصرف', 'التحويل باسم المالك المسجل': 'التحويل باسم المالك المسجل (العربون باسم أحمد)', 'عقد ابتدائي مراجَع من محامي': 'عقد ابتدائي باسم أحمد مراجَع من محامي', 'مستند التسجيل أو صحة التوقيع': 'مستند التسجيل أو صحة التوقيع باسم أحمد', 'نقل العدادات': 'نقل العدادات باسم أحمد'};
@@ -1164,6 +1183,7 @@ const opt = (v, l, sel, dis) => `<option value="${esc(v)}"${sel ? ' selected' : 
    ===================================================================== */
 const VIEWS = [
   { k: 'home', t: 'الرئيسية', i: 'home' },
+  { k: 'prices', t: 'ملاحظات ومقارنة الأسعار', b: 'الأسعار', i: 'tag' },
   { k: 'ledger', t: 'دفتر الحركات', b: 'الدفتر', i: 'book' },
   { k: 'phases', t: 'المراحل', i: 'flag' },
   { k: 'takeoff', t: 'التكعيب', i: 'cube' },
@@ -1173,7 +1193,7 @@ const VIEWS = [
   { k: 'settings', t: 'الإعدادات', i: 'gear' },
   { k: 'land', t: 'أرض الميراث', b: 'الأرض', i: 'leaf' },
 ];
-const BNAV = ['home', 'ledger', 'takeoff', 'land'];
+const BNAV = ['home', 'prices', 'ledger', 'takeoff', 'land'];
 let VIEW = 'home';
 const RENDER = {};
 
@@ -1197,7 +1217,7 @@ function renderHeader() {
   add.classList.toggle('hidden', isLand);
   add.innerHTML = `${ico('plus', 18)}<span class="d-only">سجّل حركة</span>`;
   const fab = $('#fab');
-  if (fab) { fab.innerHTML = ico('plus', 28); fab.dataset.act = isLand ? 'land-pay-new' : 'new-tx'; fab.setAttribute('aria-label', isLand ? 'دفعة جديدة للأرض' : 'إضافة حركة'); }
+  if (fab) { const isQ = VIEW === 'prices'; fab.innerHTML = ico('plus', 28); fab.dataset.act = isLand ? 'land-pay-new' : isQ ? 'q-new' : 'new-tx'; fab.setAttribute('aria-label', isLand ? 'دفعة جديدة للأرض' : isQ ? 'سعر جديد' : 'إضافة حركة'); }
   applyTheme();
 }
 function renderView() {
@@ -1218,6 +1238,188 @@ function openMore() {
   openDialog(`<div class="dlg-h"><h2 id="dlgTitle">كل الأقسام</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
   <div class="dlg-b"><div class="more-grid">${VIEWS.map(v => `<a class="more-it${v.k === VIEW ? ' on' : ''}" href="#${v.k}" data-act="nav-close">${ico(v.i, 24)}<span>${v.t}</span></a>`).join('')}</div>
   <button type="button" class="btn btn-ghost" data-act="theme">${ico('sun', 18)} تبديل المظهر (ليلي / نهاري)</button></div>`, 'كل الأقسام');
+}
+
+/* =====================================================================
+   ملاحظات ومقارنة الأسعار — الصور بتتحفظ في IndexedDB علشان مساحة التخزين
+   ===================================================================== */
+const Q_CATS = ['سيراميك وبورسلين', 'أدوات صحية', 'كهرباء', 'أجهزة كهربائية', 'تكييفات', 'دهانات', 'نجارة وأبواب', 'مطبخ', 'ألوميتال', 'إضاءة', 'جبس بورد', 'أخرى'];
+const Q_UNITS = ['قطعة', 'م²', 'م.ط', 'علبة', 'كرتونة', 'طقم', 'جهاز', 'مقطوعية'];
+const QF = { q: '', cat: '' };
+const PHOTO_URL = {};
+let photoDbP = null;
+const photoDb = () => photoDbP || (photoDbP = new Promise((res, rej) => {
+  const r = indexedDB.open('sharaka-photos', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('p');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}));
+async function photoTx(mode, fn) {
+  const db = await photoDb();
+  return new Promise((res, rej) => { const t = db.transaction('p', mode); const req = fn(t.objectStore('p')); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); });
+}
+const photoPut = (id, blob) => photoTx('readwrite', s => s.put(blob, id));
+const photoGet = id => photoTx('readonly', s => s.get(id));
+const photoDel = id => { if (PHOTO_URL[id]) { URL.revokeObjectURL(PHOTO_URL[id]); delete PHOTO_URL[id]; } return photoTx('readwrite', s => s.delete(id)); };
+async function photoUrl(id) {
+  if (PHOTO_URL[id]) return PHOTO_URL[id];
+  const b = await photoGet(id).catch(() => null);
+  if (!b) return '';
+  return (PHOTO_URL[id] = URL.createObjectURL(b));
+}
+function hydratePhotos(root) {
+  $$('img[data-photo]', root || document).forEach(async img => { const u = await photoUrl(img.dataset.photo); if (u) img.src = u; else img.closest('.q-ph')?.classList.add('miss'); });
+}
+/* تصغير الصورة قبل الحفظ: أقصى طول 1280 بكسل */
+function shrinkImage(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => res(b || file), 'image/jpeg', 0.78);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+const qTotal = q => Math.round(num(q.price, 0) * (num(q.qty, 0) > 0 ? num(q.qty, 1) : 1) + num(q.extra, 0));
+const qKey = s => String(s || '').trim().replace(/\s+/g, ' ');
+function qGroups() {
+  const by = new Map();
+  (DB.quotes || []).forEach(q => { const k = qKey(q.item) || 'بدون اسم'; if (!by.has(k)) by.set(k, []); by.get(k).push(q); });
+  return [...by.entries()].map(([item, list]) => {
+    list.sort((a, b) => qTotal(a) - qTotal(b) || String(a.date).localeCompare(String(b.date)));
+    const cat = (list.find(x => x.cat) || {}).cat || '';
+    const last = list.reduce((m, x) => String(x.date) > m ? String(x.date) : m, '');
+    return { item, list, cat, last };
+  }).sort((a, b) => b.last.localeCompare(a.last) || a.item.localeCompare(b.item));
+}
+function qOffer(q, best, worst, n) {
+  const t = qTotal(q), d = t - best, isBest = n > 1 && d < 0.5, qty = num(q.qty, 0) > 0 ? num(q.qty, 1) : 1;
+  const ph = (q.photos || []).map(id => `<button type="button" class="q-ph" data-act="q-photo" data-id="${esc(id)}" aria-label="كبّر الصورة"><img data-photo="${esc(id)}" alt=""></button>`).join('');
+  return `<div class="q-off${isBest ? ' best' : ''}${q.chosen ? ' chosen' : ''}">
+    <div class="bal-row"><b>${esc(q.store || 'مكان غير محدد')}${q.place ? ` <span class="muted sm">· ${esc(q.place)}</span>` : ''}</b><b class="num ${isBest ? 'pos' : ''}">${fmt(t)} ج</b></div>
+    <div class="hint">${fmt(q.price)} ج / ${esc(q.unit || 'قطعة')}${qty !== 1 ? ` × ${fmt(qty)}` : ''}${num(q.extra, 0) > 0 ? ` + ${fmt(q.extra)} ج نقل وتركيب` : ''} · ${fmtDate(q.date, true)}</div>
+    <div class="q-badges">${isBest ? '<span class="badge ok">الأوفر</span>' : ''}${n > 1 && d >= 0.5 ? `<span class="badge warn">أغلى بـ ${fmt(d)} ج (${pct(best > 0 ? d / best * 100 : 0, 0)})</span>` : ''}${q.chosen ? '<span class="badge gold">اخترته</span>' : ''}</div>
+    ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}
+    ${ph ? `<div class="q-phs">${ph}</div>` : ''}
+    <div class="btn-row q-act no-print">
+      <button type="button" class="btn btn-ghost btn-sm" data-act="q-choose" data-id="${esc(q.id)}">${ico('check', 16)} ${q.chosen ? 'إلغاء الاختيار' : 'اخترته'}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="q-expense" data-id="${esc(q.id)}">${ico('coin', 16)} سجّله مصروف</button>
+      <button type="button" class="icon-btn sm" data-act="q-edit" data-id="${esc(q.id)}" aria-label="تعديل">${ico('edit', 16)}</button>
+      <button type="button" class="icon-btn sm" data-act="q-del" data-id="${esc(q.id)}" aria-label="حذف">${ico('trash', 16)}</button></div></div>`;
+}
+function qGroupCard(g) {
+  const n = g.list.length, best = qTotal(g.list[0]), worst = qTotal(g.list[n - 1]);
+  const save = worst - best;
+  return `<section class="card q-card"><div class="card-h"><div><h2>${esc(g.item)}</h2><span class="hint">${g.cat ? esc(g.cat) + ' · ' : ''}${n} ${n === 1 ? 'مكان' : n === 2 ? 'مكانين' : 'أماكن'}</span></div>
+      <button type="button" class="btn btn-ghost btn-sm no-print" data-act="q-new" data-item="${esc(g.item)}" data-cat="${esc(g.cat)}">${ico('plus', 16)} مكان تاني</button></div>
+    ${n > 1 ? `<div class="well sm q-sum"><span>الأوفر <b>${esc(g.list[0].store || '')}</b> بـ <b class="num pos">${fmt(best)} ج</b></span><span>الفرق عن الأغلى <b class="num gold">${fmt(save)} ج</b>${best > 0 ? ` (${pct(save / best * 100, 0)})` : ''}</span></div>` : '<p class="hint">ضيف سعر من مكان تاني علشان تقارن.</p>'}
+    <div class="q-list">${g.list.map(q => qOffer(q, best, worst, n)).join('')}</div></section>`;
+}
+function qRenderList() {
+  const box = $('#qList'); if (!box) return;
+  const qs = QF.q.trim(), nOff = (DB.quotes || []).length;
+  const groups = qGroups().filter(g => (!QF.cat || g.cat === QF.cat) && (!qs || [g.item, g.cat].concat(g.list.flatMap(x => [x.store, x.place, x.note])).some(x => String(x || '').includes(qs))));
+  box.innerHTML = groups.length ? groups.map(qGroupCard).join('') : nOff ? '<p class="sub">مفيش نتايج للبحث ده.</p>'
+    : `<section class="card"><p class="sub">لسه مفيش أسعار متسجلة. لما تروح محل أو معرض، صوّر الحاجة وسجّل سعرها ومكانها. ولما تسجّل نفس الصنف من مكان تاني، المقارنة هتظهر هنا لوحدها.</p>
+      <button type="button" class="btn btn-primary mt" data-act="q-new">${ico('plus', 18)} سجّل أول سعر</button></section>`;
+  hydratePhotos(box);
+}
+RENDER.prices = function () {
+  const cats = [...new Set(qGroups().map(g => g.cat).filter(Boolean))];
+  const nOff = (DB.quotes || []).length;
+  $('#v-prices').innerHTML = `
+  <div class="page-h"><div><h1>ملاحظات ومقارنة الأسعار</h1><p class="sub">سجّل سعر أي حاجة شفتها في محل أو معرض بالصور، والسيستم يقارن بين الأماكن ويطلّعلك الأوفر والفرق.</p></div>
+    <div class="btn-row"><button type="button" class="btn btn-primary" data-act="q-new">${ico('plus', 18)} سعر جديد</button></div></div>
+  ${nOff ? `<div class="filters q-filters">
+      <input class="inp" data-qf="q" value="${esc(QF.q)}" placeholder="بحث: صنف، محل، ملاحظة…" aria-label="بحث في الأسعار">
+      <select class="inp" data-qf="cat" aria-label="القسم">${opt('', 'كل الأقسام', !QF.cat)}${cats.map(c => opt(c, c, QF.cat === c)).join('')}</select></div>` : ''}
+  <div class="stack mt" id="qList"></div>`;
+  qRenderList();
+};
+function openQuoteForm(id, preset) {
+  const q = id ? (DB.quotes || []).find(x => x.id === id) : null;
+  if (id && !q) return;
+  const p = q || preset || {};
+  const items = [...new Set((DB.quotes || []).map(x => qKey(x.item)).filter(Boolean))];
+  const stores = [...new Set((DB.quotes || []).map(x => qKey(x.store)).filter(Boolean))];
+  const cats = [...new Set(Q_CATS.concat((DB.quotes || []).map(x => x.cat).filter(Boolean)))];
+  let photos = (q && q.photos ? q.photos.slice() : []), added = [];
+  const title = q ? 'تعديل السعر' : 'سعر جديد';
+  openDialog(`<form id="qForm" novalidate>
+   <div class="dlg-h"><h2 id="dlgTitle">${title}</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+   <div class="dlg-b">
+     <label class="field"><span class="lab">الصنف</span><input class="inp" name="item" list="qItems" value="${esc(p.item || '')}" placeholder="مثلًا: سيراميك أرضيات 60×60، تكييف 1.5 حصان"><datalist id="qItems">${items.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+       <span class="hint">اكتب نفس اسم الصنف بالظبط في كل مكان علشان يتقارنوا مع بعض.</span></label>
+     ${items.length ? `<div class="btn-row mt-s">${items.slice(0, 8).map(x => `<button type="button" class="chip-btn" data-q-item="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+     <label class="field mt"><span class="lab">القسم</span><input class="inp" name="cat" list="qCats" value="${esc(p.cat || '')}" placeholder="سيراميك، أدوات صحية، أجهزة…"><datalist id="qCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+     <div class="form-grid mt">
+       <label class="field"><span class="lab">المحل / المعرض / الشخص</span><input class="inp" name="store" list="qStores" value="${esc(p.store || '')}" placeholder="اسم المكان"><datalist id="qStores">${stores.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+       <label class="field"><span class="lab">المكان / العنوان</span><input class="inp" name="place" value="${esc(p.place || '')}" placeholder="المنطقة، الشارع، رقم التليفون…"></label>
+       <label class="field"><span class="lab">السعر (ج)</span><input class="inp n" name="price" data-money inputmode="decimal" autocomplete="off" placeholder="0" value="${p.price ? esc(moneyText(p.price)) : ''}"></label>
+       <label class="field"><span class="lab">الوحدة</span><select class="inp" name="unit">${Q_UNITS.map(u => opt(u, u, (p.unit || 'قطعة') === u)).join('')}</select></label>
+       <label class="field"><span class="lab">الكمية</span><input class="inp n" name="qty" inputmode="decimal" autocomplete="off" value="${esc(p.qty || 1)}"></label>
+       <label class="field"><span class="lab">نقل وتركيب ومصاريف تانية (ج)</span><input class="inp n" name="extra" data-money inputmode="decimal" autocomplete="off" placeholder="0" value="${p.extra ? esc(moneyText(p.extra)) : ''}"></label>
+       <label class="field"><span class="lab">التاريخ</span><input class="inp" type="date" name="date" value="${esc(p.date || todayISO())}"></label>
+     </div>
+     <div class="amt-read mt-s" id="qTot"></div>
+     <span class="lab mt" style="display:block">الصور</span>
+     <div class="q-phs mt-s" id="qPhs"></div>
+     <label class="btn btn-ghost btn-sm mt-s q-pick">${ico('plus', 16)} ضيف صور<input type="file" accept="image/*" multiple hidden id="qFile"></label>
+     <label class="field mt"><span class="lab">ملاحظات</span><textarea class="inp" name="note" rows="3" placeholder="الماركة، الموديل، الجودة، الضمان، العروض…">${esc(p.note || '')}</textarea></label>
+     <p class="err" id="qErr" role="alert"></p></div>
+   <div class="dlg-f"><button type="submit" class="btn btn-primary" id="qSave">${ico('check', 18)} حفظ</button><button type="button" class="btn btn-ghost" data-act="dlg-close">إلغاء</button></div></form>`, title);
+  const f = $('#qForm'), E = n => f.elements.namedItem(n);
+  const drawPhotos = async () => {
+    const box = $('#qPhs', f);
+    const saved = photos.map(id => `<div class="q-ph"><img data-photo="${esc(id)}" alt=""><button type="button" class="q-x" data-q-rm="s:${esc(id)}" aria-label="شيل الصورة">${ico('x', 14)}</button></div>`);
+    const fresh = added.map((a, i) => `<div class="q-ph"><img src="${a.url}" alt=""><button type="button" class="q-x" data-q-rm="n:${i}" aria-label="شيل الصورة">${ico('x', 14)}</button></div>`);
+    box.innerHTML = saved.concat(fresh).join('') || '<span class="hint">مفيش صور لسه.</span>';
+    hydratePhotos(box);
+  };
+  const sync = () => {
+    const t = qTotal({ price: parseNum(E('price').value), qty: parseNum(E('qty').value), extra: parseNum(E('extra').value) });
+    $('#qTot', f).textContent = t > 0 ? `الإجمالي: ${fmt(t)} جنيه` : '';
+  };
+  f.addEventListener('click', e => {
+    const it = e.target.closest('[data-q-item]'); if (it) { E('item').value = it.dataset.qItem; const g = qGroups().find(x => x.item === it.dataset.qItem); if (g && g.cat && !E('cat').value) E('cat').value = g.cat; return; }
+    const rm = e.target.closest('[data-q-rm]'); if (rm) { const [k, v] = rm.dataset.qRm.split(':'); if (k === 's') photos = photos.filter(x => x !== v); else { URL.revokeObjectURL(added[+v].url); added.splice(+v, 1); } drawPhotos(); }
+  });
+  $('#qFile', f).addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const file of files) { const b = await shrinkImage(file); if (b) added.push({ blob: b, url: URL.createObjectURL(b) }); }
+    drawPhotos();
+  });
+  drawPhotos(); sync(); f.addEventListener('input', sync);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const item = qKey(E('item').value), price = parseNum(E('price').value);
+    if (!item) { $('#qErr', f).textContent = 'اكتب اسم الصنف.'; return; }
+    if (!(price > 0)) { $('#qErr', f).textContent = 'اكتب السعر.'; return; }
+    $('#qSave', f).disabled = true;
+    try {
+      const ids = [];
+      for (const a of added) { const pid = 'ph-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await photoPut(pid, a.blob); ids.push(pid); }
+      const removed = q && q.photos ? q.photos.filter(x => !photos.includes(x)) : [];
+      removed.forEach(x => photoDel(x).catch(() => {}));
+      const o = { item, cat: E('cat').value.trim(), store: qKey(E('store').value), place: E('place').value.trim(), price: Math.round(price * 100) / 100, unit: E('unit').value,
+        qty: num(E('qty').value, 1) > 0 ? num(E('qty').value, 1) : 1, extra: Math.max(0, Math.round(num(E('extra').value, 0))), date: E('date').value || todayISO(),
+        note: E('note').value.trim(), photos: photos.concat(ids) };
+      if (q) Object.assign(q, o); else DB.quotes.push(Object.assign({ id: nextId(DB.quotes, 'Q-', 3) }, o));
+      added.forEach(a => URL.revokeObjectURL(a.url));
+      save(); closeDialog(); refresh(); toast(q ? 'اتعدل السعر' : `اتسجل سعر ${item}`);
+    } catch (err) {
+      console.error(err); $('#qErr', f).textContent = 'الصور ماتحفظتش — جرّب تاني.'; $('#qSave', f).disabled = false;
+    }
+  });
+  setTimeout(() => { if (!E('item').value) E('item').focus({ preventScroll: true }); }, 60);
+}
+async function openPhoto(id) {
+  const u = await photoUrl(id); if (!u) { toast('الصورة مش موجودة على الجهاز ده'); return; }
+  openDialog(`<div class="dlg-h"><h2 id="dlgTitle">الصورة</h2><button type="button" class="icon-btn sm" data-act="dlg-close" aria-label="إغلاق">${ico('x', 18)}</button></div>
+    <div class="dlg-b"><img src="${u}" alt="" style="width:100%;border-radius:14px;display:block"></div>`, 'الصورة');
 }
 
 /* =====================================================================
@@ -2356,15 +2558,15 @@ function setPath(path, value) {
 }
 function resetUiState() { LF.type = ''; LF.partner = ''; LF.phase = ''; LF.q = ''; PH_OPEN.clear(); AB_MONTH = ''; CL.loan = ''; REP_P = 'M'; }
 async function dataClean() {
-  if (!(await askConfirm('هيتمسح الدفتر والسيولة اللي مع أحمد والمراحل والتكعيب والتشطيب والحجوزات. الإعدادات وأرقام الأرض هتفضل. تكمّل؟', 'امسح وابدأ', true))) return;
-  const keep = { settings: DB.settings, land: DB.land };
-  DB = baseState(); DB.settings = keep.settings; DB.land = keep.land;
+  if (!(await askConfirm('هيتمسح الدفتر والسيولة اللي مع أحمد والمراحل والتكعيب والتشطيب والحجوزات. الإعدادات وأرقام الأرض وملاحظات الأسعار هتفضل. تكمّل؟', 'امسح وابدأ', true))) return;
+  const keep = { settings: DB.settings, land: DB.land, quotes: DB.quotes };
+  DB = baseState(); DB.settings = keep.settings; DB.land = keep.land; DB.quotes = keep.quotes || [];
   resetUiState(); save(); route(); toast('اتمسحت بيانات الشقة — ابدأ من جديد');
 }
 async function dataDemo() {
   if (!(await askConfirm('البيانات التجريبية هتستبدل بيانات الشقة الحالية. تكمّل؟', 'حمّل التجريبي', true))) return;
-  const keep = { land: DB.land, theme: DB.settings.theme };
-  DB = demoState(); DB.land = keep.land; DB.settings.theme = keep.theme;
+  const keep = { land: DB.land, theme: DB.settings.theme, quotes: DB.quotes };
+  DB = demoState(); DB.land = keep.land; DB.settings.theme = keep.theme; DB.quotes = keep.quotes || [];
   resetUiState(); save(); route(); toast('اتحملت البيانات التجريبية');
 }
 async function dataWipe() {
@@ -2946,6 +3148,20 @@ const ACT = {
   'tx-edit': el => { const t = DB.ledger.find(x => x.id === el.dataset.id); if (!t) return; closeDialog(); openTxForm(JSON.parse(JSON.stringify(t)), t.id); },
   'settle-quick': el => openTxForm({ type: 'settle', partner: el.dataset.p, dir: el.dataset.dir, amount: el.dataset.amt, title: 'تسوية رصيد مع ' + DB.settings.names.M }),
   'land-pay-new': () => openLandPayForm(),
+  'q-new': el => openQuoteForm(null, el && el.dataset.item ? { item: el.dataset.item, cat: el.dataset.cat } : null),
+  'q-edit': el => openQuoteForm(el.dataset.id),
+  'q-photo': el => openPhoto(el.dataset.id),
+  'q-choose': el => { const q = (DB.quotes || []).find(x => x.id === el.dataset.id); if (!q) return; q.chosen = !q.chosen; save(); renderView(); },
+  'q-expense': el => {
+    const q = (DB.quotes || []).find(x => x.id === el.dataset.id); if (!q) return;
+    openTxForm({ type: 'capex', source: 'A', phase: 7, title: `${qKey(q.item)}${q.store ? ' — ' + q.store : ''}`, payee: q.store || '', amount: qTotal(q), note: q.note || '' });
+  },
+  'q-del': async el => {
+    const q = (DB.quotes || []).find(x => x.id === el.dataset.id); if (!q) return;
+    if (!(await askConfirm(`تمسح سعر ${q.item}${q.store ? ' من ' + q.store : ''}؟ الصور بتاعته هتتمسح كمان.`, 'امسح', true))) return;
+    (q.photos || []).forEach(x => photoDel(x).catch(() => {}));
+    DB.quotes = DB.quotes.filter(x => x !== q); save(); renderView(); toast('اتمسح');
+  },
   'cash-new': el => openCashForm(null, el.dataset.dir),
   'cash-edit': el => openCashForm(el.dataset.id),
   'cash-del': async el => {
@@ -3062,6 +3278,7 @@ document.addEventListener('input', e => {
   if (el.dataset.boq) return onBoqInput(el);
   if (el.dataset.set) { setPath(el.dataset.set, el.value); saveSoon(); if (el.dataset.set === 'grossArea') tkRefreshSummary(); return; }
   if (el.dataset.filter === 'q') { LF.q = el.value; renderTxList(); return; }
+  if (el.dataset.qf) { QF[el.dataset.qf] = el.value; qRenderList(); return; }
   if (el.dataset.ph !== undefined && el.dataset.f === 'planned') { DB.phases[Number(el.dataset.ph)].planned = el.value; saveSoon(); }
 });
 document.addEventListener('change', e => {
